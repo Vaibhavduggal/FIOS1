@@ -1,21 +1,13 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { getEvents, getConnectorHealth, type IntelligenceEvent, type ConnectorHealthItem } from "@/lib/api";
-import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
 
-const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
+const GlobeView = dynamic(() => import("@/app/components/GlobeView"), { ssr: false });
+
 const POLL_MS = 30000;
 const STALE_MS = 40000;
-
-const COUNTRY_CENTROIDS: Record<string, [number, number]> = {
-  IN: [20.5937, 78.9629], US: [37.0902, -95.7129], EU: [50.8503, 4.3517],
-  GLOBAL: [20, 0], UK: [55.3781, -3.4360], JP: [36.2048, 138.2529],
-  CN: [35.8617, 104.1954], BR: [-14.2350, -51.9253], AU: [-25.2744, 133.7751],
-  RU: [61.5240, 105.3188], DE: [51.1657, 10.4515], FR: [46.6034, 1.8883],
-  SG: [1.3521, 103.8198], AE: [23.4241, 53.8478], KR: [35.9078, 127.7669],
-  ZA: [-30.5595, 22.9375], NG: [9.0820, 8.6753],
-};
 
 function fmtTime(ts: string): string {
   try {
@@ -115,7 +107,7 @@ export default function TerminalPage() {
       )}
 
       {/* ─── TOP BAR ───────────────────────────────────────────── */}
-      <div className="shrink-0 h-9 flex items-center justify-between px-4 border-b border-surface-border bg-[#0d0f16] text-2xs text-fg-dim">
+      <div className="shrink-0 h-9 flex items-center justify-between px-4 border-b border-surface-border bg-[#0d0f16] text-2xs text-fg-dim z-30">
         <div className="flex items-center gap-4">
           <span className="text-xs font-bold text-fg tracking-wider uppercase">FIOS</span>
           <span className="font-mono text-fg-muted">{clock}</span>
@@ -146,29 +138,21 @@ export default function TerminalPage() {
       {/* ─── MAIN CONTENT ──────────────────────────────────────── */}
       <div className="flex-1 flex min-h-0 relative">
 
-        {/* World Map background layer */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.15]">
-          <ComposableMap projection="geoMercator" projectionConfig={{ scale: 130, center: [20, 20] }} style={{ width: "100%", height: "100%" }}>
-            <Geographies geography={GEO_URL}>
-              {({ geographies }) => geographies.map((geo) => (
-                <Geography key={geo.rsmKey} geography={geo}
-                  style={{ default: { fill: "#1a1d27", stroke: "#2e3140", strokeWidth: 0.3, outline: "none" }, hover: {}, pressed: {} }} />
-              ))}
-            </Geographies>
-            {(events || []).filter((e) => e.lat != null && e.lng != null).map((ev) => (
-              <Marker key={ev.id} coordinates={[ev.lng!, ev.lat!]}>
-                <circle r={ev.confidence ? Math.max(3, ev.confidence * 8) : 4} fill={dotColor(ev.impact_direction)} opacity={0.35} className="animate-ping" style={{ animationDuration: "2.5s" }} />
-                <circle r={ev.confidence ? Math.max(2, ev.confidence * 5) : 3} fill={dotColor(ev.impact_direction)} opacity={0.85} />
-              </Marker>
-            ))}
-          </ComposableMap>
+        {/* Globe hero — full-bleed background */}
+        <div className="absolute inset-0">
+          <GlobeView events={events} selectedId={selectedId} onSelect={(id) => setSelectedId(id)} />
         </div>
 
+        {error && (
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-40 px-3 py-2 bg-accent-red-bg border border-accent-red-border rounded text-2xs text-accent-red">
+            {error}
+          </div>
+        )}
+
         {/* ─── LEFT RAIL — EVENT FEED ─────────────────────────── */}
-        <div className="w-[340px] shrink-0 border-r border-surface-border bg-[#0a0b10]/80 overflow-y-auto z-10">
+        <div className="w-[340px] shrink-0 border-r border-surface-border bg-[#0a0b10]/85 backdrop-blur-sm overflow-y-auto z-10">
           <div className="px-3 py-2 text-2xs text-fg-dim uppercase tracking-wider border-b border-surface-border sticky top-0 bg-[#0a0b10]/90 z-10">
             Live Feed
-            {error && <span className="ml-2 text-accent-red normal-case">error</span>}
           </div>
 
           {loading && events.length === 0 && (
@@ -218,7 +202,7 @@ export default function TerminalPage() {
               {loading ? "Loading..." : "Click an event to see Indian market impact"}
             </div>
           ) : (
-            <div className="max-w-2xl">
+            <div className="max-w-2xl bg-[#0a0b10]/60 backdrop-blur-sm rounded-lg border border-surface-border p-4">
               {/* Event headline */}
               <div className="mb-4">
                 <div className="flex items-start gap-3">
@@ -234,12 +218,6 @@ export default function TerminalPage() {
                   </div>
                 </div>
               </div>
-
-              {error && (
-                <div className="mb-3 px-3 py-2 bg-accent-red-bg border border-accent-red-border rounded text-2xs text-accent-red">
-                  {error}
-                </div>
-              )}
 
               {/* Affected Sectors */}
               <div className="mb-4">
