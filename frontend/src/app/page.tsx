@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { fetchApi, getEvents, getHealth, getSourceStats, getConnectorHealth, type IntelligenceEvent, type SourceStat, type ConnectorHealthItem } from "@/lib/api";
+import { getEvents, getConnectorHealth, type IntelligenceEvent, type ConnectorHealthItem } from "@/lib/api";
 import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
 
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
@@ -16,10 +16,6 @@ const COUNTRY_CENTROIDS: Record<string, [number, number]> = {
   SG: [1.3521, 103.8198], AE: [23.4241, 53.8478], KR: [35.9078, 127.7669],
   ZA: [-30.5595, 22.9375], NG: [9.0820, 8.6753],
 };
-
-function geoCenter(geo: string): [number, number] {
-  return COUNTRY_CENTROIDS[geo.toUpperCase().trim()] || [20, 0];
-}
 
 function fmtTime(ts: string): string {
   try {
@@ -73,7 +69,7 @@ export default function TerminalPage() {
     const oldIds = new Set(events.map((e) => e.id));
     try {
       const [eData, cData] = await Promise.all([
-        getEvents({ page_size: "30" }),
+        getEvents({ limit: "30" }),
         getConnectorHealth(),
       ]);
       setEvents(eData.items || []);
