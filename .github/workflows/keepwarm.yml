@@ -1,0 +1,21 @@
+name: Keep FIOS warm
+
+# Pings the live Vercel backend so its signal engine keeps sweeping GDELT / news /
+# prices between dashboard visits (no slow cold start, warm history).
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Refresh signals
+        env:
+          API: ${{ vars.FIOS_API_URL || 'https://fios-api-delta.vercel.app' }}
+        run: |
+          curl -s -m 120 -o out.json -w "status %{http_code} in %{time_total}s\n" "$API/api/signals/status" || true
+          head -c 600 out.json || true
+          curl -s -m 30 -o /dev/null -w "dashboard %{http_code}\n" https://fios-kohl.vercel.app/ || true
