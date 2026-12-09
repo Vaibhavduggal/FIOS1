@@ -34,7 +34,9 @@ logger = logging.getLogger("fios.signals.sources")
 csv.field_size_limit(1 << 30)
 
 UA = "Mozilla/5.0 (compatible; FIOS-signals/1.0)"
-GDELT_BASE = "https://data.gdeltproject.org/gdeltv2"
+# GDELT's HTTP origin publishes instantly; the HTTPS mirror (Google Cloud Storage) lags
+# ~30-45 min for GKG files. Try the origin first, then the mirror.
+GDELT_BASES = ["http://data.gdeltproject.org/gdeltv2", "https://data.gdeltproject.org/gdeltv2"]
 
 TRUSTED_PUBLISHERS = {
     "reuters", "bloomberg", "the economic times", "economic times", "economictimes", "mint", "livemint",
@@ -97,13 +99,22 @@ def _client() -> httpx.AsyncClient:
 # ═══════════════════════════════ GDELT ═══════════════════════════════
 
 async def gdelt_latest_urls(client: httpx.AsyncClient) -> dict[str, str]:
-    r = await client.get(f"{GDELT_BASE}/lastupdate.txt")
-    r.raise_for_status()
+    text, last_err = None, None
+    for base in GDELT_BASES:
+        try:
+            r = await client.get(f"{base}/lastupdate.txt", timeout=10)
+            r.raise_for_status()
+            text = r.text
+            break
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+    if text is None:
+        raise RuntimeError(f"GDELT lastupdate unreachable: {last_err}")
     out = {}
-    for line in r.text.strip().splitlines():
+    for line in text.strip().splitlines():
         parts = line.split()
         if len(parts) == 3:
-            url = parts[2].replace("http://", "https://")
+            url = parts[2]
             if ".export." in url:
                 out["export"] = url
             elif ".gkg." in url:
@@ -113,8 +124,9 @@ async def gdelt_latest_urls(client: httpx.AsyncClient) -> dict[str, str]:
     return out
 
 
-async def _download_zip_rows(client: httpx.AsyncClient, url: str, fallback_slots: int = 2) -> tuple[str, list[list[str]]]:
-    """Download a GDELT zip; if the newest slot isn't propagated yet, step back 15 min."""
+async def _download_zip_rows(client: httpx.AsyncClient, url: str, fallback_slots: int = 4) -> tuple[str, list[list[str]]]:
+    """Download a GDELT zip from the HTTP origin, else the HTTPS mirror, stepping back
+    15 min at a time while the newest slot hasn't propagated to the mirror yet."""
     m = re.search(r"/(\d{14})\.", url)
     stamps = [m.group(1)] if m else []
     if m:
@@ -122,19 +134,22 @@ async def _download_zip_rows(client: httpx.AsyncClient, url: str, fallback_slots
         for i in range(1, fallback_slots + 1):
             stamps.append((t - timedelta(minutes=15 * i)).strftime("%Y%m%d%H%M%S"))
     last_err: Exception | None = None
+    path = url.split("/gdeltv2/", 1)[-1]
     for st in stamps or [None]:
-        u = url.replace(m.group(1), st) if (m and st) else url
-        try:
-            r = await client.get(u)
-            if r.status_code == 404:
-                continue
-            r.raise_for_status()
-            z = zipfile.ZipFile(io.BytesIO(r.content))
-            with z.open(z.namelist()[0]) as fh:
-                rows = list(csv.reader(io.TextIOWrapper(fh, "utf-8", errors="replace"), delimiter="\t"))
-            return st or "", rows
-        except Exception as e:  # noqa: BLE001
-            last_err = e
+        p = path.replace(m.group(1), st) if (m and st) else path
+        for base in GDELT_BASES:
+            try:
+                r = await client.get(f"{base}/{p}")
+                if r.status_code == 404:
+                    last_err = last_err or RuntimeError(f"{p} not published yet")
+                    continue
+                r.raise_for_status()
+                z = zipfile.ZipFile(io.BytesIO(r.content))
+                with z.open(z.namelist()[0]) as fh:
+                    rows = list(csv.reader(io.TextIOWrapper(fh, "utf-8", errors="replace"), delimiter="\t"))
+                return st or "", rows
+            except Exception as e:  # noqa: BLE001
+                last_err = e
     raise RuntimeError(f"GDELT download failed for {url}: {last_err}")
 
 
@@ -240,11 +255,14 @@ async def fetch_gdelt(client: httpx.AsyncClient | None = None, slots_back: int =
         urls = await gdelt_latest_urls(client)
         slot, gkg_rows = await _download_zip_rows(client, urls["gkg"])
         if slots_back and slot:
+            def slot_of(u: str) -> str:
+                return u.rsplit("/", 1)[-1][:14]
+
             t = datetime.strptime(slot, "%Y%m%d%H%M%S")
             for i in range(1, slots_back + 1):
                 st = (t - timedelta(minutes=15 * i)).strftime("%Y%m%d%H%M%S")
                 try:
-                    _, older = await _download_zip_rows(client, urls["gkg"].replace(urls["gkg"].rsplit("/", 1)[-1][:14], st), 0)
+                    _, older = await _download_zip_rows(client, urls["gkg"].replace(slot_of(urls["gkg"]), st), 0)
                     gkg_rows.extend(older)
                 except Exception as e:  # noqa: BLE001
                     logger.warning("GDELT backfill slot %s failed: %s", st, e)

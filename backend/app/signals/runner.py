@@ -194,7 +194,7 @@ class SignalRunner:
             self.macro_quotes = {k: q[v[0]] for k, v in MACRO.items() if v[0] in q}
             self.index_quotes = {i.symbol: q[i.yahoo] for i in INDICES if i.yahoo in q}
             self.stock_quotes.update({s.removesuffix(".NS"): q[s] for s in board_syms if s in q})
-            self._mark("market", bool(q), f"{len(q)}/{len(syms)} quotes")
+            self._mark("market", bool(q), f"{sum(1 for x in syms if x in q)}/{len(syms)} index & macro quotes")
         except Exception as e:  # noqa: BLE001
             self._mark("market", False, str(e)[:200])
 

@@ -341,7 +341,7 @@ def _sig(st: Stock, direction: int, score: float, path: list[str], kind: str, d,
     if d is not None and d.proxy:
         proxy_sym = MACRO[d.proxy][0]
         b = betas.get(f"{st.yahoo}|{proxy_sym}")
-        if b:
+        if b and b.get("n"):  # n=0 marks a failed computation (no price history)
             sig["beta"] = {**b, "proxy": d.proxy, "proxy_label": MACRO[d.proxy][1]}
             significant = abs(b.get("t", 0)) >= 2
             hist_sign = (1 if b["beta"] > 0 else -1) * d.proxy_sign
