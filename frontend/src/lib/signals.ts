@@ -301,3 +301,28 @@ export function ago(ts?: string | null): string {
 
 export const pct = (v?: number | null, digits = 2) =>
   v == null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(digits)}%`;
+
+// ── Monte Carlo trade ideas ──
+export interface TradePlan {
+  side: "long" | "short"; entry: number; target: number; stop: number; target_pct: number; stop_pct: number;
+  p_target: number; p_stop: number; expectancy_pct: number; win_rate: number;
+}
+export interface Idea {
+  ticker: string; name: string; sector: string; price: number; horizon_days: number; paths: number;
+  action: "STRONG BUY" | "BUY" | "HOLD" | "SELL" | "STRONG SELL"; reason: string;
+  p_up: number; expected_return_pct: number; median_return_pct: number;
+  range_pct: { p5: number; p25: number; p75: number; p95: number };
+  var95_pct: number; cvar95_pct: number | null; daily_vol_pct: number; event_move_pct: number; edge_sigma: number;
+  plan: TradePlan; drivers: string[]; why: string[];
+  signal: { net?: number; bias?: string; confidence?: number; conflicted?: boolean; implied_move_pct?: number | null; reaction_pct?: number | null };
+  fan?: { day: number; p5: number; p25: number; p50: number; p75: number; p95: number }[];
+  histogram?: { x: number; n: number }[];
+  sample_paths?: number[][];
+  history?: number[];
+}
+export const getIdeas = (horizon = 5) =>
+  fetchApi<{ generated_at: string; horizon_days: number; ideas: Idea[] }>(`/api/signals/ideas?horizon=${horizon}`);
+export const getMonteCarlo = (ticker: string, horizon = 5, paths = 5000) =>
+  fetchApi<Idea>(`/api/signals/montecarlo/${encodeURIComponent(ticker)}?horizon=${horizon}&paths=${paths}`);
+export const actionColor = (a: string) =>
+  a.includes("BUY") ? GREEN : a.includes("SELL") ? RED : "#8b93a7";

@@ -180,7 +180,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 // ───────────────────────── Stock radar ─────────────────────────
-export function StockRadar({ rows, onPick }: { rows: BoardRow[]; onPick: (eventId: string) => void }) {
+export function StockRadar({ rows, onPick, onSimulate }: { rows: BoardRow[]; onPick: (eventId: string) => void; onSimulate?: (ticker: string) => void }) {
   const [filter, setFilter] = useState<"all" | "bullish" | "bearish">("all");
   const shown = filter === "all" ? rows : rows.filter((r) => r.bias === filter);
   return (
@@ -213,6 +213,11 @@ export function StockRadar({ rows, onPick }: { rows: BoardRow[]; onPick: (eventI
                 <td className="px-3 py-1">
                   <div className="font-mono font-semibold" style={{ color: dirColor(d) }}>
                     {d > 0 ? "▲" : "▼"} {r.ticker} {r.conflicted && <span className="text-accent-amber" title="Conflicting signals">⇅</span>}
+                    {onSimulate && (
+                      <button onClick={(e) => { e.stopPropagation(); onSimulate(r.ticker); }}
+                        className="ml-1 text-[8px] font-normal px-1 rounded border border-[#2e3140] text-fg-dim hover:text-fg align-middle"
+                        title="Monte Carlo: buy/sell odds, range and trade plan">MC</button>
+                    )}
                   </div>
                   <div className="text-[9px] text-fg-dim truncate max-w-[150px]">{r.events[0]?.label}</div>
                 </td>

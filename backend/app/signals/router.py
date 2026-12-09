@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from app.signals import market
+from app.signals import market, montecarlo
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, expand_signals, simulate
 from app.signals.geo import locate
@@ -32,6 +32,46 @@ async def status():
     snap = await snapshot()
     return {"generated_at": snap.get("generated_at"), "market": snap.get("market"), "counts": snap.get("counts"),
             "sources": snap.get("sources"), "top_events": [e["label"] for e in snap.get("events", [])[:8]]}
+
+
+_ideas_cache: dict[tuple, dict] = {}
+
+
+async def _live_snapshot() -> dict:
+    r = get_runner()
+    if os.getenv("SIGNALS_SERVERLESS"):
+        return await r.ensure_fresh(float(os.getenv("SIGNALS_STALE_SEC", "60")))
+    return r.snapshot
+
+
+@router.get("/ideas")
+async def ideas(horizon: int = 5, limit: int = 25):
+    """Buy / sell / hold calls: live signals -> Monte Carlo odds, range and trade plan per stock."""
+    snap = await _live_snapshot()
+    horizon = max(1, min(horizon, 60))
+    key = (snap.get("generated_at"), horizon, limit)
+    if key not in _ideas_cache:
+        rows = await montecarlo.ideas(snap.get("board", []), horizon, limit, seed_key=str(snap.get("generated_at")))
+        _ideas_cache.clear()
+        _ideas_cache[key] = {"generated_at": snap.get("generated_at"), "horizon_days": horizon,
+                             "market": snap.get("market"), "ideas": rows}
+    return _ideas_cache[key]
+
+
+@router.get("/montecarlo/{ticker}")
+async def montecarlo_one(ticker: str, horizon: int = 5, paths: int = 5000):
+    """Full Monte Carlo for one stock or index: fan chart, return histogram, sample paths, plan."""
+    snap = await _live_snapshot()
+    t = ticker.upper()
+    sig = next((b for b in snap.get("board", []) if b["ticker"] == t), None)
+    if sig is None:
+        ix = next((i for i in snap.get("indices", []) if i.get("symbol") == t), None)
+        if ix and ix.get("net"):
+            sig = {"net": ix["net"], "bias": ix.get("bias"), "confidence": 0.6, "price": ix.get("price"), "is_index": True}
+    res = await montecarlo.run(t, sig, horizon, paths, seed_key=str(snap.get("generated_at")), detail=True)
+    if res is None:
+        raise HTTPException(404, "unknown ticker or no price history")
+    return res
 
 
 @router.post("/refresh")
