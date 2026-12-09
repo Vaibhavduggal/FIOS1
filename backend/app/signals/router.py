@@ -20,7 +20,10 @@ router = APIRouter(prefix="/signals", tags=["signals"])
 @router.get("/snapshot")
 async def snapshot():
     """Everything the live dashboard needs, refreshed in the background."""
-    return get_runner().snapshot
+    r = get_runner()
+    if os.getenv("SIGNALS_SERVERLESS"):
+        return await r.ensure_fresh(float(os.getenv("SIGNALS_STALE_SEC", "60")))
+    return r.snapshot
 
 
 @router.post("/refresh")

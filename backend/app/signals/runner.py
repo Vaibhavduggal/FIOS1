@@ -99,6 +99,25 @@ class SignalRunner:
             return True
         return False
 
+    def age_seconds(self) -> float | None:
+        ts = self.snapshot.get("generated_at")
+        if not ts:
+            return None
+        try:
+            return (datetime.now(timezone.utc) - datetime.fromisoformat(ts)).total_seconds()
+        except ValueError:
+            return None
+
+    async def ensure_fresh(self, max_age: float) -> dict:
+        """Serverless mode: no background loop, so refresh on request when stale."""
+        age = self.age_seconds()
+        if age is not None and age < max_age:
+            return self.snapshot
+        if self._lock.locked() and age is not None:
+            return self.snapshot  # someone is already refreshing; serve what we have
+        await self.cycle()
+        return self.snapshot
+
     # ── one cycle ──
     async def cycle(self, force: bool = False) -> dict:
         async with self._lock:
