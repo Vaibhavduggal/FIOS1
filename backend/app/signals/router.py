@@ -1,0 +1,116 @@
+from __future__ import annotations
+
+import os
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Header, HTTPException
+from pydantic import BaseModel, Field
+
+from app.signals import market
+from app.signals.drivers import DRIVER_BY_ID, DRIVERS
+from app.signals.engine import build_events, expand_signals, simulate
+from app.signals.geo import locate
+from app.signals.runner import get_runner
+from app.signals.sources import Item
+from app.signals.universe import INDICES, MACRO, STOCK_BY_TICKER, STOCKS
+
+router = APIRouter(prefix="/signals", tags=["signals"])
+
+
+@router.get("/snapshot")
+async def snapshot():
+    """Everything the live dashboard needs, refreshed in the background."""
+    return get_runner().snapshot
+
+
+@router.post("/refresh")
+async def refresh(x_ingest_token: str | None = Header(default=None)):
+    token = os.getenv("INGEST_TOKEN")
+    if token and x_ingest_token != token:
+        raise HTTPException(401, "invalid token")
+    snap = await get_runner().cycle(force=True)
+    return {"generated_at": snap["generated_at"], "counts": snap.get("counts"), "sources": snap.get("sources")}
+
+
+@router.get("/events/{event_id}")
+async def event(event_id: str):
+    for e in get_runner().snapshot.get("events", []):
+        if e["id"] == event_id:
+            return e
+    raise HTTPException(404, "event not live")
+
+
+@router.get("/stock/{ticker}")
+async def stock(ticker: str):
+    t = ticker.upper()
+    st = STOCK_BY_TICKER.get(t)
+    if not st:
+        raise HTTPException(404, "unknown ticker")
+    r = get_runner()
+    snap = r.snapshot
+    events = []
+    for e in snap.get("events", []):
+        for s in e["signals"]:
+            if s["ticker"] == t:
+                events.append({"event_id": e["id"], "label": e["label"], "title": e["title"], **s})
+    board = next((b for b in snap.get("board", []) if b["ticker"] == t), None)
+    q = await market.quotes([st.yahoo])
+    betas = {k.split("|")[1]: v for k, v in r.betas.items() if k.startswith(st.yahoo + "|") and v.get("n")}
+    return {"ticker": t, "name": st.name, "sector": st.sector, "tags": st.tags, "quote": q.get(st.yahoo),
+            "view": board, "events": events, "betas": betas}
+
+
+@router.get("/drivers")
+async def drivers():
+    return [{"id": d.id, "name": d.name, "category": d.category, "proxy": d.proxy,
+             "proxy_label": MACRO[d.proxy][1] if d.proxy else None,
+             "up_label": d.up_label, "down_label": d.down_label, "event_like": d.event_like,
+             "impacts": [{"target": i.target, "sign": i.sign, "weight": i.weight, "why": i.why} for i in d.impacts],
+             "chains": [{"driver": c[0], "sign": c[1], "weight": c[2]} for c in d.chains]} for d in DRIVERS]
+
+
+@router.get("/universe")
+async def universe():
+    return {"stocks": [{"ticker": s.ticker, "name": s.name, "sector": s.sector, "tags": s.tags} for s in STOCKS],
+            "indices": [{"symbol": i.symbol, "name": i.name} for i in INDICES]}
+
+
+@router.get("/simulate")
+async def simulate_route(driver: str, move: float = 5.0, compute_betas: bool = True):
+    """What-if: e.g. driver=crude_oil&move=5 -> Brent +5%. Event drivers: move=+1 / -1."""
+    d = DRIVER_BY_ID.get(driver)
+    if not d:
+        raise HTTPException(404, "unknown driver")
+    r = get_runner()
+    if compute_betas and d.proxy:
+        proxy_sym = MACRO[d.proxy][0]
+        res = simulate(driver, move, r.betas)
+        missing = [STOCK_BY_TICKER[s["ticker"]].yahoo for s in res["signals"]
+                   if f"{STOCK_BY_TICKER[s['ticker']].yahoo}|{proxy_sym}" not in r.betas][:20]
+        for sy in missing:
+            b = await market.compute_beta(sy, proxy_sym)
+            if b:
+                r.betas[f"{sy}|{proxy_sym}"] = {**b, "_ts": datetime.now(timezone.utc).timestamp()}
+        if missing:
+            r.store.set("betas", r.betas)
+    return simulate(driver, move, r.betas)
+
+
+class AnalyzeIn(BaseModel):
+    text: str = Field(..., min_length=10, max_length=5000)
+    source: str = "manual"
+
+
+@router.post("/analyze")
+async def analyze(body: AnalyzeIn):
+    """Paste any headline, tweet or statement -> instant signal read."""
+    geo = locate(body.text)
+    item = Item(source=body.source, title=body.text[:300], text=body.text, url="",
+                published=datetime.now(timezone.utc), credibility=0.7, india=True,
+                lat=geo[0] if geo else None, lng=geo[1] if geo else None, country=geo[2] if geo else "")
+    events = build_events([item])
+    r = get_runner()
+    for e in events:
+        expand_signals(e, r.betas, r.macro_quotes)
+    return {"events": [e.to_dict() for e in events],
+            "note": None if events else "No known market driver or listed company detected in this text."}

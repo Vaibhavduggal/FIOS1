@@ -1,0 +1,338 @@
+"""
+Background loop: polls each source on its own cadence, recomputes signals and
+keeps a dashboard snapshot in memory.
+
+  Google News RSS  every SIGNALS_NEWS_MIN   (default 3 min)
+  GDELT 15-min     checked every 5 min, processed when a new slot appears
+  X                every SIGNALS_X_MIN      (default 10 min, only with X_BEARER_TOKEN)
+  Quotes           every 2 min
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import os
+import time
+from collections import deque
+from datetime import datetime, timedelta, timezone
+
+from app.signals import llm, market, sources
+from app.signals.drivers import DRIVER_BY_ID, DRIVERS
+from app.signals.engine import build_events, detect, expand_signals, stock_board
+from app.signals.store import Store
+from app.signals.universe import INDICES, MACRO, STOCK_BY_TICKER
+
+logger = logging.getLogger("fios.signals.runner")
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def market_status(now: datetime | None = None) -> dict:
+    t = (now or datetime.now(timezone.utc)).astimezone(IST)
+    mins = t.hour * 60 + t.minute
+    open_ = t.weekday() < 5 and 9 * 60 + 15 <= mins <= 15 * 60 + 30
+    pre = t.weekday() < 5 and 9 * 60 <= mins < 9 * 60 + 15
+    return {"ist": t.strftime("%a %d %b %H:%M IST"), "open": open_, "pre_open": pre,
+            "label": "OPEN" if open_ else "PRE-OPEN" if pre else "CLOSED"}
+
+
+class SignalRunner:
+    def __init__(self, store: Store | None = None):
+        self.store = store or Store()
+        self.snapshot: dict = {"generated_at": None, "events": [], "board": [], "status": "starting"}
+        self.headlines: deque[dict] = deque(maxlen=250)
+        self.status: dict[str, dict] = {
+            "gdelt": {"ok": None, "last": None, "detail": "waiting", "every": "15 min"},
+            "news": {"ok": None, "last": None, "detail": "waiting", "every": f"{self._news_min()} min"},
+            "x": {"ok": None, "last": None, "detail": "set X_BEARER_TOKEN to enable" if not sources.x_enabled() else "waiting",
+                  "every": f"{self._x_min()} min"},
+            "market": {"ok": None, "last": None, "detail": "waiting", "every": "2 min"},
+            "ai_briefs": {"ok": llm.enabled(), "last": None,
+                          "detail": "free model via OpenRouter/Groq" if llm.enabled() else "set OPENROUTER_API_KEY (free) to enable"},
+        }
+        self._next: dict[str, float] = {}
+        self._task: asyncio.Task | None = None
+        self._lock = asyncio.Lock()
+        self.betas: dict = self.store.get("betas", {}) or {}
+        self.macro_quotes: dict = {}
+        self.index_quotes: dict = {}
+        self.stock_quotes: dict = {}
+        self.briefs: dict = self.store.get("briefs", {}) or {}
+        self.reactions: dict = {}
+
+    @staticmethod
+    def _news_min() -> float:
+        return float(os.getenv("SIGNALS_NEWS_MIN", "3"))
+
+    @staticmethod
+    def _x_min() -> float:
+        return float(os.getenv("SIGNALS_X_MIN", "10"))
+
+    # ── lifecycle ──
+    def start(self) -> None:
+        if self._task is None:
+            self._task = asyncio.create_task(self._loop())
+            logger.info("Signal runner started")
+
+    async def stop(self) -> None:
+        if self._task:
+            self._task.cancel()
+            self._task = None
+
+    async def _loop(self) -> None:
+        await asyncio.sleep(1)
+        while True:
+            try:
+                await self.cycle()
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:  # noqa: BLE001
+                logger.error("signal cycle failed: %s", e, exc_info=True)
+            await asyncio.sleep(30)
+
+    def _due(self, name: str, every_min: float) -> bool:
+        now = time.time()
+        if now >= self._next.get(name, 0):
+            self._next[name] = now + every_min * 60
+            return True
+        return False
+
+    # ── one cycle ──
+    async def cycle(self, force: bool = False) -> dict:
+        async with self._lock:
+            tasks = []
+            if force or self._due("news", self._news_min()):
+                tasks.append(self._poll_news())
+            if force or self._due("gdelt", 5):
+                tasks.append(self._poll_gdelt())
+            if sources.x_enabled() and (force or self._due("x", self._x_min())):
+                tasks.append(self._poll_x())
+            if tasks:
+                await asyncio.gather(*tasks, return_exceptions=True)
+            if force or self._due("market", 2):
+                await self._poll_market()
+            if self._due("prune", 360):
+                self.store.prune()
+            await self._recompute()
+            return self.snapshot
+
+    def _ingest(self, items: list[sources.Item], source: str) -> tuple[int, int]:
+        matched = []
+        for it in items:
+            hits = detect(it)
+            if it.source == "news":
+                self.headlines.appendleft({
+                    "title": it.title, "url": it.url, "publisher": it.publisher, "published": it.published.isoformat(),
+                    "source": it.source, "drivers": sorted({h.driver for h in hits}), "credibility": it.credibility,
+                    "lat": it.lat, "lng": it.lng,
+                })
+            if hits:
+                matched.append(it)
+                if it.source != "news":
+                    self.headlines.appendleft({
+                        "title": it.title, "url": it.url, "publisher": it.publisher or it.domain,
+                        "published": it.published.isoformat(), "source": it.source,
+                        "drivers": sorted({h.driver for h in hits}), "credibility": it.credibility,
+                        "lat": it.lat, "lng": it.lng,
+                    })
+        stored = self.store.add_items(matched) if matched else 0
+        return len(matched), stored
+
+    def _mark(self, name: str, ok: bool, detail: str) -> None:
+        self.status[name].update(ok=ok, detail=detail, last=datetime.now(timezone.utc).isoformat())
+
+    async def _poll_news(self) -> None:
+        try:
+            window = "1h" if self.store.get("news_backfilled") else "12h"
+            items = await sources.fetch_google_news(window=window)
+            self.store.set("news_backfilled", True)
+            # de-dupe the headline buffer on re-poll
+            known = {h["url"] for h in self.headlines}
+            fresh = [i for i in items if i.url not in known]
+            m, s = self._ingest(fresh, "news")
+            self._mark("news", True, f"{len(items)} headlines, {len(fresh)} new, {m} market-relevant")
+        except Exception as e:  # noqa: BLE001
+            self._mark("news", False, str(e)[:200])
+
+    async def _poll_gdelt(self) -> None:
+        try:
+            last_slot = self.store.get("gdelt_slot")
+            async with sources._client() as c:
+                urls = await sources.gdelt_latest_urls(c)
+                slot = urls.get("gkg", "").rsplit("/", 1)[-1][:14]
+                if slot and slot == last_slot:
+                    self._mark("gdelt", True, f"up to date (slot {slot}, next in <15 min)")
+                    return
+                backfill = 0 if last_slot else int(os.getenv("SIGNALS_GDELT_BACKFILL", "4"))
+                got_slot, items, conflicts = await sources.fetch_gdelt(c, slots_back=backfill)
+            m, s = self._ingest(items, "gdelt")
+            self.store.add_conflicts(conflicts[:400])
+            self.store.set("gdelt_slot", slot)
+            self._mark("gdelt", True, f"slot {got_slot}: {len(items)} articles scanned, {m} market-relevant, "
+                                      f"{len(conflicts)} conflict events")
+        except Exception as e:  # noqa: BLE001
+            self._mark("gdelt", False, str(e)[:200])
+
+    async def _poll_x(self) -> None:
+        try:
+            since = self.store.get("x_since_id")
+            items, newest = await sources.fetch_x(since)
+            if newest:
+                self.store.set("x_since_id", newest)
+            m, s = self._ingest(items, "x")
+            self._mark("x", True, f"{len(items)} posts, {m} market-relevant")
+        except Exception as e:  # noqa: BLE001
+            self._mark("x", False, str(e)[:200])
+
+    async def _poll_market(self) -> None:
+        try:
+            syms = [v[0] for v in MACRO.values()] + [i.yahoo for i in INDICES]
+            board_syms = [STOCK_BY_TICKER[b["ticker"]].yahoo for b in self.snapshot.get("board", [])[:30]]
+            q = await market.quotes(syms + board_syms)
+            self.macro_quotes = {k: q[v[0]] for k, v in MACRO.items() if v[0] in q}
+            self.index_quotes = {i.symbol: q[i.yahoo] for i in INDICES if i.yahoo in q}
+            self.stock_quotes.update({s.removesuffix(".NS"): q[s] for s in board_syms if s in q})
+            self._mark("market", bool(q), f"{len(q)}/{len(syms)} quotes")
+        except Exception as e:  # noqa: BLE001
+            self._mark("market", False, str(e)[:200])
+
+    async def _update_betas(self, events, budget: int = 16) -> None:
+        """Compute stock-vs-proxy betas for pairs that appear in live signals (cached 24h)."""
+        todo = []
+        now = time.time()
+        for ev in events[:25]:
+            if ev.driver.startswith("company:"):
+                continue
+            drivers = [DRIVER_BY_ID[ev.driver]] + [DRIVER_BY_ID[c[0]] for c in DRIVER_BY_ID[ev.driver].chains]
+            proxies = {MACRO[d.proxy][0] for d in drivers if d.proxy}
+            for s in ev.signals[:20]:
+                st = STOCK_BY_TICKER[s["ticker"]]
+                for p in proxies:
+                    k = f"{st.yahoo}|{p}"
+                    b = self.betas.get(k)
+                    if not b or now - b.get("_ts", 0) > 86400:
+                        todo.append((k, st.yahoo, p))
+        seen = set()
+        todo = [t for t in todo if not (t[0] in seen or seen.add(t[0]))][:budget]
+        for k, sy, p in todo:
+            b = await market.compute_beta(sy, p)
+            self.betas[k] = {**(b or {}), "_ts": now} if b else {"_ts": now, "beta": 0, "t": 0, "corr": 0, "n": 0}
+        if todo:
+            self.store.set("betas", self.betas)
+
+    async def _update_reactions(self, board: list[dict], events_by_id: dict) -> None:
+        for row in board[:20]:
+            ev = events_by_id.get(row["events"][0]["event_id"])
+            if not ev or not ev.first_seen:
+                continue
+            key = f"{row['ticker']}|{ev.id}"
+            cached = self.reactions.get(key)
+            if cached and time.time() - cached["_ts"] < 240:
+                continue
+            mv = await market.move_since(STOCK_BY_TICKER[row["ticker"]].yahoo, ev.first_seen)
+            self.reactions[key] = {"move_pct": mv, "_ts": time.time(), "since": ev.first_seen.isoformat()}
+
+    async def _update_briefs(self, events) -> None:
+        if not llm.enabled():
+            return
+        changed = False
+        for ev in events[:6]:
+            key = f"{ev.id}|{min(len(ev.items), 10)}"
+            if key in self.briefs:
+                continue
+            txt = await llm.brief(ev.label, [i["title"] for i in ev.items], ev.chain)
+            if txt:
+                self.briefs[key] = txt
+                changed = True
+                self._mark("ai_briefs", True, f"{len(self.briefs)} briefs")
+        if changed:
+            self.store.set("briefs", dict(list(self.briefs.items())[-200:]))
+
+    async def _recompute(self) -> None:
+        items = self.store.recent_items(36)
+        events = build_events(items)
+        for ev in events:
+            expand_signals(ev, self.betas, self.macro_quotes)
+        try:
+            await self._update_betas(events)
+            for ev in events:
+                expand_signals(ev, self.betas, self.macro_quotes)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("beta update failed: %s", e)
+        board = stock_board(events)
+        by_id = {e.id: e for e in events}
+        missing = [STOCK_BY_TICKER[b["ticker"]].yahoo for b in board[:30] if b["ticker"] not in self.stock_quotes]
+        if missing:
+            try:
+                q = await market.quotes(missing)
+                self.stock_quotes.update({s.removesuffix(".NS"): v for s, v in q.items()})
+            except Exception as e:  # noqa: BLE001
+                logger.warning("board quotes failed: %s", e)
+        try:
+            await self._update_reactions(board, by_id)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("reaction update failed: %s", e)
+        try:
+            await self._update_briefs(events)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("brief update failed: %s", e)
+        for row in board:
+            sq = self.stock_quotes.get(row["ticker"])
+            if sq:
+                row["price"], row["change_pct"], row["spark"] = sq.get("price"), sq.get("change_pct"), sq.get("spark")
+            ev_id = row["events"][0]["event_id"]
+            r = self.reactions.get(f"{row['ticker']}|{ev_id}")
+            if r and r.get("move_pct") is not None:
+                mv = r["move_pct"]
+                row["reaction_pct"] = mv
+                row["reaction_since"] = r["since"]
+                exp = 1 if row["net"] > 0 else -1
+                row["reaction"] = "confirming" if mv * exp > 0.3 else "against" if mv * exp < -0.3 else "flat"
+
+        # index view: net of index signals across events
+        idx_net: dict[str, float] = {}
+        for ev in events:
+            for ix in ev.indices:
+                idx_net[ix["symbol"]] = idx_net.get(ix["symbol"], 0) + ix["direction"] * ix["score"]
+        indices = []
+        for i in INDICES:
+            q = self.index_quotes.get(i.symbol, {})
+            net = round(idx_net.get(i.symbol, 0), 3)
+            indices.append({"symbol": i.symbol, "name": i.name, **q, "net": net,
+                            "bias": "bullish" if net > 0.03 else "bearish" if net < -0.03 else "neutral"})
+
+        ev_dicts = []
+        for ev in events[:80]:
+            d = ev.to_dict()
+            d["signals"] = d["signals"][:15]
+            d["brief"] = self.briefs.get(f"{ev.id}|{min(len(ev.items), 10)}") or next(
+                (v for k, v in reversed(list(self.briefs.items())) if k.startswith(ev.id + "|")), None)
+            ev_dicts.append(d)
+
+        self.snapshot = {
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "market": market_status(),
+            "events": ev_dicts,
+            "board": board,
+            "indices": indices,
+            "macro": [{"id": k, "label": MACRO[k][1], **v} for k, v in self.macro_quotes.items()],
+            "headlines": list(self.headlines)[:150],
+            "conflicts": self.store.recent_conflicts(24, 500),
+            "sources": self.status,
+            "counts": {"items_36h": len(items), "events": len(events), "drivers": len(DRIVERS)},
+            "status": "live",
+        }
+
+
+runner = SignalRunner.__new__(SignalRunner)  # lazily initialised in get_runner()
+_initialised = False
+
+
+def get_runner() -> SignalRunner:
+    global runner, _initialised
+    if not _initialised:
+        runner = SignalRunner()
+        _initialised = True
+    return runner

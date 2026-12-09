@@ -40,3 +40,6 @@ backend/alembic/versions/*.pyc
 .coverage
 htmlcov/
 .pytest_cache/
+
+# signal engine local store
+backend/data/

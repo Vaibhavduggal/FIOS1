@@ -119,3 +119,14 @@
     @apply border-t border-surface-border my-4;
   }
 }
+
+@keyframes tape {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@layer components {
+  table.dense thead { font-size: 9px; }
+  table.dense th, table.dense td { padding: 3px 6px; color: inherit; }
+  table.dense tbody tr { border-color: #171a25; }
+}

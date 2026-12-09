@@ -1,0 +1,171 @@
+"""
+Market data from Yahoo Finance's public chart endpoint (free, no key).
+
+  - live-ish quotes (NSE ~1-2 min delay) for stocks, indices and macro proxies
+  - daily history -> empirical beta of each stock to each driver proxy
+    ("BPCL moves -0.45% for every +1% in Brent, corr -0.38, n=245 days")
+  - reaction check: how a stock actually moved since an event was first seen
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import math
+import time
+from datetime import datetime, timezone
+from urllib.parse import quote
+
+import httpx
+
+logger = logging.getLogger("fios.signals.market")
+
+HOSTS = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"]
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+
+_cache: dict[tuple, tuple[float, object]] = {}
+_sem = asyncio.Semaphore(4)
+_cooldown_until = 0.0
+
+
+async def _chart(client: httpx.AsyncClient, symbol: str, rng: str, interval: str, ttl: float) -> dict | None:
+    global _cooldown_until
+    key = (symbol, rng, interval)
+    hit = _cache.get(key)
+    now = time.time()
+    if hit and now - hit[0] < ttl:
+        return hit[1]  # type: ignore[return-value]
+    if now < _cooldown_until:
+        return hit[1] if hit else None  # type: ignore[return-value]
+    async with _sem:
+        for host in HOSTS:
+            try:
+                r = await client.get(
+                    f"{host}/v8/finance/chart/{quote(symbol)}",
+                    params={"range": rng, "interval": interval, "includePrePost": "false"},
+                )
+                if r.status_code == 429:
+                    continue
+                if r.status_code == 404:
+                    return None
+                r.raise_for_status()
+                res = (r.json().get("chart", {}).get("result") or [None])[0]
+                if res:
+                    _cache[key] = (now, res)
+                return res
+            except Exception as e:  # noqa: BLE001
+                logger.debug("yahoo %s %s failed on %s: %s", symbol, rng, host, e)
+        _cooldown_until = time.time() + 60  # both hosts rate-limited: back off a minute
+        logger.warning("Yahoo rate-limited; cooling down 60s")
+        return hit[1] if hit else None  # type: ignore[return-value]
+
+
+def _client() -> httpx.AsyncClient:
+    return httpx.AsyncClient(timeout=20.0, headers={"User-Agent": UA, "Accept": "application/json"})
+
+
+def _series(res: dict) -> list[tuple[int, float]]:
+    ts = res.get("timestamp") or []
+    closes = ((res.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+    return [(t, c) for t, c in zip(ts, closes) if c is not None]
+
+
+def _quote_from(res: dict) -> dict:
+    meta = res.get("meta", {})
+    price = meta.get("regularMarketPrice")
+    prev = meta.get("chartPreviousClose") or meta.get("previousClose")
+    ser = _series(res)
+    if price is None and ser:
+        price = ser[-1][1]
+    chg = (price / prev - 1) * 100 if price and prev else None
+    return {
+        "price": price, "prev_close": prev, "change_pct": round(chg, 2) if chg is not None else None,
+        "time": meta.get("regularMarketTime"), "currency": meta.get("currency"),
+        "spark": [round(c, 2) for _, c in ser[-40:]],
+    }
+
+
+async def quotes(symbols: list[str]) -> dict[str, dict]:
+    """Quote for each Yahoo symbol (5-minute intraday, cached 90s)."""
+    async with _client() as client:
+        results = await asyncio.gather(*[_chart(client, s, "1d", "5m", 90) for s in symbols])
+    return {s: _quote_from(r) for s, r in zip(symbols, results) if r}
+
+
+async def move_since(symbol: str, since: datetime) -> float | None:
+    """% move from the first 5-min bar at/after `since` to the latest bar (last 5 days)."""
+    async with _client() as client:
+        res = await _chart(client, symbol, "5d", "5m", 120)
+    if not res:
+        return None
+    ser = _series(res)
+    if not ser:
+        return None
+    t0 = since.timestamp()
+    base = next((c for t, c in ser if t >= t0), None)
+    if base is None:
+        return None
+    # if the event happened outside trading hours, compare from the first bar after it
+    return round((ser[-1][1] / base - 1) * 100, 2)
+
+
+async def daily_returns(symbol: str, rng: str = "1y") -> dict[str, float]:
+    async with _client() as client:
+        res = await _chart(client, symbol, rng, "1d", 12 * 3600)
+    if not res:
+        return {}
+    ser = _series(res)
+    out: dict[str, float] = {}
+    for (t0, c0), (t1, c1) in zip(ser, ser[1:]):
+        if c0:
+            day = datetime.fromtimestamp(t1, tz=timezone.utc).strftime("%Y-%m-%d")
+            out[day] = c1 / c0 - 1
+    return out
+
+
+def beta_stats(y: dict[str, float], x: dict[str, float], lag_days: int = 0) -> dict | None:
+    """OLS beta of y on x over common dates. Returns beta, corr, n, t-stat."""
+    days = sorted(set(y) & set(x))
+    if len(days) < 60:
+        return None
+    ys = [y[d] for d in days]
+    xs = [x[d] for d in days]
+    n = len(xs)
+    mx, my = sum(xs) / n, sum(ys) / n
+    sxx = sum((a - mx) ** 2 for a in xs)
+    syy = sum((b - my) ** 2 for b in ys)
+    sxy = sum((a - mx) * (b - my) for a, b in zip(xs, ys))
+    if sxx == 0 or syy == 0:
+        return None
+    beta = sxy / sxx
+    corr = sxy / math.sqrt(sxx * syy)
+    t = corr * math.sqrt((n - 2) / max(1e-9, 1 - corr * corr))
+    return {"beta": round(beta, 3), "corr": round(corr, 3), "n": n, "t": round(t, 2)}
+
+
+def shift_to_next_session(x: dict[str, float], y_days: list[str]) -> dict[str, float]:
+    """Map each proxy day to the next Indian session (US close happens after NSE close)."""
+    import bisect
+
+    out: dict[str, float] = {}
+    for d, v in x.items():
+        i = bisect.bisect_right(y_days, d)
+        if i < len(y_days):
+            out.setdefault(y_days[i], v)
+    return out
+
+
+# Proxies that trade mostly after the Indian close: India reacts the next session.
+LAGGED_PROXIES = {"^GSPC", "^IXIC", "^TNX", "DX-Y.NYB", "NG=F"}
+
+
+async def compute_beta(stock_symbol: str, proxy_symbol: str) -> dict | None:
+    y, x = await asyncio.gather(daily_returns(stock_symbol), daily_returns(proxy_symbol))
+    if not y or not x:
+        return None
+    if proxy_symbol in LAGGED_PROXIES:
+        x = shift_to_next_session(x, sorted(y))
+    stats = beta_stats(y, x)
+    if stats:
+        stats["lagged"] = proxy_symbol in LAGGED_PROXIES
+    return stats

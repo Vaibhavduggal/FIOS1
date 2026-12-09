@@ -1,320 +1,184 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { getEvents, getConnectorHealth, type IntelligenceEvent, type ConnectorHealthItem } from "@/lib/api";
+import { getSnapshot, refreshSignals, dirColor, pct, ago, type Snapshot } from "@/lib/signals";
+import type { Layers } from "@/app/components/MonitorGlobe";
+import { EventDetail, MarketsPanel, NewsFeed, SignalFeed, StockRadar } from "@/app/components/monitor/panels";
+import { AnalyzePanel, Simulator } from "@/app/components/monitor/tools";
+import { StatusDot } from "@/app/components/monitor/ui";
 
-const GlobeView = dynamic(() => import("@/app/components/GlobeView"), { ssr: false });
+const MonitorGlobe = dynamic(() => import("@/app/components/MonitorGlobe"), { ssr: false });
 
-const POLL_MS = 30000;
-const STALE_MS = 40000;
+const POLL_MS = 20000;
+const EMPTY: Snapshot = { generated_at: null, status: "connecting", events: [], board: [] };
 
-function fmtTime(ts: string): string {
-  try {
-    const d = Date.now() - new Date(ts).getTime();
-    const m = Math.floor(d / 60000);
-    if (m < 1) return "now";
-    if (m < 60) return `${m}m`;
-    return `${Math.floor(m / 60)}h`;
-  } catch { return ts; }
-}
+const SOURCE_LABEL: Record<string, string> = { gdelt: "GDELT", news: "NEWS", x: "X", market: "MKT", ai_briefs: "AI" };
 
-function clockStr(): string {
-  return new Date().toLocaleTimeString("en-IN", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
-}
-
-function dotColor(direction?: string): string {
-  if (!direction) return "#6b7080";
-  const d = direction.toLowerCase();
-  if (d === "positive" || d === "beneficiary") return "#22c55e";
-  if (d === "negative" || d === "negative exposure") return "#ef4444";
-  if (d === "mixed" || d === "uncertain") return "#f59e0b";
-  return "#6b7080";
-}
-
-interface AffectedStock {
-  ticker: string;
-  company_name: string;
-  sector: string;
-  industry: string;
-  direct_or_indirect: string;
-  positive_or_negative: string;
-  confidence: number;
-  reasoning: string;
-  evidence_ids: string[];
-}
-
-export default function TerminalPage() {
-  const [clock, setClock] = useState(clockStr());
-  const [stale, setStale] = useState(false);
-  const [events, setEvents] = useState<IntelligenceEvent[]>([]);
-  const [connectors, setConnectors] = useState<ConnectorHealthItem[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function MonitorPage() {
+  const [snap, setSnap] = useState<Snapshot>(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [layers, setLayers] = useState<Layers>({ signals: true, conflicts: true, news: false, arcs: true });
+  const [clock, setClock] = useState("");
   const [newIds, setNewIds] = useState<Set<string>>(new Set());
+  const [refreshing, setRefreshing] = useState(false);
+  const known = useRef<Set<string>>(new Set());
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-
-  const fetchAll = useCallback(async () => {
-    setError(null);
-    const oldIds = new Set(events.map((e) => e.id));
+  const load = useCallback(async () => {
     try {
-      const [eData, cData] = await Promise.all([
-        getEvents({ limit: "30" }),
-        getConnectorHealth(),
-      ]);
-      setEvents(eData.items || []);
-      setConnectors(cData || []);
-      const freshIds = new Set((eData.items || []).map((e) => e.id));
-      const added = [...freshIds].filter((id) => !oldIds.has(id));
-      if (added.length > 0) {
-        setNewIds(new Set(added));
-        setTimeout(() => setNewIds(new Set()), 3000);
+      const s = await getSnapshot();
+      const ids = new Set(s.events.map((e) => e.id));
+      if (known.current.size) {
+        const fresh = new Set([...ids].filter((id) => !known.current.has(id)));
+        if (fresh.size) {
+          setNewIds(fresh);
+          setTimeout(() => setNewIds(new Set()), 4000);
+        }
       }
-      setStale(false);
+      known.current = ids;
+      setSnap(s);
+      setError(null);
     } catch (e: any) {
-      setError(e.message || "Failed to fetch");
-    } finally {
-      setLoading(false);
+      setError(e.message || "API unreachable");
     }
-  }, [events]);
-
-  useEffect(() => { fetchAll(); const iv = setInterval(fetchAll, POLL_MS); return () => clearInterval(iv); }, []);
-
-  useEffect(() => { const iv = setInterval(() => setClock(clockStr()), 1000); return () => clearInterval(iv); }, []);
+  }, []);
 
   useEffect(() => {
-    if (!stale) {
-      const t = setTimeout(() => setStale(true), STALE_MS);
-      return () => clearTimeout(t);
-    }
-  }, [stale, events]);
+    load();
+    const t = setInterval(load, POLL_MS);
+    const c = setInterval(() => setClock(new Date().toLocaleTimeString("en-IN", { hour12: false, timeZone: "Asia/Kolkata" })), 1000);
+    return () => { clearInterval(t); clearInterval(c); };
+  }, [load]);
 
-  const selected = events.find((e) => e.id === selectedId) || events[0] || null;
-  const stocks: AffectedStock[] = (selected as any)?.affected_stocks || [];
+  const forceRefresh = async () => {
+    setRefreshing(true);
+    try { await refreshSignals(); await load(); } catch (e: any) { setError(e.message); } finally { setRefreshing(false); }
+  };
 
-  const todayCount = events.filter((e) => {
-    try { return Date.now() - new Date(e.timestamp).getTime() < 86400000; } catch { return false; }
-  }).length;
+  const selected = snap.events.find((e) => e.id === selectedId) || null;
+  const tape = [
+    ...(snap.indices || []).filter((i) => i.price != null).map((i) => ({ k: i.name, p: i.price!, c: i.change_pct })),
+    ...(snap.macro || []).filter((m) => m.price != null).map((m) => ({ k: m.label, p: m.price!, c: m.change_pct })),
+  ];
+  const bullish = snap.board.filter((b) => b.bias === "bullish").length;
+  const bearish = snap.board.filter((b) => b.bias === "bearish").length;
 
   return (
-    <div className="h-screen w-screen bg-[#0a0b10] text-fg flex flex-col overflow-hidden font-sans">
-      {!apiUrl && (
-        <div className="px-3 py-1.5 bg-accent-amber-bg border-b border-accent-amber-border text-2xs text-accent-amber text-center shrink-0">
-          ⚠ NEXT_PUBLIC_API_URL not set — using http://localhost:8000
+    <div className="h-screen flex flex-col bg-[#07080d] text-fg overflow-hidden">
+      {/* ── Top bar ── */}
+      <header className="h-10 shrink-0 flex items-center gap-4 px-3 border-b border-[#1a1d28] bg-[#0a0c12]">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-accent-red animate-pulse" />
+          <span className="font-mono font-bold tracking-[0.2em] text-[12px]">FIOS</span>
+          <span className="text-[10px] uppercase tracking-[0.18em] text-fg-dim hidden sm:inline">India Market Monitor</span>
+        </div>
+        {snap.market && (
+          <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
+            snap.market.open ? "text-accent-green border-accent-green/40" : "text-fg-dim border-[#2e3140]"}`}>
+            NSE {snap.market.label}
+          </span>
+        )}
+        <div className="hidden md:flex items-center gap-3 text-[9px] font-mono text-fg-dim">
+          {snap.sources && Object.entries(snap.sources).map(([k, v]) => (
+            <span key={k} className="flex items-center gap-1" title={`${v.detail}${v.last ? ` · ${ago(v.last)} ago` : ""}${v.every ? ` · every ${v.every}` : ""}`}>
+              <StatusDot ok={v.ok} />{SOURCE_LABEL[k] || k}
+            </span>
+          ))}
+        </div>
+        <div className="ml-auto flex items-center gap-3 text-[10px] font-mono">
+          <span className="text-accent-green">▲{bullish}</span>
+          <span className="text-accent-red">▼{bearish}</span>
+          <span className="text-fg-dim hidden sm:inline">{snap.events.length} signals</span>
+          <span className="text-fg-dim hidden lg:inline">upd {ago(snap.generated_at)}</span>
+          <button onClick={forceRefresh} disabled={refreshing} className="text-fg-dim hover:text-fg" title="Force a full sweep now">
+            {refreshing ? "⟳…" : "⟳"}
+          </button>
+          <span className="text-fg tabular-nums">{clock} IST</span>
+        </div>
+      </header>
+
+      {/* ── Ticker tape ── */}
+      <div className="h-6 shrink-0 overflow-hidden border-b border-[#1a1d28] bg-[#090b10] relative">
+        <div className="absolute whitespace-nowrap flex gap-6 items-center h-full text-[10px] font-mono animate-[tape_60s_linear_infinite]">
+          {[...tape, ...tape].map((t, i) => (
+            <span key={i}>
+              <span className="text-fg-dim">{t.k}</span>{" "}
+              <span className="text-fg">{t.p.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>{" "}
+              <span style={{ color: dirColor(t.c || 0) }}>{pct(t.c)}</span>
+            </span>
+          ))}
+          {tape.length === 0 && <span className="text-fg-dim px-3">Loading market data…</span>}
+        </div>
+      </div>
+
+      {error && (
+        <div className="shrink-0 px-3 py-1 text-[10px] bg-accent-red-bg text-accent-red border-b border-accent-red-border">
+          Backend unreachable ({error}). Set NEXT_PUBLIC_API_URL to your FIOS API.
         </div>
       )}
 
-      {/* ─── TOP BAR ───────────────────────────────────────────── */}
-      <div className="shrink-0 h-9 flex items-center justify-between px-4 border-b border-surface-border bg-[#0d0f16] text-2xs text-fg-dim z-30">
-        <div className="flex items-center gap-4">
-          <span className="text-xs font-bold text-fg tracking-wider uppercase">FIOS</span>
-          <span className="font-mono text-fg-muted">{clock}</span>
-          <span className="text-fg-faint">|</span>
-          <span className="font-mono text-fg-dim">{todayCount}</span>
-          <span className="text-fg-faint">today</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5">
-            {connectors.length === 0 ? (
-              <span className="text-fg-faint">—</span>
-            ) : (
-              connectors.slice(0, 8).map((c) => (
-                <span key={c.connector} className={`inline-block w-1.5 h-1.5 rounded-full ${c.status === "healthy" ? "bg-accent-green" : c.status === "degraded" ? "bg-accent-amber" : "bg-accent-red"}`}
-                  title={`${c.connector}: ${c.status}`} />
-              ))
-            )}
+      {/* ── Panel grid ── */}
+      <main className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden p-1.5 grid gap-1.5 grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,58fr)_minmax(0,42fr)]">
+        {/* Map */}
+        <section className="relative lg:col-span-5 min-h-[360px] bg-[#05060a] border border-[#1f2230] rounded-md overflow-hidden">
+          <MonitorGlobe
+            events={snap.events}
+            conflicts={snap.conflicts || []}
+            headlines={snap.headlines || []}
+            layers={layers}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
+          <div className="absolute top-2 left-2 flex flex-col gap-1 bg-[#0b0d14cc] border border-[#1f2230] rounded p-2 backdrop-blur">
+            <div className="text-[9px] uppercase tracking-[0.14em] text-fg-dim mb-0.5">Layers</div>
+            {([
+              ["signals", "Market signals", "#22c55e"],
+              ["conflicts", `GDELT conflict (${snap.conflicts?.length || 0})`, "#f97316"],
+              ["news", "Geo-tagged news", "#38bdf8"],
+              ["arcs", "Impact arcs → India", "#a78bfa"],
+            ] as const).map(([k, label, c]) => (
+              <label key={k} className="flex items-center gap-1.5 text-[10px] text-fg-muted cursor-pointer select-none">
+                <input type="checkbox" checked={layers[k]} onChange={(e) => setLayers({ ...layers, [k]: e.target.checked })} className="!p-0 w-3 h-3" />
+                <span className="w-2 h-2 rounded-full" style={{ background: c }} />{label}
+              </label>
+            ))}
           </div>
-          <span className={`inline-block w-1.5 h-1.5 rounded-full ${stale ? "bg-accent-amber" : "bg-accent-green animate-pulse"}`} />
-          <span className="font-mono text-fg-muted">{stale ? "stale" : "live"}</span>
-          <span className="text-fg-faint">|</span>
-          <span className="text-fg-faint">
-            {loading ? "…" : events.length > 0 ? fmtTime(events[0].timestamp) : "—"}
-          </span>
-        </div>
-      </div>
-
-      {/* ─── MAIN CONTENT ──────────────────────────────────────── */}
-      <div className="flex-1 flex min-h-0 relative">
-
-        {/* Globe hero — full-bleed background */}
-        <div className="absolute inset-0">
-          <GlobeView events={events} selectedId={selectedId} onSelect={(id) => setSelectedId(id)} />
-        </div>
-
-        {error && (
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-40 px-3 py-2 bg-accent-red-bg border border-accent-red-border rounded text-2xs text-accent-red">
-            {error}
+          <div className="absolute bottom-2 left-2 text-[9px] font-mono text-fg-dim bg-[#0b0d14cc] rounded px-2 py-1">
+            <span className="text-accent-green">●</span> bullish for India&nbsp;&nbsp;<span className="text-accent-red">●</span> bearish&nbsp;&nbsp;size = intensity
           </div>
-        )}
-
-        {/* ─── LEFT RAIL — EVENT FEED ─────────────────────────── */}
-        <div className="w-[340px] shrink-0 border-r border-surface-border bg-[#0a0b10]/85 backdrop-blur-sm overflow-y-auto z-10">
-          <div className="px-3 py-2 text-2xs text-fg-dim uppercase tracking-wider border-b border-surface-border sticky top-0 bg-[#0a0b10]/90 z-10">
-            Live Feed
-          </div>
-
-          {loading && events.length === 0 && (
-            <div className="space-y-1 p-3">
-              {[1,2,3,4,5,6,7,8].map((i) => (
-                <div key={i} className="h-14 bg-surface-hover rounded animate-pulse" />
-              ))}
+          {snap.counts && (
+            <div className="absolute top-2 right-2 text-[9px] font-mono text-fg-dim bg-[#0b0d14cc] rounded px-2 py-1 text-right">
+              {snap.counts.items_36h} market-relevant reports (36h)<br />{snap.counts.drivers} drivers monitored
             </div>
           )}
+        </section>
 
-          {events.length === 0 && !loading && (
-            <div className="p-6 text-center text-fg-dim text-xs">
-              No events yet — ingestion has not run
-            </div>
-          )}
-
-          {events.map((ev) => {
-            const isNew = newIds.has(ev.id);
-            const isSelected = ev.id === selectedId;
-            return (
-              <div key={ev.id}
-                className={`px-3 py-2 border-b border-surface-border cursor-pointer transition-colors
-                  ${isSelected ? "bg-surface-hover border-l-2 border-l-accent-blue" : "hover:bg-surface-hover border-l-2 border-l-transparent"}
-                  ${isNew ? "bg-accent-blue-bg/40" : ""}`}
-                onClick={() => setSelectedId(ev.id)}>
-                <div className="flex items-start justify-between gap-2">
-                  <p className={`text-xs leading-snug line-clamp-2 flex-1 ${isSelected ? "text-fg" : "text-fg-muted"}`}>
-                    {ev.factual_summary}
-                  </p>
-                  <span className="text-2xs text-fg-dim font-mono shrink-0 mt-0.5">{fmtTime(ev.timestamp)}</span>
-                </div>
-                <div className="flex items-center gap-2 mt-1 text-2xs text-fg-dim">
-                  <span className="text-accent-cyan">{ev.geography}</span>
-                  <span className="text-fg-faint">•</span>
-                  <span>{ev.event_type?.replace("_", " ")}</span>
-                  <span className="ml-auto font-mono">{ev.confidence != null ? Math.round(ev.confidence * 100) : "?"}%</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* ─── RIGHT RAIL — INDIAN MARKET IMPACT ──────────────── */}
-        <div className="flex-1 overflow-y-auto z-10 p-4">
-          {!selected ? (
-            <div className="flex items-center justify-center h-full text-fg-dim text-sm">
-              {loading ? "Loading..." : "Click an event to see Indian market impact"}
-            </div>
+        {/* Feed / detail */}
+        <div className="lg:col-span-3 min-h-[360px] lg:min-h-0 flex flex-col">
+          {selected ? (
+            <EventDetail e={selected} onClose={() => setSelectedId(null)} />
           ) : (
-            <div className="max-w-2xl bg-[#0a0b10]/60 backdrop-blur-sm rounded-lg border border-surface-border p-4">
-              {/* Event headline */}
-              <div className="mb-4">
-                <div className="flex items-start gap-3">
-                  <span className={`mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${dotColor(selected.impact_direction)}`} />
-                  <div>
-                    <h1 className="text-sm font-semibold text-fg leading-snug">{selected.factual_summary}</h1>
-                    <div className="flex items-center gap-3 mt-1.5 text-2xs text-fg-dim">
-                      <span className="badge-blue">{selected.event_type?.replace("_", " ")}</span>
-                      <span>{new Date(selected.timestamp).toLocaleString()}</span>
-                      <span>{selected.geography}</span>
-                      <span className="font-mono">{Math.round(selected.confidence * 100)}% confidence</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Affected Sectors */}
-              <div className="mb-4">
-                <p className="text-2xs text-fg-dim uppercase tracking-wider mb-2">Affected Sectors</p>
-                {selected.sectors && selected.sectors.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5">
-                    {selected.sectors.map((s: string) => (
-                      <span key={s} className="px-2 py-0.5 rounded text-2xs font-medium bg-surface-alt text-fg-muted border border-surface-border-light">
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-2xs text-fg-dim">No sector data</p>
-                )}
-              </div>
-
-              {/* Affected Stocks */}
-              <div className="mb-4">
-                <p className="text-2xs text-fg-dim uppercase tracking-wider mb-2">
-                  Affected Stocks <span className="text-fg-faint normal-case">({stocks.length})</span>
-                </p>
-                {stocks.length > 0 ? (
-                  <div className="space-y-1">
-                    {stocks.map((s) => (
-                      <div key={s.ticker} className="px-3 py-2 rounded bg-surface-card border border-surface-border">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-fg font-mono">{s.ticker}</span>
-                            <span className="text-2xs text-fg-dim">{s.company_name}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <span className={`text-2xs px-1.5 py-0.5 rounded ${s.direct_or_indirect === "direct" ? "bg-accent-blue-bg text-accent-blue border border-accent-blue-border" : "bg-surface-alt text-fg-dim border border-surface-border"}`}>
-                              {s.direct_or_indirect === "direct" ? "DIRECT" : "INDIRECT"}
-                            </span>
-                            <span className={`text-2xs px-1.5 py-0.5 rounded ${s.positive_or_negative === "positive" ? "bg-accent-green-bg text-accent-green border border-accent-green-border" : "bg-accent-red-bg text-accent-red border border-accent-red-border"}`}>
-                              {s.positive_or_negative === "positive" ? "POSITIVE" : s.positive_or_negative === "negative" ? "NEGATIVE" : "UNCERTAIN"}
-                            </span>
-                            <span className="text-2xs font-mono text-fg-dim">{Math.round(s.confidence * 100)}%</span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3 mt-1 text-2xs text-fg-dim">
-                          {s.sector && <span className="badge-neutral">{s.sector}</span>}
-                          {s.reasoning && <span className="truncate flex-1">{s.reasoning}</span>}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-2xs text-fg-dim">No stock impact data for this event</p>
-                )}
-              </div>
-
-              {/* Causal Chain */}
-              {(selected as any).causal_chain && (selected as any).causal_chain.length > 0 && (
-                <div className="mb-4">
-                  <p className="text-2xs text-fg-dim uppercase tracking-wider mb-2">Causal Chain</p>
-                  <div className="space-y-0.5">
-                    {(selected as any).causal_chain.map((step: any, i: number) => (
-                      <div key={i} className="flex items-start gap-2 px-3 py-2 bg-surface-card rounded border border-surface-border">
-                        <span className="text-2xs text-fg-dim font-mono shrink-0 mt-0.5">{step.step || i + 1}.</span>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs text-fg">{step.cause}</p>
-                          <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="text-fg-dim text-2xs">→</span>
-                            <p className="text-xs text-fg-muted">{step.effect}</p>
-                          </div>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className={`text-2xs px-1 py-0.5 rounded ${step.type === "verified" ? "bg-accent-green-bg text-accent-green" : step.type === "inferred" ? "bg-accent-amber-bg text-accent-amber" : "bg-surface-alt text-fg-dim"}`}>
-                              {(step.type || "uncertain").toUpperCase()}
-                            </span>
-                            {step.confidence && <span className="text-2xs text-fg-dim">{step.confidence}</span>}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Citations */}
-              {stocks.length > 0 && stocks.some((s) => s.evidence_ids && s.evidence_ids.length > 0) && (
-                <div className="mb-4">
-                  <p className="text-2xs text-fg-dim uppercase tracking-wider mb-2">Source Evidence</p>
-                  <div className="flex flex-wrap gap-1">
-                    {Array.from(new Set(stocks.flatMap((s) => s.evidence_ids || []))).map((eid) => (
-                      <span key={eid} className="font-mono text-2xs text-fg-dim bg-surface-card px-1.5 py-0.5 rounded border border-surface-border">
-                        {eid.length > 16 ? eid.slice(0, 16) + "…" : eid}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            <SignalFeed events={snap.events} selectedId={selectedId} onSelect={setSelectedId} newIds={newIds} />
           )}
         </div>
-      </div>
+
+        <div className="lg:col-span-4 min-h-[360px] lg:min-h-0 flex flex-col">
+          <StockRadar rows={snap.board} onPick={setSelectedId} />
+        </div>
+
+        {/* Bottom row */}
+        <div className="lg:col-span-4 min-h-[300px] lg:min-h-0 flex flex-col">
+          <NewsFeed items={snap.headlines || []} />
+        </div>
+        <div className="lg:col-span-3 min-h-[300px] lg:min-h-0 flex flex-col">
+          <MarketsPanel indices={snap.indices || []} macro={snap.macro || []} />
+        </div>
+        <div className="lg:col-span-5 min-h-[300px] lg:min-h-0 grid grid-rows-2 gap-1.5">
+          <Simulator />
+          <AnalyzePanel />
+        </div>
+      </main>
     </div>
   );
 }

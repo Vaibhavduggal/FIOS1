@@ -1,0 +1,21 @@
+name: Signal engine keep-alive
+
+# Forces a full signal sweep and keeps a free-tier backend (e.g. Render) awake so the
+# real-time loop keeps polling GDELT / news / prices between dashboard visits.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger signal refresh
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          TOKEN: ${{ secrets.INGEST_TOKEN }}
+        run: |
+          if [ -z "$BACKEND_URL" ]; then echo "BACKEND_URL secret not set; skipping"; exit 0; fi
+          curl -s -o /dev/null -w "HTTP %{http_code}\n" -X POST "$BACKEND_URL/api/signals/refresh" \
+            -H "X-Ingest-Token: $TOKEN" --max-time 170 || true

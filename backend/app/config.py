@@ -64,6 +64,8 @@ class Settings(BaseSettings):
 
     # ── Scheduler ──────────────────────────────────────────────
     ENABLE_SCHEDULER: bool = True
+    # Real-time signal engine (GDELT + Google News + X + Yahoo prices); needs no database
+    ENABLE_SIGNALS: bool = True
 
     # ── Logging ────────────────────────────────────────────────
     LOG_LEVEL: str = "INFO"

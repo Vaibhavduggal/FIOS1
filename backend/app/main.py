@@ -16,6 +16,8 @@ from app.modules.auth.router import router as auth_router
 from app.modules.portfolios import router as portfolios_router
 from app.modules.copilot import router as copilot_router
 from app.scheduler import start_scheduler, stop_scheduler
+from app.signals.router import router as signals_router
+from app.signals.runner import get_runner
 
 settings = get_settings()
 
@@ -43,12 +45,18 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning("Could not run migrations: %s", e)
 
+    if settings.ENABLE_SIGNALS:
+        logger.info("Starting real-time signal engine (GDELT + news + markets)...")
+        get_runner().start()
+
     if settings.ENABLE_SCHEDULER:
         logger.info("Starting APScheduler ingestion jobs...")
         start_scheduler()
     else:
         logger.info("Scheduler disabled (ENABLE_SCHEDULER=False)")
     yield
+    if settings.ENABLE_SIGNALS:
+        await get_runner().stop()
     if settings.ENABLE_SCHEDULER:
         stop_scheduler()
 
@@ -76,6 +84,7 @@ app.include_router(auth_router, prefix="/api", tags=["auth"])
 app.include_router(intelligence_router, prefix="/api", tags=["intelligence"])
 app.include_router(portfolios_router, prefix="/api", tags=["portfolios"])
 app.include_router(copilot_router, prefix="/api", tags=["copilot"])
+app.include_router(signals_router, prefix="/api")
 
 
 @app.get("/")
