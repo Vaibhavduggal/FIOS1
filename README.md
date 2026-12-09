@@ -7,6 +7,8 @@ Privacy-first, self-hostable B2B financial-intelligence platform for Indian equi
 A World Monitor-style live terminal for **Indian equities**: it watches the world and tells you which
 NSE stocks and indices an event is likely to push **up or down**, why, and how sure it is.
 
+![India Market Monitor](docs/img/india-market-monitor.png)
+
 **Run it**
 
 ```bash
