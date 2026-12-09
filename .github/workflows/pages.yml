@@ -1,0 +1,96 @@
+name: Publish live dashboard (GitHub Pages)
+
+# Runs the signal engine on a schedule (GDELT + Google News + Yahoo prices), then
+# publishes the dashboard and a fresh data bundle to the gh-pages branch.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["backend/app/signals/**", "backend/scripts/**", "frontend/**", ".github/workflows/pages.yml"]
+
+concurrency:
+  group: pages-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  BASE_PATH: /${{ github.event.repository.name }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install engine deps
+        run: pip install "fastapi>=0.115" "httpx>=0.28" "pydantic>=2.10"
+
+      - name: Restore engine state (headlines, betas)
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: signals-state-${{ github.run_id }}
+          restore-keys: signals-state-
+
+      - name: Run signal cycle
+        working-directory: backend
+        env:
+          SIGNALS_DB_PATH: ${{ github.workspace }}/state/signals.db
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          mkdir -p ../state
+          python scripts/publish_static.py ../site-data
+
+      - name: Save engine state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: signals-state-${{ github.run_id }}
+
+      - name: Restore frontend build
+        id: fe
+        uses: actions/cache@v4
+        with:
+          path: frontend/out
+          key: frontend-out-${{ hashFiles('frontend/src/**', 'frontend/public/**', 'frontend/package-lock.json', 'frontend/next.config.ts', 'frontend/tailwind.config.*') }}-${{ env.BASE_PATH }}
+
+      - uses: actions/setup-node@v4
+        if: steps.fe.outputs.cache-hit != 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build static dashboard
+        if: steps.fe.outputs.cache-hit != 'true'
+        working-directory: frontend
+        env:
+          STATIC_EXPORT: "1"
+          NEXT_PUBLIC_STATIC: "1"
+          NEXT_PUBLIC_BASE_PATH: ${{ env.BASE_PATH }}
+        run: |
+          npm ci --legacy-peer-deps
+          npx next build
+
+      - name: Publish to gh-pages
+        run: |
+          rm -rf publish && cp -r frontend/out publish && cp -r site-data/* publish/
+          touch publish/.nojekyll
+          cd publish
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Live data $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages

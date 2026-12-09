@@ -181,16 +181,100 @@ export interface SimResult {
   chain: string[];
 }
 
-export const getSnapshot = () => fetchApi<Snapshot>("/api/signals/snapshot");
-export const refreshSignals = () => fetchApi("/api/signals/refresh", { method: "POST" });
-export const getDrivers = () => fetchApi<DriverInfo[]>("/api/signals/drivers");
-export const simulate = (driver: string, move: number) =>
-  fetchApi<SimResult>(`/api/signals/simulate?driver=${encodeURIComponent(driver)}&move=${move}`);
-export const analyzeText = (text: string) =>
-  fetchApi<{ events: SignalEvent[]; note: string | null }>("/api/signals/analyze", {
-    method: "POST",
-    body: JSON.stringify({ text }),
-  });
+/** Static mode (GitHub Pages): data bundle published by a scheduled job, tools run in the browser. */
+export const STATIC = process.env.NEXT_PUBLIC_STATIC === "1";
+export const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const staticJson = async <T,>(name: string, bust = true): Promise<T> => {
+  const res = await fetch(`${BASE}/data/${name}${bust ? `?t=${Date.now()}` : ""}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`data ${name}: ${res.status}`);
+  return res.json();
+};
+
+export const getSnapshot = () =>
+  STATIC ? staticJson<Snapshot>("snapshot.json") : fetchApi<Snapshot>("/api/signals/snapshot");
+export const refreshSignals = () =>
+  STATIC ? Promise.resolve({}) : fetchApi("/api/signals/refresh", { method: "POST" });
+export const getDrivers = () =>
+  STATIC ? staticJson<DriverInfo[]>("drivers.json", false) : fetchApi<DriverInfo[]>("/api/signals/drivers");
+
+let simCache: Promise<Record<string, { up: SimResult; down: SimResult }>> | null = null;
+export const simulate = async (driver: string, move: number): Promise<SimResult> => {
+  if (!STATIC) return fetchApi<SimResult>(`/api/signals/simulate?driver=${encodeURIComponent(driver)}&move=${move}`);
+  simCache = simCache || staticJson("simulations.json");
+  const all = await simCache;
+  const base = all[driver]?.[move >= 0 ? "up" : "down"];
+  if (!base) throw new Error("unknown driver");
+  const k = Math.abs(move); // implied moves are linear in the proxy move (beta x move)
+  return {
+    ...base,
+    move,
+    signals: base.signals.map((s) => ({
+      ...s,
+      implied_move_pct: s.implied_move_pct == null || !base.proxy ? s.implied_move_pct
+        : Math.round(s.implied_move_pct * k * 100) / 100,
+    })),
+  };
+};
+
+// "Analyze any text" runs the real Python engine in the browser via Pyodide.
+let py: Promise<any> | null = null;
+const PY_FILES = ["__init__.py", "drivers.py", "engine.py", "geo.py", "universe.py", "sources.py"];
+function loadEngine(): Promise<any> {
+  if (py) return py;
+  py = (async () => {
+    const w = window as any;
+    if (!w.loadPyodide) {
+      await new Promise<void>((ok, bad) => {
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js";
+        sc.onload = () => ok();
+        sc.onerror = () => bad(new Error("could not load Pyodide"));
+        document.head.appendChild(sc);
+      });
+    }
+    const pyodide = await w.loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/" });
+    pyodide.FS.mkdirTree("/fios/app/signals");
+    pyodide.FS.writeFile("/fios/app/__init__.py", "");
+    for (const f of PY_FILES) {
+      const src = await (await fetch(`${BASE}/py/${f}`)).text();
+      pyodide.FS.writeFile(`/fios/app/signals/${f}`, src);
+    }
+    const [betas, snap] = await Promise.all([staticJson<any>("betas.json", false), staticJson<Snapshot>("snapshot.json")]);
+    pyodide.globals.set("BETAS_JSON", JSON.stringify(betas));
+    pyodide.globals.set("MACRO_JSON", JSON.stringify(Object.fromEntries((snap.macro || []).map((m: any) => [m.id, m]))));
+    await pyodide.runPythonAsync(`
+import sys, types, json
+sys.path.insert(0, "/fios")
+sys.modules.setdefault("httpx", types.ModuleType("httpx"))
+from datetime import datetime, timezone
+from app.signals.engine import build_events, expand_signals
+from app.signals.geo import locate
+from app.signals.sources import Item
+_BETAS = json.loads(BETAS_JSON); _MACRO = json.loads(MACRO_JSON)
+def fios_analyze(text):
+    geo = locate(text)
+    item = Item(source="manual", title=text[:300], text=text, url="", published=datetime.now(timezone.utc),
+                credibility=0.7, india=True, lat=geo[0] if geo else None, lng=geo[1] if geo else None,
+                country=geo[2] if geo else "")
+    events = build_events([item])
+    for e in events:
+        expand_signals(e, _BETAS, _MACRO)
+    return json.dumps({"events": [e.to_dict() for e in events],
+                       "note": None if events else "No known market driver or listed company detected in this text."}, default=str)
+`);
+    return pyodide;
+  })();
+  py.catch(() => { py = null; });
+  return py;
+}
+
+export const analyzeText = async (text: string): Promise<{ events: SignalEvent[]; note: string | null }> => {
+  if (!STATIC)
+    return fetchApi("/api/signals/analyze", { method: "POST", body: JSON.stringify({ text }) });
+  const pyodide = await loadEngine();
+  pyodide.globals.set("FIOS_TEXT", text);
+  return JSON.parse(await pyodide.runPythonAsync("fios_analyze(FIOS_TEXT)"));
+};
 export const getStock = (ticker: string) => fetchApi<any>(`/api/signals/stock/${encodeURIComponent(ticker)}`);
 
 /** Market bias of an event for India: net of its stock + index signals. */

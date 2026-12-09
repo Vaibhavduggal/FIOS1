@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Globe, { type GlobeMethods } from "react-globe.gl";
 import { AMBER, dirColor, eventBias, type ConflictEvent, type Headline, type SignalEvent } from "@/lib/signals";
 
-const EARTH_IMAGE = "/globe/earth-night.jpg";
-const BUMP_IMAGE = "/globe/earth-topology.png";
+const EARTH_IMAGE = `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/globe/earth-night.jpg`;
+const BUMP_IMAGE = `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/globe/earth-topology.png`;
 const INDIA = { lat: 21.5, lng: 78.9 };
 
 export interface Layers {
