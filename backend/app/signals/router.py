@@ -26,6 +26,14 @@ async def snapshot():
     return r.snapshot
 
 
+@router.get("/status")
+async def status():
+    """Small health/status view (refreshes in serverless mode like /snapshot)."""
+    snap = await snapshot()
+    return {"generated_at": snap.get("generated_at"), "market": snap.get("market"), "counts": snap.get("counts"),
+            "sources": snap.get("sources"), "top_events": [e["label"] for e in snap.get("events", [])[:8]]}
+
+
 @router.post("/refresh")
 async def refresh(x_ingest_token: str | None = Header(default=None)):
     token = os.getenv("INGEST_TOKEN")

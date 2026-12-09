@@ -32,7 +32,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install engine deps
-        run: pip install "fastapi>=0.115" "httpx>=0.28" "pydantic>=2.10"
+        run: pip install -r backend/api/requirements.txt
 
       - name: Restore engine state (headlines, betas)
         uses: actions/cache/restore@v4
