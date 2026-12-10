@@ -38,6 +38,9 @@ function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: numb
       {c.open_condition && <div className="mt-1 text-[10px]" style={{ color: AMBER }}>⏰ 09:15 check: {c.open_condition.text}</div>}
       <div className="mt-1 flex flex-wrap gap-x-3 text-[9px] text-fg-dim">
         <Record r={c.record} />
+        {c.rank && <span className="font-mono" style={{ color: GREEN }}
+          title="Only the top calls of the day by how fast their news is spreading held up in the backtest">
+          #{c.rank.position} by news velocity</span>}
         <span className="truncate">{c.drivers[0]}</span>
       </div>
       {c.headlines[0] && <div className="mt-0.5 text-[9px] text-fg-muted truncate">“{c.headlines[0]}”</div>}

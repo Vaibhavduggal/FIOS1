@@ -27,7 +27,15 @@ class Stock:
 
     @property
     def yahoo(self) -> str:
-        return f"{self.ticker}.NS"
+        return YAHOO_OVERRIDE.get(self.ticker, f"{self.ticker}.NS")
+
+
+# Tickers whose Yahoo symbol differs from <TICKER>.NS (renames, demergers, BSE-only listings)
+YAHOO_OVERRIDE = {
+    "SPICEJET": "SPICEJET.BO",  # BSE-only
+    "TATAMOTORS": "TMPV.NS",  # Tata Motors demerged (Oct 2025): passenger vehicles + JLR
+    "LTIM": "LTM.NS",  # LTIMindtree renamed LTM Ltd
+}
 
 
 @dataclass(frozen=True)
@@ -54,7 +62,6 @@ STOCKS: list[Stock] = [
     _s("PETRONET", "Petronet LNG", "Energy", "lng_import", ["Petronet"]),
     _s("IGL", "Indraprastha Gas", "Energy", "cgd", ["Indraprastha Gas", "IGL"]),
     _s("MGL", "Mahanagar Gas", "Energy", "cgd", ["Mahanagar Gas"]),
-    _s("GUJGASLTD", "Gujarat Gas", "Energy", "cgd", ["Gujarat Gas"]),
     _s("CASTROLIND", "Castrol India", "Energy", "lubricant crude_input", ["Castrol India"]),
     # ── Paints / chemicals / tyres (crude-derivative inputs) ───
     _s("ASIANPAINT", "Asian Paints", "Materials", "paints crude_input nifty50", ["Asian Paints"]),
@@ -90,7 +97,7 @@ STOCKS: list[Stock] = [
     _s("WIPRO", "Wipro", "IT", "it it_large nifty50", ["Wipro"]),
     _s("HCLTECH", "HCLTech", "IT", "it it_large nifty50", ["HCLTech", "HCL Technologies"]),
     _s("TECHM", "Tech Mahindra", "IT", "it nifty50", ["Tech Mahindra"]),
-    _s("LTIM", "LTIMindtree", "IT", "it", ["LTIMindtree"]),
+    _s("LTIM", "LTM (LTIMindtree)", "IT", "it", ["LTIMindtree"]),
     _s("PERSISTENT", "Persistent Systems", "IT", "it", ["Persistent Systems"]),
     _s("COFORGE", "Coforge", "IT", "it", ["Coforge"]),
     _s("MPHASIS", "Mphasis", "IT", "it", ["Mphasis"]),
@@ -137,7 +144,8 @@ STOCKS: list[Stock] = [
     _s("JIOFIN", "Jio Financial Services", "Financials", "nbfc nifty50", ["Jio Financial"]),
     # ── Autos & ancillaries ────────────────────────────────────
     _s("MARUTI", "Maruti Suzuki", "Autos", "auto pv rate_sensitive nifty50", ["Maruti Suzuki", "Maruti"]),
-    _s("TATAMOTORS", "Tata Motors", "Autos", "auto pv cv ev jlr nifty50", ["Tata Motors", "Jaguar Land Rover", "JLR"]),
+    _s("TATAMOTORS", "Tata Motors PV (TMPV)", "Autos", "auto pv ev jlr nifty50", ["Tata Motors", "Jaguar Land Rover", "JLR"]),
+    _s("TMCV", "Tata Motors CV", "Autos", "auto cv", ["Tata Motors commercial vehicle", "Tata trucks"]),
     _s("M&M", "Mahindra & Mahindra", "Autos", "auto pv tractor ev nifty50", ["Mahindra & Mahindra", "Mahindra and Mahindra"]),
     _s("BAJAJ-AUTO", "Bajaj Auto", "Autos", "auto two_wheeler nifty50", ["Bajaj Auto"]),
     _s("HEROMOTOCO", "Hero MotoCorp", "Autos", "auto two_wheeler rural nifty50", ["Hero MotoCorp"]),
@@ -249,11 +257,16 @@ INDEX_BY_SYMBOL: dict[str, Index] = {i.symbol: i for i in INDICES}
 MACRO: dict[str, tuple[str, str]] = {
     # id: (yahoo symbol, label)
     "BRENT": ("BZ=F", "Brent crude"),
+    "WTI": ("CL=F", "WTI crude"),
     "NATGAS": ("NG=F", "Natural gas"),
     "USDINR": ("INR=X", "USD/INR"),
     "GOLD": ("GC=F", "Gold"),
     "SILVER": ("SI=F", "Silver"),
     "COPPER": ("HG=F", "Copper"),
+    "ALUMINIUM": ("ALI=F", "Aluminium"),
+    "WHEAT": ("ZW=F", "Wheat"),
+    "SUGAR": ("SB=F", "Sugar"),
+    "COTTON": ("CT=F", "Cotton"),
     "US10Y": ("^TNX", "US 10Y yield"),
     "DXY": ("DX-Y.NYB", "Dollar index"),
     "SPX": ("^GSPC", "S&P 500"),

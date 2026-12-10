@@ -342,6 +342,7 @@ export type PlaybookCall = {
   drivers: string[]; headlines: string[]; jev_p?: number | null; tradable: boolean; blocked_by: string[];
   open_condition?: { max_gap_against_pct: number; text: string } | null;
   record?: { test?: { n: number; hit: number; avg_pct: number; t_day: number }; train?: any; verdict?: string } | null;
+  rank?: { by: string; position: number; of: number; top: number; value?: number | null };
   why: string[];
 };
 export type PlaybookWatch = {
@@ -355,3 +356,17 @@ export type Playbook = {
   rules_period?: string[]; rules_note?: string; trades: PlaybookCall[]; watch: PlaybookWatch[];
 };
 export const getPlaybook = () => fetchApi<Playbook>("/api/signals/playbook");
+
+export type Physical = {
+  layers: {
+    chokepoints?: { name: string; date: string; last7: number; base90: number; change: number | null; year_ago?: number; yoy?: number | null }[];
+    thermal?: { site: string; last24h: number; daily_base: number; frp_24h: number; frp_base: number; spike: boolean }[];
+    disasters?: { name?: string; countries?: string[]; level?: string; type?: string; from?: string }[];
+    weather?: { type: string; place: string; tmax_next?: number; rain_7d_mm?: number }[];
+  };
+  status: Record<string, { ok: boolean; detail: string }>;
+  alerts: { title: string; hits: [string, number, number][]; published: string }[];
+  prices: Record<string, { id: string; label: string; price?: number; change_pct?: number }>;
+  note: string;
+};
+export const getPhysical = () => fetchApi<Physical>("/api/signals/physical");

@@ -17,7 +17,7 @@ import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 
-from app.signals import jev, llm, market, sources
+from app.signals import jev, llm, market, physical, sources
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, detect, expand_signals, stock_board
 from app.signals.store import Store
@@ -53,7 +53,10 @@ class SignalRunner:
                           "detail": "free model via OpenRouter/Groq" if llm.enabled() else "set OPENROUTER_API_KEY (free) to enable"},
             "jev": {"ok": jev.enabled() or None, "last": None, "every": "on refresh",
                     "detail": "Jev headline checks" if jev.enabled() else "set TYPESAFE_API_KEY to enable"},
+            "satellite": {"ok": None, "last": None, "every": "30 min",
+                          "detail": "NASA FIRMS fires, IMF PortWatch ship counts, GDACS disasters, Open-Meteo weather"},
         }
+        self.physical: dict = {"layers": {}, "status": {}}
         self._next: dict[str, float] = {}
         self._task: asyncio.Task | None = None
         self._lock = asyncio.Lock()
@@ -317,6 +320,8 @@ class SignalRunner:
 
     async def _recompute(self) -> None:
         items = self.store.recent_items(36)
+        phys_task = asyncio.create_task(asyncio.wait_for(
+            physical.fetch_all(), timeout=float(os.environ.get("SIGNALS_PHYSICAL_SEC", "25"))))
         weigh = None
         try:
             weigh = await jev.weigher(items, datetime.now(timezone.utc))
@@ -325,6 +330,16 @@ class SignalRunner:
         except Exception as e:  # noqa: BLE001
             logger.warning("Jev layer failed: %s", e)
         now = datetime.now(timezone.utc)
+        # physical evidence (satellites, ship counts, disasters, weather): extra items with explicit hits
+        try:
+            self.physical = await phys_task
+            st = self.physical.get("status", {})
+            ok = [k for k, v in st.items() if v.get("ok")]
+            self._mark("satellite", bool(ok), f"{len(ok)}/{len(st)} feeds live, {len(self.physical.get('items', []))} alerts")
+        except Exception as e:  # noqa: BLE001
+            logger.warning("physical feeds failed: %s", e)
+            self._mark("satellite", False, str(e)[:120])
+        items = list(items) + list(self.physical.get("items", []))
         events = build_events(items, now=now, weigh=weigh)
         # what was already live a day ago: stories still running today are likely priced in
         yesterday = {e.id: e.intensity for e in build_events(items, now=now - timedelta(hours=24), weigh=weigh)}
@@ -353,8 +368,10 @@ class SignalRunner:
             await self._update_briefs(events)
         except Exception as e:  # noqa: BLE001
             logger.warning("brief update failed: %s", e)
+        sat_only = {e.id for e in events if e.items and all(i.get("source") == "satellite" for i in e.items)}
         for row in board:
             tot = sum(abs(e["score"]) for e in row["events"]) or 1
+            row["satellite_share"] = round(sum(abs(e["score"]) for e in row["events"] if e["event_id"] in sat_only) / tot, 3)
             row["stale"] = round(sum(abs(e["score"]) for e in row["events"]
                                      if yesterday.get(e["event_id"], 0) >= 0.5 * (by_id[e["event_id"]].intensity or 1)) / tot, 3)
             sq = self.stock_quotes.get(row["ticker"])
@@ -400,6 +417,7 @@ class SignalRunner:
             "headlines": list(self.headlines)[:150],
             "conflicts": self.store.recent_conflicts(24, 500),
             "sources": self.status,
+            "physical": {"layers": self.physical.get("layers", {}), "status": self.physical.get("status", {})},
             "counts": {"items_36h": len(items), "events": len(events), "drivers": len(DRIVERS)},
             "status": "live",
         }

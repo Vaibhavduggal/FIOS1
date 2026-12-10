@@ -127,6 +127,10 @@ def detect_companies(item: Item) -> list[Hit]:
 
 
 def detect(item: Item) -> list[Hit]:
+    explicit = (item.extra or {}).get("hits")
+    if explicit:  # physical / satellite findings carry their own driver hits
+        return [Hit(d, s, float(st), 1.0, item.title[:200]) for d, s, st in explicit
+                if d in DRIVER_BY_ID or (d.startswith("company:") and d.split(":", 1)[1] in STOCK_BY_TICKER)]
     return detect_drivers(item) + detect_companies(item)
 
 
@@ -154,6 +158,7 @@ class Event:
     signals: list[dict] = field(default_factory=list)
     indices: list[dict] = field(default_factory=list)
     chain: list[str] = field(default_factory=list)
+    velocity: float = 0.0  # share of the event's stories published in the last 3h (World Monitor "velocity")
 
     def to_dict(self) -> dict:
         return {
@@ -165,7 +170,7 @@ class Event:
             "confidence_parts": self.confidence_parts, "sources": self.sources,
             "n_items": len(self.items), "lat": self.lat, "lng": self.lng, "country": self.country,
             "tone": self.tone, "signals": self.signals, "indices": self.indices,
-            "items": self.items[:12], "chain": self.chain,
+            "items": self.items[:12], "chain": self.chain, "velocity": round(self.velocity, 3),
         }
 
 
@@ -253,6 +258,7 @@ def build_events(items: list[Item], now: datetime | None = None, weigh=None,
             first_seen=min(it.published for it, _ in pairs), last_seen=max(it.published for it, _ in pairs),
             intensity=intensity, confidence=confidence, confidence_parts=parts, sources=len(publishers),
             lat=lat, lng=lng, country=country, tone=round(sum(tones) / len(tones), 2) if tones else None,
+            velocity=sum(1 for it, _ in uniq if _age_h(it.published, now) <= 3) / max(1, len(uniq)),
         ))
     events.sort(key=lambda e: e.intensity * e.confidence, reverse=True)
     return events

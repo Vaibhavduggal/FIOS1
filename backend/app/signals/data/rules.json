@@ -112,15 +112,37 @@
     "days_pos": 0.583
    },
    "test": {
+    "n": 248,
+    "days": 84,
+    "hit": 0.556,
+    "avg_pct": 0.26,
+    "t_day": 2.15,
+    "days_pos": 0.619
+   },
+   "tradable": true,
+   "verdict": "proven",
+   "rank": {
+    "by": "velocity",
+    "top": 3,
+    "robust_train_t": 2.08,
+    "test": {
+     "n": 248,
+     "days": 84,
+     "hit": 0.556,
+     "avg_pct": 0.26,
+     "t_day": 2.15,
+     "days_pos": 0.619
+    },
+    "note": "take the 3 calls per day with the highest velocity"
+   },
+   "test_all": {
     "n": 717,
     "days": 83,
     "hit": 0.547,
     "avg_pct": 0.129,
     "t_day": 1.5,
     "days_pos": 0.614
-   },
-   "tradable": true,
-   "verdict": "proven"
+   }
   },
   "BUY 5D": {
    "rule": {

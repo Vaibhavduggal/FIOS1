@@ -51,7 +51,9 @@ def track_record() -> dict:
             t = v.get("test") or {}
             calls[k] = {"n": t.get("n", 0), "hit": t.get("hit", 0), "avg_pct": t.get("avg_pct", 0),
                         "t": t.get("t_day"), "days_positive": t.get("days_pos"),
-                        "verdict": "reliable" if v.get("tradable") else "unproven", "rule": v.get("rule")}
+                        "verdict": "reliable" if v.get("tradable") else "unproven", "rule": v.get("rule"),
+                        "rank": v.get("rank"),
+                        "all_calls": v.get("test_all")}
         days = cfg.get("test", [None, None])
         return {"period": days, "trading_days": None, "stock_days": None, "full_period": cfg.get("period"),
                 "benchmark": "Nifty 50, from the open, after costs", "variant": cfg.get("variant"),
@@ -71,7 +73,9 @@ def track_for(action: str, horizon: int) -> dict | None:
     rec = track_record().get("calls", {}).get(key)
     if not rec:
         return {"verdict": "untested", "label": f"{side} {horizon}D"}
-    return {"label": key, **{k: rec.get(k) for k in ("n", "hit", "avg_pct", "verdict", "days_positive")}}
+    rk = rec.get("rank")
+    label = f"{key} (top {rk['top']} a day by news {rk['by']})" if rk else key
+    return {"label": label, **{k: rec.get(k) for k in ("n", "hit", "avg_pct", "verdict", "days_positive", "all_calls")}}
 
 
 async def closes(symbol: str) -> np.ndarray | None:

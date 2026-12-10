@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from app.signals import market, montecarlo, playbook, rules
+from app.signals import market, montecarlo, physical, playbook, rules
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, expand_signals, simulate
 from app.signals.geo import locate
@@ -64,6 +64,29 @@ async def playbook_route(limit: int = 30):
     When the market is closed this is the plan for the next session."""
     snap = await _live_snapshot()
     return await playbook.build(snap, max(5, min(limit, 60)))
+
+
+@router.get("/physical")
+async def physical_route():
+    """Satellite and physical-world readings: tanker transits through key chokepoints (IMF PortWatch,
+    from satellite AIS), thermal anomalies at refineries and Gulf terminals (NASA FIRMS VIIRS),
+    disasters (GDACS) and weather (Open-Meteo), next to the market prices they bear on."""
+    data = await physical.fetch_all()
+    snap = get_runner().snapshot or {}
+    prices = {m["id"]: m for m in snap.get("macro", [])}
+    if not prices:  # cold instance: fetch the commodity quotes directly
+        try:
+            q = await market.quotes([sym for sym, _ in MACRO.values()])
+            prices = {k: {"id": k, "label": lbl, **q[sym]} for k, (sym, lbl) in MACRO.items() if sym in q}
+        except Exception:  # noqa: BLE001
+            prices = {}
+    return {"layers": data.get("layers", {}), "status": data.get("status", {}),
+            "alerts": [{"title": i.title, "hits": (i.extra or {}).get("hits"), "published": i.published.isoformat()}
+                       for i in data.get("items", [])],
+            "prices": prices,
+            "note": "Satellites measure physical supply (ships, fires, floods, heat). Prices come from markets; "
+                    "these readings tell you which way supply pressure is pushing them. Not yet backtested, "
+                    "so physical-only signals are shown but never marked tradable."}
 
 
 @router.get("/rules")

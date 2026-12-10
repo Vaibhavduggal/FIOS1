@@ -66,6 +66,24 @@ def make_jev_weigh():
     return {"jev": weigh, "jevsoft": weigh_soft, "jevdir": weigh_dir}, len(answers)
 
 
+def lead_feats(ev, now, answers) -> dict:
+    """World Monitor-style features of the lead event: velocity (share of its stories in the last
+    3h), convergence (publishers), confidence, and Jev's average materiality of its headlines."""
+    if not ev:
+        return {}
+    ts = [datetime.fromisoformat(i["published"]) for i in ev.items]
+    recent = sum(1 for t in ts if (now - t).total_seconds() <= 3 * 3600)
+    moves = []
+    for i in ev.items[:6]:
+        a = answers.get(jev_key(i["title"], ev.driver, ev.direction))
+        if a and a.get("moves_india") is not None:
+            moves.append(a["moves_india"])
+    return {"velocity": round(recent / max(1, len(ts)), 3), "publishers": ev.sources, "n_items": len(ev.items),
+            "lead_conf": round(ev.confidence, 3), "lead_int": round(ev.intensity, 3),
+            "jev_moves": round(sum(moves) / len(moves), 3) if moves else None,
+            "lead_driver": ev.driver}
+
+
 VARIANTS = {"base": (None, 4.0), "hl2": (None, 2.0), "hl8": (None, 8.0), "jev": ("jev", 4.0),
             "jevsoft": ("jevsoft", 4.0), "jevdir": ("jevdir", 4.0)}
 
@@ -105,6 +123,7 @@ def main(variants: list[str]) -> None:
     print(f"{len(test_days)} cached days, prices for {sum(1 for v in prices.values() if v)} symbols", flush=True)
     vix_days = sorted(vix)
     weighers, n_jev = make_jev_weigh()
+    jev_answers = json.loads(JEV_CACHE.read_text()) if JEV_CACHE.exists() else {}
     if any(v.startswith("jev") for v in variants):
         print(f"jev answers cached: {n_jev}", flush=True)
 
@@ -175,7 +194,8 @@ def main(variants: list[str]) -> None:
                     "kind": b["events"][0]["kind"], "sigma_d": round(sig_d, 5),
                     "pre_sig": round(s * pre / sig_d, 3), "gap_sig": round(s * gap / sig_d, 3),
                     "lead_age_h": round((now - lead.first_seen).total_seconds() / 3600, 1) if lead and lead.first_seen else None,
-                    "stale": round(stale, 3), "vix": vix_now, "vix_pct": round(vix_pct, 3) if vix_pct is not None else None,
+                    "stale": round(stale, 3),
+                    **lead_feats(lead, now, jev_answers), "vix": vix_now, "vix_pct": round(vix_pct, 3) if vix_pct is not None else None,
                     "nifty_tr5": round(nifty_tr5, 4), "nifty_tr20": round(nifty_tr20, 4),
                     # outcomes (raw and vs Nifty); entry = open of D
                     "r_oc": c / o - 1, "x_oc": (c / o - 1) - (n_c / n_o - 1),
