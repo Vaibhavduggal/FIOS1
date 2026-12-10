@@ -58,6 +58,12 @@ async def ideas(horizon: int = 5, limit: int = 25):
     return _ideas_cache[key]
 
 
+@router.get("/track-record")
+async def track_record():
+    """Walk-forward backtest of FIOS calls on real NSE prices (see scripts/backtest_gdelt.py)."""
+    return montecarlo.track_record()
+
+
 @router.get("/montecarlo/{ticker}")
 async def montecarlo_one(ticker: str, horizon: int = 5, paths: int = 5000):
     """Full Monte Carlo for one stock or index: fan chart, return histogram, sample paths, plan."""

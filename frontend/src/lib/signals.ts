@@ -314,6 +314,7 @@ export interface Idea {
   range_pct: { p5: number; p25: number; p75: number; p95: number };
   var95_pct: number; cvar95_pct: number | null; daily_vol_pct: number; event_move_pct: number; edge_sigma: number;
   plan: TradePlan; drivers: string[]; why: string[];
+  track?: { label: string; verdict: "reliable" | "unproven" | "untested"; n?: number; hit?: number; avg_pct?: number; days_positive?: number } | null;
   signal: { net?: number; bias?: string; confidence?: number; conflicted?: boolean; implied_move_pct?: number | null; reaction_pct?: number | null };
   fan?: { day: number; p5: number; p25: number; p50: number; p75: number; p95: number }[];
   histogram?: { x: number; n: number }[];
@@ -326,3 +327,10 @@ export const getMonteCarlo = (ticker: string, horizon = 5, paths = 5000) =>
   fetchApi<Idea>(`/api/signals/montecarlo/${encodeURIComponent(ticker)}?horizon=${horizon}&paths=${paths}`);
 export const actionColor = (a: string) =>
   a.includes("BUY") ? GREEN : a.includes("SELL") ? RED : "#8b93a7";
+
+export interface TrackRecord {
+  period: [string, string]; trading_days: number; stock_days: number; min_net: number;
+  calls: Record<string, { n: number; hit: number; avg_pct: number; t: number; verdict: string; days_positive: number }>;
+  weak_signals: { n: number; hit: number };
+}
+export const getTrackRecord = () => fetchApi<TrackRecord>("/api/signals/track-record");

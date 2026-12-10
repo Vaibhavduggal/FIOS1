@@ -23,8 +23,10 @@ Signals are model output from news, not advice.
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import time
+from pathlib import Path
 
 import numpy as np
 
@@ -35,6 +37,26 @@ LAMBDA = 0.94
 EVENT_HALF_LIFE_D = 1.5
 TILT_SIGMAS = 0.6
 _hist_cache: dict[str, tuple[float, np.ndarray]] = {}
+_TRACK_PATH = Path(__file__).with_name("data") / "track_record.json"
+
+
+def track_record() -> dict:
+    try:
+        return json.loads(_TRACK_PATH.read_text())
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def track_for(action: str, horizon: int) -> dict | None:
+    """Backtested record of this kind of call (BUY/SELL at 1D or 5D), if measured."""
+    if action == "HOLD":
+        return None
+    side = "SELL" if "SELL" in action else "BUY"
+    key = f"{side} {'1D' if horizon <= 2 else '5D' if horizon <= 10 else ''}".strip()
+    rec = track_record().get("calls", {}).get(key)
+    if not rec:
+        return {"verdict": "untested", "label": f"{side} {horizon}D"}
+    return {"label": key, **{k: rec.get(k) for k in ("n", "hit", "avg_pct", "verdict", "days_positive")}}
 
 
 async def closes(symbol: str) -> np.ndarray | None:
@@ -128,7 +150,12 @@ def _trade(logp: np.ndarray, side: int, tgt: float, stp: float) -> dict:
             "expectancy_pct": float(out.mean() * 100), "win_rate": float((out > 0).mean())}
 
 
+MIN_NET = 0.3  # backtest (30 days, 2,776 stock-days): signals weaker than this had no edge (50.2% hit)
+
+
 def decide(p_up: float, exp_ret: float, sig: dict | None, long_trade: dict, short_trade: dict) -> tuple[str, str]:
+    if sig and sig.get("net") is not None and abs(float(sig["net"])) < MIN_NET:
+        return "HOLD", "Signal too weak to trade: in the backtest, signals this weak were a coin-flip"
     bias = (sig or {}).get("bias")
     conflicted = (sig or {}).get("conflicted")
     if p_up >= 0.60 and exp_ret > 0 and long_trade["expectancy_pct"] > 0 and bias == "bullish" and not conflicted:
@@ -185,6 +212,7 @@ def evaluate(px: np.ndarray, sig: dict | None, horizon: int = 5, paths: int = 40
             **{k: round(v, 3) for k, v in (long_t if side > 0 else short_t).items()},
         },
         "why": why,
+        "track": track_for(action, horizon),
         "_logp": logp,
     }
 

@@ -62,3 +62,9 @@ async def test_run_with_mocked_history(monkeypatch):
     assert len(r["fan"]) == 5 and r["fan"][-1]["p5"] < r["fan"][-1]["p50"] < r["fan"][-1]["p95"]
     assert r["plan"]["target"] > r["price"] > r["plan"]["stop"]
     assert await mc.run("NOTATICKER", None) is None
+
+
+def test_weak_signal_gate():
+    good = {"expectancy_pct": 0.5}
+    assert mc.decide(0.7, 0.02, {"net": 0.1, "bias": "bullish"}, good, good)[0] == "HOLD"
+    assert mc.decide(0.7, 0.02, {"net": 0.5, "bias": "bullish"}, good, good)[0] == "STRONG BUY"

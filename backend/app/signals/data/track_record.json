@@ -1,0 +1,98 @@
+{
+ "period": [
+  "2026-10-27",
+  "2026-12-09"
+ ],
+ "trading_days": 30,
+ "stock_days": 3937,
+ "benchmark": "Nifty 50 (returns are relative to the index)",
+ "min_net": 0.3,
+ "calls": {
+  "BUY 1D": {
+   "n": 180,
+   "hit": 0.517,
+   "avg_pct": 0.18,
+   "t": 1.17,
+   "first_half": {
+    "n": 69,
+    "hit": 0.493,
+    "avg_pct": -0.08,
+    "t": -0.32
+   },
+   "second_half": {
+    "n": 111,
+    "hit": 0.532,
+    "avg_pct": 0.34,
+    "t": 1.86
+   },
+   "days_positive": 0.567,
+   "verdict": "unproven"
+  },
+  "SELL 1D": {
+   "n": 364,
+   "hit": 0.56,
+   "avg_pct": 0.24,
+   "t": 2.22,
+   "first_half": {
+    "n": 166,
+    "hit": 0.596,
+    "avg_pct": 0.36,
+    "t": 2.01
+   },
+   "second_half": {
+    "n": 198,
+    "hit": 0.53,
+    "avg_pct": 0.14,
+    "t": 1.08
+   },
+   "days_positive": 0.567,
+   "verdict": "reliable"
+  },
+  "BUY 5D": {
+   "n": 84,
+   "hit": 0.464,
+   "avg_pct": -0.22,
+   "t": -0.41,
+   "first_half": {
+    "n": 43,
+    "hit": 0.372,
+    "avg_pct": -1.62,
+    "t": -1.9
+   },
+   "second_half": {
+    "n": 41,
+    "hit": 0.561,
+    "avg_pct": 1.25,
+    "t": 2.2
+   },
+   "days_positive": 0.609,
+   "verdict": "unproven"
+  },
+  "SELL 5D": {
+   "n": 357,
+   "hit": 0.608,
+   "avg_pct": 0.85,
+   "t": 4.36,
+   "first_half": {
+    "n": 182,
+    "hit": 0.643,
+    "avg_pct": 1.36,
+    "t": 4.39
+   },
+   "second_half": {
+    "n": 175,
+    "hit": 0.571,
+    "avg_pct": 0.32,
+    "t": 1.4
+   },
+   "days_positive": 0.692,
+   "verdict": "reliable"
+  }
+ },
+ "weak_signals": {
+  "n": 2776,
+  "hit": 0.502,
+  "avg_pct": -0.03,
+  "t": -0.64
+ }
+}

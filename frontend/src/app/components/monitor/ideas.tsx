@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { actionColor, getIdeas, getMonteCarlo, GREEN, RED, pct, type Idea } from "@/lib/signals";
+import { actionColor, getIdeas, getMonteCarlo, getTrackRecord, GREEN, RED, pct, type Idea, type TrackRecord } from "@/lib/signals";
 import { Panel } from "./ui";
 
 const HORIZONS = [1, 5, 20];
@@ -12,6 +12,32 @@ function ActionPill({ a }: { a: string }) {
   return (
     <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded whitespace-nowrap"
       style={{ color: c, background: `${c}1f`, border: `1px solid ${c}55` }}>{a}</span>
+  );
+}
+
+function TrackBadge({ t }: { t: Idea["track"] }) {
+  if (!t) return null;
+  if (t.verdict === "reliable")
+    return <span className="text-[8px] font-mono" style={{ color: GREEN }} title={`Backtest: ${t.label} calls were right ${Math.round((t.hit || 0) * 100)}% of the time (${t.n} calls), avg ${pct(t.avg_pct)} vs Nifty`}>
+      backtest {Math.round((t.hit || 0) * 100)}% ✓</span>;
+  return <span className="text-[8px] font-mono text-fg-dim" title={t.verdict === "untested" ? "This horizon has not been backtested yet" : `Backtest: ${t.label} calls were right only ${Math.round((t.hit || 0) * 100)}% (${t.n} calls) - no proven edge yet`}>
+    {t.verdict === "untested" ? "untested" : `unproven (${Math.round((t.hit || 0) * 100)}%)`}</span>;
+}
+
+function TrackStrip() {
+  const [tr, setTr] = useState<TrackRecord | null>(null);
+  useEffect(() => { getTrackRecord().then(setTr).catch(() => {}); }, []);
+  if (!tr?.calls) return null;
+  return (
+    <div className="px-3 py-1.5 border-b border-[#171a25] text-[9px] font-mono text-fg-dim flex flex-wrap gap-x-3 gap-y-0.5"
+      title={`Walk-forward backtest on real NSE prices, ${tr.period[0]} to ${tr.period[1]} (${tr.trading_days} trading days, ${tr.stock_days} stock-days). Hit = call direction matched the stock's move relative to the Nifty.`}>
+      <span className="text-fg-muted">Backtest {tr.trading_days}d:</span>
+      {Object.entries(tr.calls).map(([k, v]) => (
+        <span key={k} style={{ color: v.verdict === "reliable" ? GREEN : undefined }}>
+          {k} {Math.round(v.hit * 100)}% <span className="text-fg-dim">({v.n})</span>
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -73,6 +99,7 @@ export function TradeIdeas({ onOpen }: { onOpen: (ticker: string, horizon: numbe
           <button className="text-[9px] px-1.5 rounded border border-[#2e3140] text-fg-dim hover:text-fg">Run</button>
         </form>
       </div>
+      <TrackStrip />
       {err && <div className="p-3 text-[11px] text-accent-red">{err}</div>}
       {!rows && !err && (
         <div className="p-4 text-center text-[11px] text-fg-dim">
@@ -95,7 +122,10 @@ export function TradeIdeas({ onOpen }: { onOpen: (ticker: string, horizon: numbe
             {shown.map((r) => (
               <tr key={r.ticker} onClick={() => onOpen(r.ticker, h)}
                 className="border-t border-[#151823] hover:bg-[#141826] cursor-pointer" title={r.reason}>
-                <td className="px-3 py-1.5"><ActionPill a={r.action} /></td>
+                <td className="px-3 py-1.5">
+                  <ActionPill a={r.action} />
+                  <div><TrackBadge t={r.track} /></div>
+                </td>
                 <td>
                   <div className="font-mono font-semibold">{r.ticker}</div>
                   <div className="text-[9px] text-fg-dim truncate max-w-[130px]">{r.drivers[0] || r.sector}</div>
@@ -232,6 +262,14 @@ export function MonteCarloModal({ ticker, horizon, onClose }: { ticker: string; 
         {d && (
           <div className="p-4 space-y-3">
             <p className="text-[12px] text-fg-muted">{d.reason}.</p>
+            {d.track && (
+              <div className="text-[11px] rounded border px-3 py-2"
+                style={{ borderColor: d.track.verdict === "reliable" ? `${GREEN}55` : "#2e3140", background: "#10131c" }}>
+                {d.track.verdict === "reliable" && <>Track record: in a {d.track.n}-call walk-forward backtest on real NSE prices, <b>{d.track.label}</b> calls were right <b style={{ color: GREEN }}>{Math.round((d.track.hit || 0) * 100)}%</b> of the time, averaging {pct(d.track.avg_pct)} vs the Nifty.</>}
+                {d.track.verdict === "unproven" && <>Caution: <b>{d.track.label}</b> calls have no proven edge yet. They were right {Math.round((d.track.hit || 0) * 100)}% of the time in the backtest ({d.track.n} calls), about a coin-flip.</>}
+                {d.track.verdict === "untested" && <>This horizon hasn&apos;t been backtested yet. Treat it as an estimate only.</>}
+              </div>
+            )}
             <FanChart d={d} />
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
               {stat("Chance of gain", `${Math.round(d.p_up * 100)}%`, d.p_up >= 0.5 ? GREEN : RED, "Share of simulated paths ending above today's price")}
