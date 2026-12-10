@@ -59,11 +59,15 @@ def make_jev_weigh():
     def weigh_soft(it, h):
         ans = answers.get(jev_key(it.title, h.driver, h.direction))
         return jev.soft_weight(ans, h.direction) if ans else 1.0
-    return weigh, weigh_soft, len(answers)
+
+    def weigh_dir(it, h):
+        ans = answers.get(jev_key(it.title, h.driver, h.direction))
+        return jev.direction_weight(ans, h.direction) if ans else 1.0
+    return {"jev": weigh, "jevsoft": weigh_soft, "jevdir": weigh_dir}, len(answers)
 
 
 VARIANTS = {"base": (None, 4.0), "hl2": (None, 2.0), "hl8": (None, 8.0), "jev": ("jev", 4.0),
-            "jevsoft": ("jevsoft", 4.0)}
+            "jevsoft": ("jevsoft", 4.0), "jevdir": ("jevdir", 4.0)}
 
 
 async def load_prices() -> dict[str, dict]:
@@ -86,7 +90,7 @@ def main(variants: list[str]) -> None:
     test_days = sorted(p.name[:10] for p in DAYS_DIR.glob("*.json.gz"))
     print(f"{len(test_days)} cached days, prices for {sum(1 for v in prices.values() if v)} symbols", flush=True)
     vix_days = sorted(vix)
-    jev_weigh, jev_soft, n_jev = make_jev_weigh()
+    weighers, n_jev = make_jev_weigh()
     if any(v.startswith("jev") for v in variants):
         print(f"jev answers cached: {n_jev}", flush=True)
 
@@ -112,7 +116,7 @@ def main(variants: list[str]) -> None:
 
         for var in variants:
             weigh_kind, hl = VARIANTS[var]
-            events = build_events(items, now=now, weigh={"jev": jev_weigh, "jevsoft": jev_soft}.get(weigh_kind), half_life_h=hl)
+            events = build_events(items, now=now, weigh=weighers.get(weigh_kind) if weigh_kind else None, half_life_h=hl)
             for ev in events:
                 expand_signals(ev, {}, {})
             ev_by_id = {e.id: e for e in events}
@@ -174,6 +178,15 @@ def main(variants: list[str]) -> None:
                         row[f"call_h{h}"] = res["action"]
                         row[f"pup_h{h}"] = res["p_up"]
                         row[f"edge_h{h}"] = res["edge_sigma"]
+                    if var == "base" and any("BUY" in row[f"call_h{h}"] or "SELL" in row[f"call_h{h}"] for h in (1, 5)):
+                        heads = []
+                        for e in b["events"][:3]:
+                            ev = ev_by_id.get(e["event_id"])
+                            heads += [x["title"] for x in (ev.items[:2] if ev else [])]
+                        row["name"] = st.name
+                        row["headlines"] = " || ".join(dict.fromkeys(heads))
+                        row["pre_pct"] = round(pre * 100, 2)
+                        row["gap_pct"] = round(gap * 100, 2)
                 else:
                     row["call_h1"] = row["call_h5"] = "HOLD"
                 out_rows.append(row)
@@ -190,4 +203,4 @@ def main(variants: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1].split(",") if len(sys.argv) > 1 else ["base", "hl2", "hl8", "jev", "jevsoft"])
+    main(sys.argv[1].split(",") if len(sys.argv) > 1 else ["base", "hl2", "hl8", "jev", "jevsoft", "jevdir"])

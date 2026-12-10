@@ -62,6 +62,23 @@ def questions(driver_hint: str | None = None) -> dict:
                             "happened (e.g. 'shares fell 5%', 'Sensex ends higher') rather than new information?",
         },
     }
+    if (driver_hint or "").startswith("company:"):
+        from app.signals.universe import STOCK_BY_TICKER
+
+        st = STOCK_BY_TICKER.get(driver_hint.split(":", 1)[1])
+        if st:
+            q["direction"] = {
+                "type": "choice",
+                "instructions": f"For the share price of {st.name} (India), is this news positive, negative or neither?",
+                "criteria": {"up": "positive for the share price", "down": "negative for the share price",
+                             "neither": "Neither / not about this company"},
+            }
+            q["material"] = {
+                "type": "noul",
+                "instructions": f"Is this material new information for {st.name}'s earnings or valuation "
+                                "(results, orders, deals, regulation, management), not routine coverage?",
+            }
+        return q
     d = DRIVER_BY_ID.get(driver_hint or "")
     if d:
         q["on_topic"] = {
@@ -167,3 +184,37 @@ def soft_weight(ans: dict | None, direction: int) -> float:
         against = float(probs.get("down" if direction > 0 else "up", 0))
         w *= max(0.1, 1 + agree - 2 * against) / 1.5
     return max(0.0, w)
+
+
+def direction_weight(ans: dict | None, direction: int) -> float:
+    """soft_weight, but flips the hit (negative return) when Jev is confident the direction is reversed."""
+    if not ans:
+        return 1.0
+    w = soft_weight(ans, direction)
+    if ans.get("material") is not None:
+        w *= 0.5 + float(ans["material"])
+    probs = ans.get("direction_probabilities") or {}
+    against = float(probs.get("down" if direction > 0 else "up", 0))
+    if against >= 0.7:
+        return -max(0.3, 0.4 + 1.2 * float(ans.get("moves_india", 0.5)))
+    return w
+
+
+def trade_questions(side: int, horizon: int) -> dict:
+    move = "rise" if side > 0 else "fall"
+    span = "by the close of the same trading day" if horizon <= 1 else f"over the next {horizon} trading days"
+    return {"works": {"type": "noul",
+                      "instructions": f"Given only the information in the state (no hindsight), will this stock "
+                                      f"{move} relative to the Nifty 50 {span}?"}}
+
+
+def trade_state(row: dict, headlines: list[str]) -> str:
+    side = "BUY (long)" if row["side"] > 0 else "SELL (short)"
+    lines = [f"Indian stock {row['name']} ({row['ticker']}, {row['sector']}). Proposed trade: {side}, "
+             f"horizon {row['horizon']} day(s), entering at the market open.",
+             f"News-signal score {row['net']:+.2f}; main driver: {row['driver']}.",
+             f"Price move since the news, up to the open: {row['pre_pct']:+.2f}% "
+             f"({row['pre_sig']:+.1f} daily volatilities in the signal's favour if positive).",
+             f"Opening gap: {row['gap_pct']:+.2f}%. India VIX percentile over the past year: {row.get('vix_pct', 0.5):.0%}.",
+             "Headlines behind the signal:"] + [f"- {h}" for h in headlines[:5]]
+    return "\n".join(lines)

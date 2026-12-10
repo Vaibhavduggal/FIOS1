@@ -184,11 +184,12 @@ def build_events(items: list[Item], now: datetime | None = None, weigh=None,
             continue
         for h in detect(it):
             if weigh is not None:
-                w = weigh(it, h)
-                if w <= 0.05:
+                w = weigh(it, h)  # negative = the reader is confident the direction is reversed
+                if abs(w) <= 0.05:
                     continue
                 if w != 1.0:
-                    h = Hit(h.driver, h.direction, min(1.0, h.strength * w), h.clarity, h.evidence)
+                    d = -h.direction if w < 0 else h.direction
+                    h = Hit(h.driver, d, min(1.0, h.strength * abs(w)), h.clarity, h.evidence)
             groups[(h.driver, h.direction)].append((it, h))
 
     events: list[Event] = []

@@ -81,6 +81,7 @@ def passes(r: dict, rule: dict, side: int) -> bool:
 
 def trades_for(rows, rule, side, h, use_mc, key=None):
     key = key or OUTCOME[h]
+    jt = rule.get("jev_trade")
     names = ("BUY", "STRONG BUY") if side > 0 else ("SELL", "STRONG SELL")
     out = []
     for r in rows:
@@ -91,6 +92,10 @@ def trades_for(rows, rule, side, h, use_mc, key=None):
                 continue
         elif (r["net"] > 0) != (side > 0):
             continue
+        if jt is not None:
+            p = r.get(f"jp_h{h}")
+            if not use_mc or p is None or p < jt:
+                continue
         if passes(r, rule, side):
             out.append((r["day"], r[key] * side))
     return out
@@ -103,12 +108,28 @@ GRID = {
     "stale": [None, 0.5, 0.8],
     "vix": [None, 0.8],
     "trend": [False, True],
+    "jev_trade": [None, 0.5, 0.6],
 }
-BASE_RULE = {"min_net": 0.3, "confirm": None, "gap": None, "stale": None, "vix": None, "trend": False}
+BASE_RULE = {"min_net": 0.3, "confirm": None, "gap": None, "stale": None, "vix": None, "trend": False,
+             "jev_trade": None}
+CLEAN_FROM = "2026-11-01"  # after Jev's release: no chance it remembers these market moves
+
+
+def attach_jev_trade(rows: list[dict]) -> int:
+    f = ROOT / "cache" / "jev_trade.json"
+    jt = json.loads(f.read_text()) if f.exists() else {}
+    for r in rows:
+        for h in (1, 5):
+            call = r.get(f"call_h{h}") or "HOLD"
+            if call != "HOLD":
+                side = 1 if "BUY" in call else -1
+                r[f"jp_h{h}"] = jt.get(f"{r['day']}|{r['ticker']}|{h}|{side}")
+    return len(jt)
 
 
 def main(path: Path) -> None:
     rows = load(path)
+    n_jt = attach_jev_trade(rows)
     days = sorted({r["day"] for r in rows})
     cut = days[int(len(days) * 2 / 3)]
     variants = sorted({r["variant"] for r in rows})
@@ -128,41 +149,81 @@ def main(path: Path) -> None:
                     raw[f"{v} |net| {lo}-{hi} {name} {h}D"] = score([(d, x * side) for d, x in trs], 0)
     report["raw_signal"] = raw
 
-    # 2) rule search on train, evaluated on test
+    # 2) rule search on train, evaluated on test (vectorised: one mask per filter value)
     keys = list(GRID)
     combos = [dict(zip(keys, vals)) for vals in itertools.product(*GRID.values())]
+
+    def arrays(rs, side, h, use_mc):
+        names = ("BUY", "STRONG BUY") if side > 0 else ("SELL", "STRONG SELL")
+        sel = [r for r in rs if r[OUTCOME[h]] is not None and
+               ((r[f"call_h{h}"] in names) if use_mc else ((r["net"] > 0) == (side > 0)))]
+        g = lambda k, d=np.nan: np.array([r[k] if r.get(k) is not None else d for r in sel], dtype=float)  # noqa: E731
+        return {"day": np.array([r["day"] for r in sel]), "y": g(OUTCOME[h]) * side, "net": np.abs(g("net")),
+                "pre": g("pre_sig", 0), "gap": g("gap_sig", 0), "stale": g("stale", 0), "vix": g("vix_pct", 0),
+                "tr": g("nifty_tr5", 0), "jp": g(f"jp_h{h}")}
+
+    def mask(a, rule, side):
+        m = a["net"] >= rule["min_net"]
+        if rule["confirm"] is not None:
+            m &= a["pre"] >= -rule["confirm"]
+        if rule["gap"] is not None:
+            m &= a["gap"] >= -rule["gap"]
+        if rule["stale"] is not None:
+            m &= a["stale"] <= rule["stale"]
+        if rule["vix"] is not None:
+            m &= a["vix"] <= rule["vix"]
+        if rule["trend"]:
+            m &= (a["tr"] > 0) == (side > 0)
+        if rule["jev_trade"] is not None:
+            m &= a["jp"] >= rule["jev_trade"]  # NaN (no answer) fails
+        return m
+
+    def vscore(a, m, cost):
+        return score(list(zip(a["day"][m], a["y"][m])), cost)
+
     for h in (1, 5):
         for side, sname in ((1, "BUY"), (-1, "SELL")):
             cands = []
+            cache_te = {}
             for v in variants:
-                train = [r for r in by_var[v] if r["day"] < cut]
                 for use_mc in (True, False):
+                    tr = arrays([r for r in by_var[v] if r["day"] < cut], side, h, use_mc)
+                    cache_te[(v, use_mc)] = arrays([r for r in by_var[v] if r["day"] >= cut], side, h, use_mc)
                     for rule in combos:
-                        s = score(trades_for(train, rule, side, h, use_mc), COST[h])
-                        if s.get("n", 0) >= 60 and s.get("days", 0) >= 25:
-                            cands.append((s["t_day"], v, use_mc, rule, s))
+                        if rule["jev_trade"] is not None and not (v == "base" and use_mc):
+                            continue
+                        m = mask(tr, rule, side)
+                        if m.sum() < 60 or len(set(tr["day"][m])) < 25:
+                            continue
+                        s_ = vscore(tr, m, COST[h])
+                        cands.append((s_["t_day"], v, use_mc, rule, s_))
             cands.sort(key=lambda c: -c[0])
             res = {"tested_rule_sets": len(cands)}
-            base_v = "base"
-            for label, (v, use_mc, rule) in {"current_rules": (base_v, True, BASE_RULE)}.items():
-                tr = [r for r in by_var[v] if r["day"] < cut]
-                te = [r for r in by_var[v] if r["day"] >= cut]
-                res[label] = {"train": score(trades_for(tr, rule, side, h, use_mc), COST[h]),
-                              "test": score(trades_for(te, rule, side, h, use_mc), COST[h])}
+            tr = arrays([r for r in by_var["base"] if r["day"] < cut], side, h, True)
+            te = cache_te[("base", True)]
+            res["current_rules"] = {"train": vscore(tr, mask(tr, BASE_RULE, side), COST[h]),
+                                    "test": vscore(te, mask(te, BASE_RULE, side), COST[h])}
             best = []
-            for t, v, use_mc, rule, s in cands[:5]:
-                te = [r for r in by_var[v] if r["day"] >= cut]
-                best.append({"variant": v, "monte_carlo": use_mc, "rule": rule, "train": s,
-                             "test": score(trades_for(te, rule, side, h, use_mc), COST[h]),
-                             "test_raw": score(trades_for(te, rule, side, h, use_mc, RAW[h]), COST[h])})
+            for t, v, use_mc, rule, s_ in cands[:8]:
+                te = cache_te[(v, use_mc)]
+                best.append({"variant": v, "monte_carlo": use_mc, "rule": rule, "train": s_,
+                             "test": vscore(te, mask(te, rule, side), COST[h])})
             res["best_on_train"] = best
+            # best per news variant (does Jev beat the plain engine?)
+            per_var = {}
+            for t, v, use_mc, rule, s_ in cands:
+                if v not in per_var:
+                    te = cache_te[(v, use_mc)]
+                    per_var[v] = {"monte_carlo": use_mc, "rule": rule, "train": s_,
+                                  "test": vscore(te, mask(te, rule, side), COST[h])}
+            res["best_per_variant"] = per_var
             report["results"][f"{sname} {h}D"] = res
 
     # 3) single-filter effects on the whole period (base variant, MC calls): what each rule does alone
     eff = {}
     for h in (1, 5):
         for side, sname in ((1, "BUY"), (-1, "SELL")):
-            for k in ("confirm", "gap", "stale", "vix", "trend"):
+            for k in ("confirm", "gap", "stale", "vix", "trend", "jev_trade"):
                 for val in GRID[k]:
                     if val in (None, False):
                         continue
@@ -171,6 +232,16 @@ def main(path: Path) -> None:
                         rs = [r for r in by_var["base"] if sel(r)]
                         eff[f"{sname} {h}D {k}={val} {part}"] = score(trades_for(rs, rule, side, h, True), COST[h])
     report["single_filters"] = eff
+
+    # 4) Jev's trade check on the clean months only (after its release)
+    clean = {}
+    rs = [r for r in by_var["base"] if r["day"] >= CLEAN_FROM]
+    for h in (1, 5):
+        for side, sname in ((1, "BUY"), (-1, "SELL")):
+            for thr in (None, 0.4, 0.5, 0.6):
+                clean[f"{sname} {h}D jev_trade>={thr}"] = score(
+                    trades_for(rs, {**BASE_RULE, "jev_trade": thr}, side, h, True), COST[h])
+    report["jev_trade_clean_months"] = {"from": CLEAN_FROM, "answers": n_jt, **clean}
 
     out = ROOT / "reports" / "bt_analysis.json"
     out.write_text(json.dumps(report, indent=1, default=str))

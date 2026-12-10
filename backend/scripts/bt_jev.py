@@ -78,7 +78,7 @@ async def run(todo: dict, cache: dict, budget: float) -> None:
             nonlocal spent_tok, stop
             if stop:
                 return
-            hint = None if drv.startswith("company:") else drv
+            hint = drv
             body = {"model": model, "state": text[:600], "questions": jev.questions(hint)}
             async with sem:
                 for attempt in range(3):
