@@ -185,16 +185,60 @@ class SignalRunner:
                 slot = urls.get("gkg", "").rsplit("/", 1)[-1][:14]
                 if slot and slot == last_slot:
                     self._mark("gdelt", True, f"up to date (slot {slot}, next in <15 min)")
+                    await self._backfill_gdelt()
                     return
                 backfill = 0 if last_slot else int(os.getenv("SIGNALS_GDELT_BACKFILL", "4"))
                 got_slot, items, conflicts = await sources.fetch_gdelt(c, slots_back=backfill)
             m, s = self._ingest(items, "gdelt")
             self.store.add_conflicts(conflicts[:400])
             self.store.set("gdelt_slot", slot)
+            loaded = set(self.store.get("gdelt_loaded", []) or [])
+            loaded.update(sources.slot_range(got_slot, backfill + 1))
+            self.store.set("gdelt_loaded", sorted(loaded)[-120:])
             self._mark("gdelt", True, f"slot {got_slot}: {len(items)} articles scanned, {m} market-relevant, "
                                       f"{len(conflicts)} conflict events")
         except Exception as e:  # noqa: BLE001
             self._mark("gdelt", False, str(e)[:200])
+        try:
+            await self._backfill_gdelt()
+        except Exception as e:  # noqa: BLE001
+            logger.warning("GDELT backfill failed: %s", e)
+
+    async def _backfill_gdelt(self, budget_s: float | None = None) -> None:
+        """Fill in the whole last 24h of GDELT 15-min files (the window the engine and backtest use),
+        a time-boxed chunk per refresh, so a fresh serverless instance catches up within a few requests."""
+        budget_s = budget_s or float(os.getenv("SIGNALS_GDELT_BACKFILL_SEC", "20"))
+        newest = self.store.get("gdelt_slot")
+        if not newest:
+            return
+        want = sources.slot_range(newest, 96)
+        loaded = set(self.store.get("gdelt_loaded", []) or [])
+        missing = [s for s in want if s not in loaded]
+        if not missing:
+            return
+        t0 = time.time()
+        sem = asyncio.Semaphore(8)
+        got = 0
+        async with sources._client() as c:
+            async def one(stamp):
+                if time.time() - t0 > budget_s:
+                    return stamp, None
+                async with sem:
+                    try:
+                        return stamp, await sources.fetch_gkg_slot(c, stamp)
+                    except Exception:  # noqa: BLE001
+                        return stamp, None
+            for i in range(0, len(missing), 16):
+                if time.time() - t0 > budget_s:
+                    break
+                for stamp, items in await asyncio.gather(*[one(s) for s in missing[i:i + 16]]):
+                    if items is not None:
+                        self._ingest(items, "gdelt")
+                        loaded.add(stamp)
+                        got += 1
+        self.store.set("gdelt_loaded", sorted(loaded)[-120:])
+        cover = len([s for s in want if s in loaded])
+        self.status["gdelt"]["coverage"] = f"{cover}/96 slots of the last 24h"
 
     async def _poll_x(self) -> None:
         try:
@@ -280,7 +324,10 @@ class SignalRunner:
                 self._mark("jev", True, f"{len(jev._answers)} headlines judged")
         except Exception as e:  # noqa: BLE001
             logger.warning("Jev layer failed: %s", e)
-        events = build_events(items, weigh=weigh)
+        now = datetime.now(timezone.utc)
+        events = build_events(items, now=now, weigh=weigh)
+        # what was already live a day ago: stories still running today are likely priced in
+        yesterday = {e.id: e.intensity for e in build_events(items, now=now - timedelta(hours=24), weigh=weigh)}
         for ev in events:
             expand_signals(ev, self.betas, self.macro_quotes)
         try:
@@ -307,9 +354,13 @@ class SignalRunner:
         except Exception as e:  # noqa: BLE001
             logger.warning("brief update failed: %s", e)
         for row in board:
+            tot = sum(abs(e["score"]) for e in row["events"]) or 1
+            row["stale"] = round(sum(abs(e["score"]) for e in row["events"]
+                                     if yesterday.get(e["event_id"], 0) >= 0.5 * (by_id[e["event_id"]].intensity or 1)) / tot, 3)
             sq = self.stock_quotes.get(row["ticker"])
             if sq:
                 row["price"], row["change_pct"], row["spark"] = sq.get("price"), sq.get("change_pct"), sq.get("spark")
+                row["prev_close"], row["day_open"] = sq.get("prev_close"), sq.get("day_open")
             ev_id = row["events"][0]["event_id"]
             r = self.reactions.get(f"{row['ticker']}|{ev_id}")
             if r and r.get("move_pct") is not None:

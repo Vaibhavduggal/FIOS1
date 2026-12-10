@@ -334,3 +334,24 @@ export interface TrackRecord {
   weak_signals: { n: number; hit: number };
 }
 export const getTrackRecord = () => fetchApi<TrackRecord>("/api/signals/track-record");
+
+export type PlaybookCall = {
+  ticker: string; name: string; sector: string; horizon_days: number; action: string; p_up: number;
+  edge_sigma: number; price: number; plan: TradePlan; range_pct: Record<string, number>;
+  signal: { net: number; bias: string; conflicted: boolean; reaction_pct?: number | null; stale?: number | null };
+  drivers: string[]; headlines: string[]; jev_p?: number | null; tradable: boolean; blocked_by: string[];
+  open_condition?: { max_gap_against_pct: number; text: string } | null;
+  record?: { test?: { n: number; hit: number; avg_pct: number; t_day: number }; train?: any; verdict?: string } | null;
+  why: string[];
+};
+export type PlaybookWatch = {
+  ticker: string; name: string; sector: string; net: number; bias: string; price?: number; change_pct?: number;
+  drivers: string[]; expected_move_1d_pct?: number | null; call_1d?: string; call_5d?: string;
+  tradable: boolean; blocked_by: string[];
+};
+export type Playbook = {
+  generated_at: string; market: { label: string; open: boolean; ist: string }; mode: "live" | "next_session";
+  session: string; context: { vix?: number; vix_pct?: number; nifty_tr5?: number; nifty_tr20?: number };
+  rules_period?: string[]; rules_note?: string; trades: PlaybookCall[]; watch: PlaybookWatch[];
+};
+export const getPlaybook = () => fetchApi<Playbook>("/api/signals/playbook");

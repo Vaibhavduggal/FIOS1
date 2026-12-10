@@ -7,6 +7,7 @@ import type { Layers } from "@/app/components/MonitorGlobe";
 import { EventDetail, MarketsPanel, NewsFeed, SignalFeed, StockRadar } from "@/app/components/monitor/panels";
 import { AnalyzePanel, Simulator } from "@/app/components/monitor/tools";
 import { MonteCarloModal, TradeIdeas } from "@/app/components/monitor/ideas";
+import { PlaybookPanel } from "@/app/components/monitor/playbook";
 import { StatusDot } from "@/app/components/monitor/ui";
 
 const MonitorGlobe = dynamic(() => import("@/app/components/MonitorGlobe"), { ssr: false });
@@ -24,7 +25,7 @@ export default function MonitorPage() {
   const [clock, setClock] = useState("");
   const [newIds, setNewIds] = useState<Set<string>>(new Set());
   const [refreshing, setRefreshing] = useState(false);
-  const [tool, setTool] = useState<"ideas" | "whatif" | "analyze">("ideas");
+  const [tool, setTool] = useState<"playbook" | "ideas" | "whatif" | "analyze">("playbook");
   const [mc, setMc] = useState<{ t: string; h: number } | null>(null);
   const known = useRef<Set<string>>(new Set());
 
@@ -179,14 +180,15 @@ export default function MonitorPage() {
         </div>
         <div className="lg:col-span-5 min-h-[420px] lg:min-h-0 flex flex-col gap-1">
           <div className="flex gap-1 shrink-0">
-            {(["ideas", "whatif", "analyze"] as const).map((t) => (
+            {(["playbook", "ideas", "whatif", "analyze"] as const).map((t) => (
               <button key={t} onClick={() => setTool(t)}
                 className={`text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded border ${tool === t ? "bg-[#1a1e2c] border-[#2e3140] text-fg" : "border-transparent text-fg-dim hover:text-fg"}`}>
-                {t === "ideas" ? "Trade ideas" : t === "whatif" ? "What-if" : "Analyze text"}
+                {t === "playbook" ? "Playbook" : t === "ideas" ? "All calls" : t === "whatif" ? "What-if" : "Analyze text"}
               </button>
             ))}
           </div>
           <div className="flex-1 min-h-0 flex flex-col">
+            {tool === "playbook" && <PlaybookPanel onOpen={(t, h) => setMc({ t, h })} />}
             {tool === "ideas" && <TradeIdeas onOpen={(t, h) => setMc({ t, h })} />}
             {tool === "whatif" && <Simulator />}
             {tool === "analyze" && <AnalyzePanel />}

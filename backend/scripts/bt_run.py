@@ -35,7 +35,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app.signals import jev, montecarlo  # noqa: E402
+from app.signals import engine, jev, montecarlo  # noqa: E402
 from app.signals.engine import build_events, expand_signals, stock_board  # noqa: E402
 from app.signals.universe import STOCK_BY_TICKER, STOCKS  # noqa: E402
 from scripts.bt_collect import CACHE, DAYS_DIR, HEADERS, IST, load_day, ohlc  # noqa: E402
@@ -81,6 +81,20 @@ async def load_prices() -> dict[str, dict]:
         return dict(await asyncio.gather(*[one(s) for s in syms]))
 
 
+_detect_raw = engine.detect
+_detect_cache: dict[int, list] = {}
+
+
+def _detect_cached(it):
+    k = id(it)
+    if k not in _detect_cache:
+        _detect_cache[k] = _detect_raw(it)
+    return _detect_cache[k]
+
+
+engine.detect = _detect_cached  # same answers, computed once per item per day across all variants
+
+
 def main(variants: list[str]) -> None:
     t0 = time.time()
     prices = asyncio.run(load_prices())
@@ -97,6 +111,7 @@ def main(variants: list[str]) -> None:
     out_rows: list[dict] = []
     prev_ev: dict[str, dict[str, float]] = {}  # variant -> event id -> intensity, previous day
     for k, day in enumerate(test_days):
+        _detect_cache.clear()
         items = load_day(day)
         i = idx.get(day)
         if not items or i is None or i < 1:
@@ -191,7 +206,7 @@ def main(variants: list[str]) -> None:
                     row["call_h1"] = row["call_h5"] = "HOLD"
                 out_rows.append(row)
             prev_ev[var] = {e.id: e.intensity for e in events}
-        if k % 20 == 0:
+        if k % 10 == 0:
             print(f"  {day} [{k+1}/{len(test_days)}] rows {len(out_rows)} [{time.time()-t0:.0f}s]", flush=True)
 
     dest = ROOT / "reports" / "bt_rows.csv"

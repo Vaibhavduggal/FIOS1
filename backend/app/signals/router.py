@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from app.signals import market, montecarlo
+from app.signals import market, montecarlo, playbook, rules
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, expand_signals, simulate
 from app.signals.geo import locate
@@ -56,6 +56,19 @@ async def ideas(horizon: int = 5, limit: int = 25):
         _ideas_cache[key] = {"generated_at": snap.get("generated_at"), "horizon_days": horizon,
                              "market": snap.get("market"), "ideas": rows}
     return _ideas_cache[key]
+
+
+@router.get("/playbook")
+async def playbook_route(limit: int = 30):
+    """Tradable calls (rules from the year-long backtest) + the most affected stocks.
+    When the market is closed this is the plan for the next session."""
+    snap = await _live_snapshot()
+    return await playbook.build(snap, max(5, min(limit, 60)))
+
+
+@router.get("/rules")
+async def rules_route():
+    return rules.config()
 
 
 @router.get("/track-record")

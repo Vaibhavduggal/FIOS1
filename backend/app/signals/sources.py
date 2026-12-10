@@ -247,6 +247,29 @@ def _url_slug(url: str) -> str:
     return best if len(best) > 15 and " " in best else ""
 
 
+def slot_range(newest: str, n: int) -> list[str]:
+    """The n 15-minute GDELT slot stamps ending at (and including) newest."""
+    try:
+        t = datetime.strptime(newest, "%Y%m%d%H%M%S")
+    except (TypeError, ValueError):
+        return []
+    return [(t - timedelta(minutes=15 * i)).strftime("%Y%m%d%H%M%S") for i in range(n)]
+
+
+async def fetch_gkg_slot(client: httpx.AsyncClient, stamp: str) -> list[Item]:
+    """One historical GKG 15-minute file (empty list if GDELT never published it)."""
+    for base in GDELT_BASES:
+        r = await client.get(f"{base}/{stamp}.gkg.csv.zip")
+        if r.status_code == 404:
+            return []
+        if r.status_code == 200:
+            z = zipfile.ZipFile(io.BytesIO(r.content))
+            with z.open(z.namelist()[0]) as fh:
+                rows = list(csv.reader(io.TextIOWrapper(fh, "utf-8", errors="replace"), delimiter="\t"))
+            return parse_gkg_rows(rows)
+    raise RuntimeError(f"GKG slot {stamp} unavailable")
+
+
 async def fetch_gdelt(client: httpx.AsyncClient | None = None, slots_back: int = 0) -> tuple[str, list[Item], list[dict]]:
     """Returns (slot_timestamp, gkg_items, conflict_events). slots_back>0 also loads older 15-min slots."""
     own = client is None

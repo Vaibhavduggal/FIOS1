@@ -243,6 +243,57 @@ def main(path: Path) -> None:
                     trades_for(rs, {**BASE_RULE, "jev_trade": thr}, side, h, True), COST[h])
     report["jev_trade_clean_months"] = {"from": CLEAN_FROM, "answers": n_jt, **clean}
 
+    # 5) final live rules: pick the news variant + rule per call type by *robust* train score
+    #    (worst of the two train halves, so a rule must work in both), Monte Carlo calls only.
+    #    The test period only grades the choice; it never influences it.
+    mid = days[int(len(days) / 3)]
+    final_by_var = {}
+    for v in variants:
+        picks, total = {}, 0.0
+        for h in (1, 5):
+            for side, sname in ((1, "BUY"), (-1, "SELL")):
+                a1 = arrays([r for r in by_var[v] if r["day"] < mid], side, h, True)
+                a2 = arrays([r for r in by_var[v] if mid <= r["day"] < cut], side, h, True)
+                te = arrays([r for r in by_var[v] if r["day"] >= cut], side, h, True)
+                trn = arrays([r for r in by_var[v] if r["day"] < cut], side, h, True)
+                best = None
+                for rule in combos:
+                    if rule["jev_trade"] is not None and v != "base":
+                        continue
+                    m1, m2 = mask(a1, rule, side), mask(a2, rule, side)
+                    if m1.sum() < 40 or m2.sum() < 40:
+                        continue
+                    s1, s2 = vscore(a1, m1, COST[h]), vscore(a2, m2, COST[h])
+                    rob = min(s1["t_day"], s2["t_day"])
+                    if best is None or rob > best[0]:
+                        best = (rob, rule, s1, s2)
+                if best is None:
+                    continue
+                rob, rule, s1, s2 = best
+                st = vscore(trn, mask(trn, rule, side), COST[h])
+                sx = vscore(te, mask(te, rule, side), COST[h])
+                tradable = bool(rob >= 1.0 and sx.get("n", 0) >= 20 and sx.get("hit", 0) >= 0.53
+                                and sx.get("avg_pct", 0) > 0 and sx.get("t_day", 0) >= 1.0)
+                picks[f"{sname} {h}D"] = {"rule": rule, "robust_train_t": round(rob, 2), "train_halves": [s1, s2],
+                                          "train": st, "test": sx, "tradable": tradable,
+                                          "verdict": "proven" if tradable else "no edge out of sample"}
+                total += max(rob, 0)
+        final_by_var[v] = (total, picks)
+    best_v = max(final_by_var, key=lambda v: final_by_var[v][0])
+    rules_out = {
+        "period": [days[0], days[-1]], "train": [days[0], cut], "test": [cut, days[-1]],
+        "variant": best_v, "jev_mode": {"jev": "filter", "jevsoft": "soft", "jevdir": "dir"}.get(best_v, ""),
+        "variant_scores": {v: round(t, 2) for v, (t, _) in final_by_var.items()},
+        "costs": COST, "calls": final_by_var[best_v][1],
+        "note": "Rules chosen on the first 2/3 of the year (must work in both halves); 'test' is the last 1/3, "
+                "never used for the choice. Returns vs Nifty 50 from the open, after costs.",
+    }
+    report["final_rules"] = rules_out
+    (ROOT / "app" / "signals" / "data" / "rules.json").write_text(json.dumps(rules_out, indent=1, default=str))
+    print("\nFINAL variant:", best_v, rules_out["variant_scores"])
+    for k, v in rules_out["calls"].items():
+        print(f"  {k}: {v['verdict']:22} rule={v['rule']}\n     train {v['train']}\n     test  {v['test']}")
+
     out = ROOT / "reports" / "bt_analysis.json"
     out.write_text(json.dumps(report, indent=1, default=str))
     for name, res in report["results"].items():

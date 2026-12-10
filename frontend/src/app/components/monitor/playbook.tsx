@@ -1,0 +1,98 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { actionColor, getPlaybook, GREEN, RED, AMBER, pct, type Playbook, type PlaybookCall } from "@/lib/signals";
+import { Panel } from "./ui";
+
+function Pill({ a }: { a: string }) {
+  const c = actionColor(a);
+  return <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded whitespace-nowrap"
+    style={{ color: c, background: `${c}1f`, border: `1px solid ${c}55` }}>{a}</span>;
+}
+
+function Record({ r }: { r: PlaybookCall["record"] }) {
+  const t = r?.test;
+  if (!t || !t.n) return null;
+  const good = t.hit >= 0.55 && t.avg_pct > 0;
+  return <span className="text-[9px] font-mono" style={{ color: good ? GREEN : AMBER }}
+    title={`On the last 4 months of the backtest (never used to choose the rules): ${t.n} calls, ${Math.round(t.hit * 100)}% beat the Nifty, avg ${pct(t.avg_pct)} after costs`}>
+    tested {Math.round(t.hit * 100)}% · {pct(t.avg_pct)} avg ({t.n})</span>;
+}
+
+function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: number) => void }) {
+  const long = c.plan.side === "long";
+  return (
+    <div className="px-3 py-2 border-b border-[#171a25] hover:bg-[#121522] cursor-pointer" onClick={() => onOpen(c.ticker, c.horizon_days)}>
+      <div className="flex items-center gap-2">
+        <Pill a={c.action} />
+        <span className="font-mono font-bold text-fg">{c.ticker}</span>
+        <span className="text-[10px] text-fg-dim truncate">{c.name}</span>
+        <span className="ml-auto text-[9px] font-mono text-fg-muted">{c.horizon_days === 1 ? "INTRADAY" : `${c.horizon_days}-DAY`}</span>
+      </div>
+      <div className="mt-1 grid grid-cols-4 gap-2 text-[10px] font-mono">
+        <div><div className="text-fg-dim text-[8px]">ENTRY</div>{c.horizon_days === 1 ? "at open" : `~${c.plan.entry}`}</div>
+        <div><div className="text-fg-dim text-[8px]">STOP</div><span style={{ color: RED }}>{long ? "−" : "+"}{c.plan.stop_pct}%</span></div>
+        <div><div className="text-fg-dim text-[8px]">TARGET</div><span style={{ color: GREEN }}>{long ? "+" : "−"}{c.plan.target_pct}%</span></div>
+        <div><div className="text-fg-dim text-[8px]">ODDS UP</div>{Math.round(c.p_up * 100)}%</div>
+      </div>
+      {c.open_condition && <div className="mt-1 text-[10px]" style={{ color: AMBER }}>⏰ 09:15 check: {c.open_condition.text}</div>}
+      <div className="mt-1 flex flex-wrap gap-x-3 text-[9px] text-fg-dim">
+        <Record r={c.record} />
+        {c.jev_p != null && <span title="Jev's probability that this trade beats the Nifty">Jev {Math.round(c.jev_p * 100)}%</span>}
+        <span className="truncate">{c.drivers[0]}</span>
+      </div>
+      {c.headlines[0] && <div className="mt-0.5 text-[9px] text-fg-muted truncate">“{c.headlines[0]}”</div>}
+    </div>
+  );
+}
+
+export function PlaybookPanel({ onOpen }: { onOpen: (ticker: string, horizon: number) => void }) {
+  const [pb, setPb] = useState<Playbook | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const load = useCallback(() => { getPlaybook().then((p) => { setPb(p); setErr(null); }).catch((e) => setErr(String(e))); }, []);
+  useEffect(() => { load(); const t = setInterval(load, 120_000); return () => clearInterval(t); }, [load]);
+
+  const title = pb?.mode === "next_session" ? `Playbook · ${pb.session}` : "Playbook · today";
+  return (
+    <Panel title={title} right={pb && <span className="text-[9px] font-mono text-fg-dim">{pb.market.ist}</span>}>
+      {!pb && !err && <div className="p-4 text-[11px] text-fg-dim">Running simulations…</div>}
+      {err && <div className="p-4 text-[11px]" style={{ color: RED }}>{err}</div>}
+      {pb && (
+        <div className="flex-1 min-h-0 overflow-y-auto">
+          <div className="px-3 py-1.5 border-b border-[#171a25] text-[9px] font-mono text-fg-dim flex flex-wrap gap-x-3">
+            {pb.mode === "next_session" && <span style={{ color: AMBER }}>Market closed: plan for the next open</span>}
+            {pb.context.vix != null && <span>India VIX {pb.context.vix} ({Math.round((pb.context.vix_pct || 0) * 100)}th pct)</span>}
+            {pb.context.nifty_tr5 != null && <span>Nifty 5d {pct((pb.context.nifty_tr5 || 0) * 100)}</span>}
+            {pb.rules_period && <span>rules tested {pb.rules_period[0]} → {pb.rules_period[1]}</span>}
+          </div>
+          <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-[0.12em] text-fg-muted">
+            Trades that pass the tested rules ({pb.trades.length})
+          </div>
+          {pb.trades.length === 0 && (
+            <div className="px-3 pb-2 text-[11px] text-fg-dim">No trade passes the rules right now. That is a valid answer: no edge, no trade.</div>
+          )}
+          {pb.trades.map((c) => <TradeCard key={`${c.ticker}-${c.horizon_days}`} c={c} onOpen={onOpen} />)}
+          <div className="px-3 pt-3 pb-1 text-[10px] uppercase tracking-[0.12em] text-fg-muted">
+            Most affected by the news {pb.mode === "next_session" ? "for the next open" : "today"}
+          </div>
+          {pb.watch.map((w) => (
+            <div key={w.ticker} className="px-3 py-1.5 border-b border-[#171a25] text-[10px] hover:bg-[#121522] cursor-pointer"
+              onClick={() => onOpen(w.ticker, 1)} title={w.blocked_by.join("\n")}>
+              <div className="flex items-center gap-2">
+                <span className="font-mono font-bold w-24 truncate" style={{ color: w.net > 0 ? GREEN : RED }}>{w.ticker}</span>
+                <span className="font-mono tabular-nums w-12" style={{ color: w.net > 0 ? GREEN : RED }}>{w.net > 0 ? "+" : ""}{w.net.toFixed(2)}</span>
+                {w.expected_move_1d_pct != null && <span className="text-fg-dim font-mono" title="Typical 1-day range (25th-75th percentile of simulated paths)">±{(w.expected_move_1d_pct / 2).toFixed(1)}%</span>}
+                <span className="ml-auto text-[9px] font-mono" style={{ color: w.tradable ? GREEN : undefined }}>
+                  {w.tradable ? "TRADE" : "watch"}</span>
+              </div>
+              <div className="text-[9px] text-fg-dim truncate">{w.drivers.join(" · ")}</div>
+            </div>
+          ))}
+          <div className="px-3 py-2 text-[9px] text-fg-dim">
+            Model output from news + Monte Carlo, checked against a year-long backtest. Not advice; size small and always use the stop.
+          </div>
+        </div>
+      )}
+    </Panel>
+  );
+}

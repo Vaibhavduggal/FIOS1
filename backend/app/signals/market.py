@@ -75,12 +75,14 @@ def _quote_from(res: dict) -> dict:
     price = meta.get("regularMarketPrice")
     prev = meta.get("chartPreviousClose") or meta.get("previousClose")
     ser = _series(res)
+    opens = ((res.get("indicators") or {}).get("quote") or [{}])[0].get("open") or []
+    day_open = next((o for o in opens if o), None)
     if price is None and ser:
         price = ser[-1][1]
     chg = (price / prev - 1) * 100 if price and prev else None
     return {
         "price": price, "prev_close": prev, "change_pct": round(chg, 2) if chg is not None else None,
-        "time": meta.get("regularMarketTime"), "currency": meta.get("currency"),
+        "time": meta.get("regularMarketTime"), "currency": meta.get("currency"), "day_open": day_open,
         "spark": [round(c, 2) for _, c in ser[-40:]],
     }
 
@@ -169,3 +171,24 @@ async def compute_beta(stock_symbol: str, proxy_symbol: str) -> dict | None:
     if stats:
         stats["lagged"] = proxy_symbol in LAGGED_PROXIES
     return stats
+
+
+async def context() -> dict:
+    """Market regime used by the trade rules: India VIX vs its past year, Nifty 5/20-day trend.
+    Uses daily closes up to the latest session (same definitions as the backtest)."""
+    async with _client() as client:
+        vix_res, nifty_res = await asyncio.gather(_chart(client, "^INDIAVIX", "1y", "1d", 3600),
+                                                  _chart(client, "^NSEI", "3mo", "1d", 3600))
+    out: dict = {}
+    if vix_res:
+        v = [c for _, c in _series(vix_res)]
+        if v:
+            out["vix"] = round(v[-1], 2)
+            out["vix_pct"] = round(sum(1 for x in v if x <= v[-1]) / len(v), 3)
+    if nifty_res:
+        n = [c for _, c in _series(nifty_res)]
+        if len(n) >= 6:
+            out["nifty_tr5"] = round(n[-1] / n[-6] - 1, 4)
+        if len(n) >= 21:
+            out["nifty_tr20"] = round(n[-1] / n[-21] - 1, 4)
+    return out
