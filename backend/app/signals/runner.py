@@ -17,7 +17,7 @@ import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 
-from app.signals import llm, market, sources
+from app.signals import jev, llm, market, sources
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, detect, expand_signals, stock_board
 from app.signals.store import Store
@@ -51,6 +51,8 @@ class SignalRunner:
             "market": {"ok": None, "last": None, "detail": "waiting", "every": "2 min"},
             "ai_briefs": {"ok": llm.enabled(), "last": None,
                           "detail": "free model via OpenRouter/Groq" if llm.enabled() else "set OPENROUTER_API_KEY (free) to enable"},
+            "jev": {"ok": jev.enabled() or None, "last": None, "every": "on refresh",
+                    "detail": "Jev headline checks" if jev.enabled() else "set TYPESAFE_API_KEY to enable"},
         }
         self._next: dict[str, float] = {}
         self._task: asyncio.Task | None = None
@@ -271,7 +273,14 @@ class SignalRunner:
 
     async def _recompute(self) -> None:
         items = self.store.recent_items(36)
-        events = build_events(items)
+        weigh = None
+        try:
+            weigh = await jev.weigher(items, datetime.now(timezone.utc))
+            if weigh is not None:
+                self._mark("jev", True, f"{len(jev._answers)} headlines judged")
+        except Exception as e:  # noqa: BLE001
+            logger.warning("Jev layer failed: %s", e)
+        events = build_events(items, weigh=weigh)
         for ev in events:
             expand_signals(ev, self.betas, self.macro_quotes)
         try:

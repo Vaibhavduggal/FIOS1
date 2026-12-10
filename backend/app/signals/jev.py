@@ -103,7 +103,7 @@ async def judge(text: str, driver_hint: str | None = None, client: httpx.AsyncCl
     if hit and time.time() - hit[0] < 48 * 3600:
         return hit[1]
     url, api_key, model = _endpoint()
-    body = {"model": model, "state": text[:1500], "questions": questions(driver_hint)}
+    body = {"model": model, "state": text[:600], "questions": questions(driver_hint)}
     own = client is None
     client = client or httpx.AsyncClient(timeout=10)
     try:
@@ -218,3 +218,76 @@ def trade_state(row: dict, headlines: list[str]) -> str:
              f"Opening gap: {row['gap_pct']:+.2f}%. India VIX percentile over the past year: {row.get('vix_pct', 0.5):.0%}.",
              "Headlines behind the signal:"] + [f"- {h}" for h in headlines[:5]]
     return "\n".join(lines)
+
+
+def _key(title: str, driver: str, direction: int) -> str:
+    import hashlib
+
+    return hashlib.sha1(f"{driver}|{direction}|{title[:300]}".encode()).hexdigest()[:20]
+
+
+def select_headlines(items: list, now, per_event: int = 4) -> dict[str, tuple[str, str, int]]:
+    """The few headlines per live event worth asking Jev about (same rule as the backtest)."""
+    from app.signals.engine import HALF_LIFE_H, _age_h, build_events, detect, expand_signals
+
+    live = set()
+    for ev in build_events(items, now=now):
+        expand_signals(ev, {}, {})
+        if ev.signals and max(s["score"] for s in ev.signals) >= 0.1:
+            live.add((ev.driver, ev.direction))
+    scored: dict[tuple[str, int], list] = {}
+    for it in items:
+        if _age_h(it.published, now) > 24:
+            continue
+        for h in detect(it):
+            if (h.driver, h.direction) in live:
+                w = h.strength * it.credibility * 0.5 ** (_age_h(it.published, now) / HALF_LIFE_H)
+                scored.setdefault((h.driver, h.direction), []).append((w, it.title))
+    want = {}
+    for (drv, dirn), lst in scored.items():
+        seen = set()
+        for _, title in sorted(lst, reverse=True):
+            if title not in seen:
+                seen.add(title)
+                want[_key(title, drv, dirn)] = (title, drv, dirn)
+            if len(seen) >= per_event:
+                break
+    return want
+
+
+_answers: dict[str, dict] = {}
+
+
+async def weigher(items: list, now, mode: str | None = None):
+    """Judge the key headlines (cached) and return a weigh(item, hit) function for build_events.
+
+    mode: 'filter' (hard thresholds), 'soft' (continuous), 'dir' (soft + flips misread directions).
+    Returns None when Jev is off.
+    """
+    mode = mode or os.getenv("JEV_MODE", "")
+    if not enabled() or mode not in ("filter", "soft", "dir"):
+        return None
+    want = select_headlines(items, now)
+    todo = [(k, v) for k, v in want.items() if k not in _answers][:400]  # cap per refresh
+    if todo:
+        async with httpx.AsyncClient(timeout=10) as client:
+            res = await asyncio.gather(*[judge(t, d, client) for _, (t, d, _) in todo])
+        for (k, _), a in zip(todo, res):
+            if a:
+                _answers[k] = a
+
+    def weigh(it, h):
+        ans = _answers.get(_key(it.title, h.driver, h.direction))
+        if not ans:
+            return 1.0
+        if mode == "filter":
+            return verdict(ans, h.driver, h.direction)[0]
+        if mode == "soft":
+            return soft_weight(ans, h.direction)
+        return direction_weight(ans, h.direction)
+    return weigh
+
+
+def notes_for(title: str, driver: str, direction: int) -> list[str]:
+    ans = _answers.get(_key(title, driver, direction))
+    return verdict(ans, driver, direction)[1] if ans else []
