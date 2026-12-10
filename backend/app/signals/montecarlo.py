@@ -142,17 +142,9 @@ def decide(p_up: float, exp_ret: float, sig: dict | None, long_trade: dict, shor
     return "HOLD", "No meaningful edge after volatility: odds near a coin-flip"
 
 
-async def run(target: str, sig: dict | None, horizon: int = 5, paths: int = 4000,
-              seed_key: str = "", detail: bool = False) -> dict | None:
-    t = target.upper()
-    st = STOCK_BY_TICKER.get(t)
-    ix = INDEX_BY_SYMBOL.get(t)
-    if not st and not ix:
-        return None
-    sym = st.yahoo if st else ix.yahoo
-    px = await closes(sym)
-    if px is None:
-        return None
+def evaluate(px: np.ndarray, sig: dict | None, horizon: int = 5, paths: int = 4000, seed: int = 0,
+             spot: float | None = None) -> dict:
+    """Pure Monte Carlo call for one price history (no network): used live and by the backtest."""
     horizon = max(1, min(int(horizon), 60))
     paths = max(500, min(int(paths), 20000))
     r = np.diff(np.log(px))
@@ -160,10 +152,9 @@ async def run(target: str, sig: dict | None, horizon: int = 5, paths: int = 4000
     sigma_d = math.sqrt(0.7 * sig_next**2 + 0.3 * float(r.std()) ** 2)
     ev_move, why = _event_drift(sig, sigma_d)
     vol_boost = 1.15 if (sig or {}).get("conflicted") else 1.0
-    seed = int(hashlib.sha1(f"{t}|{seed_key}|{horizon}".encode()).hexdigest()[:8], 16)
     sim = simulate_paths(px, horizon, paths, ev_move, seed, vol_boost)
     logp = sim["logp"]
-    spot = float((sig or {}).get("price") or px[-1])
+    spot = float(spot or px[-1])
     final = np.expm1(logp[:, -1])
     sig_h = sim["sigma_d"] * math.sqrt(horizon)
     tgt, stp = max(1.5 * sig_h, 0.01), max(1.0 * sig_h, 0.007)
@@ -174,8 +165,7 @@ async def run(target: str, sig: dict | None, horizon: int = 5, paths: int = 4000
     side = -1 if "SELL" in action else 1
     q = np.percentile(final, [5, 25, 50, 75, 95])
     tail = final[final <= q[0]]
-    out = {
-        "ticker": t, "name": st.name if st else ix.name, "sector": st.sector if st else "Index",
+    return {
         "price": round(spot, 2), "horizon_days": horizon, "paths": paths,
         "action": action, "reason": reason,
         "p_up": round(p_up, 3), "expected_return_pct": round(exp_ret * 100, 2),
@@ -194,18 +184,41 @@ async def run(target: str, sig: dict | None, horizon: int = 5, paths: int = 4000
             "target_pct": round(tgt * 100, 2), "stop_pct": round(stp * 100, 2),
             **{k: round(v, 3) for k, v in (long_t if side > 0 else short_t).items()},
         },
+        "why": why,
+        "_logp": logp,
+    }
+
+
+async def run(target: str, sig: dict | None, horizon: int = 5, paths: int = 4000,
+              seed_key: str = "", detail: bool = False) -> dict | None:
+    t = target.upper()
+    st = STOCK_BY_TICKER.get(t)
+    ix = INDEX_BY_SYMBOL.get(t)
+    if not st and not ix:
+        return None
+    sym = st.yahoo if st else ix.yahoo
+    px = await closes(sym)
+    if px is None:
+        return None
+    seed = int(hashlib.sha1(f"{t}|{seed_key}|{horizon}".encode()).hexdigest()[:8], 16)
+    res = evaluate(px, sig, horizon, paths, seed, spot=(sig or {}).get("price"))
+    logp = res.pop("_logp")
+    spot = res["price"]
+    out = {
+        "ticker": t, "name": st.name if st else ix.name, "sector": st.sector if st else "Index", **res,
         "signal": {k: (sig or {}).get(k) for k in ("net", "bias", "confidence", "conflicted", "implied_move_pct",
                                                     "reaction_pct")},
         "drivers": [e["label"] for e in (sig or {}).get("events", [])[:3]],
-        "why": why,
     }
     if detail:
+        h = res["horizon_days"]
         fan = np.percentile(np.expm1(logp), [5, 25, 50, 75, 95], axis=0)
         out["fan"] = [{"day": d + 1, **{f"p{p}": round(spot * (1 + float(fan[i, d])), 2)
-                                       for i, p in enumerate((5, 25, 50, 75, 95))}} for d in range(horizon)]
+                                       for i, p in enumerate((5, 25, 50, 75, 95))}} for d in range(h)]
+        final = np.expm1(logp[:, -1])
         hist, edges = np.histogram(final * 100, bins=40)
-        out["histogram"] = [{"x": round(float((edges[i] + edges[i + 1]) / 2), 2), "n": int(h)} for i, h in enumerate(hist)]
-        out["sample_paths"] = [[round(spot * (1 + float(v)), 2) for v in np.expm1(logp[i])] for i in range(min(30, paths))]
+        out["histogram"] = [{"x": round(float((edges[i] + edges[i + 1]) / 2), 2), "n": int(c)} for i, c in enumerate(hist)]
+        out["sample_paths"] = [[round(spot * (1 + float(v)), 2) for v in np.expm1(logp[i])] for i in range(min(30, len(logp)))]
         out["history"] = [round(float(v), 2) for v in px[-60:]]
     return out
 
