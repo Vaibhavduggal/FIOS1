@@ -1,9 +1,11 @@
 """
 Forward-test ledger: FIOS's real-world track record, kept automatically.
 
-Every trading day the playbook's tradable calls are written down BEFORE the open (08:00-09:15 IST;
-the latest pre-open plan wins). If nothing was recorded pre-open, the first look between 09:15
-and 10:30 is recorded and flagged "late". After that the day is locked. Each recorded trade is
+Every trading day the playbook's tradable calls are written down BEFORE the open. From 08:00 IST the
+plan is provisional (it follows the news); at the first look from 08:45 (LOCK_AT) it is locked, and
+that locked list is the day's trade list: the one to place in the 09:00-09:08 pre-open auction and the
+one scored. If nobody looked between 08:45 and 09:15, the last provisional plan is locked; if there was
+none, the first look between 09:15 and 10:30 is recorded and flagged "late". Each recorded trade is
 then scored exactly like the backtest: enter at the open, exit at the close, after 0.10% costs,
 outright and vs the Nifty. During the session the open trades show live P&L.
 
@@ -32,11 +34,13 @@ COST_PCT = 0.14  # Indian intraday charges ~0.106% + ~0.03% slippage on the exit
 # cached here and writes only happen when the plan's trade list actually changes (at most every 15 min).
 LIST_TTL = 600
 WRITE_GAP = 900
+LOCK_AT = (8, 45)  # IST: the trade list is final from here (orders go in at 09:00-09:08)
 BLOB_API = os.getenv("VERCEL_BLOB_API_URL", "https://vercel.com/api/blob")
 LOCAL_DIR = Path(os.getenv("FIOS_LEDGER_DIR", "/tmp/fios_ledger"))
 _mem: dict[str, dict] = {}
 _list_cache: dict[str, tuple[float, list[str]]] = {}
 _last_write: dict[str, float] = {}
+_status_miss: dict[str, float] = {}
 
 
 # ───────────────────────── storage ─────────────────────────
@@ -103,13 +107,15 @@ async def _list(prefix: str) -> list[str]:
 # ───────────────────────── recording ─────────────────────────
 
 def session_window(now: datetime | None = None) -> str | None:
-    """'preopen' (08:00-09:15 IST), 'late' (09:15-10:30) on weekdays, else None."""
+    """'preopen' (08:00-08:45 IST), 'final' (08:45-09:15), 'late' (09:15-10:30) on weekdays, else None."""
     t = (now or datetime.now(timezone.utc)).astimezone(IST)
     if t.weekday() >= 5:
         return None
     hm = (t.hour, t.minute)
-    if (8, 0) <= hm < (9, 15):
+    if (8, 0) <= hm < LOCK_AT:
         return "preopen"
+    if LOCK_AT <= hm < (9, 15):
+        return "final"
     if (9, 15) <= hm < (10, 30):
         return "late"
     return None
@@ -128,6 +134,11 @@ def _entry_from(pb: dict) -> list[dict]:
     return out
 
 
+def _orders_from(pb: dict) -> list[dict]:
+    return [{k: o.get(k) for k in ("ticker", "side", "qty", "price", "value", "stop_price", "max_loss_rs", "skip")
+             if o.get(k) is not None} for o in (pb.get("capital_plan") or {}).get("orders", [])]
+
+
 async def maybe_record(pb: dict, now: datetime | None = None) -> dict | None:
     """Write today's plan if we are in the recording window. Returns the record written, if any."""
     now = now or datetime.now(timezone.utc)
@@ -137,30 +148,65 @@ async def maybe_record(pb: dict, now: datetime | None = None) -> dict | None:
     day = now.astimezone(IST).strftime("%Y-%m-%d")
     path = f"ledger/{day}.json"
     existing = _mem.get(day)
+    if existing is not None and not existing.get("locked") and win != "preopen":
+        existing = None  # about to lock: another server instance may already have locked it, so re-read
     if existing is None:
         try:
             existing = await _get(path)
         except Exception as e:  # noqa: BLE001
             logger.warning("ledger read failed: %s", e)
             return None
-    if existing and (existing.get("locked") or win == "late"):
+    if existing and existing.get("locked"):
         _mem[day] = existing
         return None
-    rec = {"date": day, "recorded_at": now.astimezone(IST).strftime("%H:%M"), "when": win,
-           "locked": win == "late", "trades": _entry_from(pb),
-           "watch": [w["ticker"] for w in pb.get("watch", [])[:10]]}
-    if existing:
-        same = {(t["ticker"], t["action"]) for t in existing.get("trades", [])} == \
-               {(t["ticker"], t["action"]) for t in rec["trades"]}
-        if same:
-            return None  # same trades (prices and scores drift; the plan didn't change)
-        if now.timestamp() - _last_write.get(day, 0) < WRITE_GAP and win == "preopen":
-            return None  # changed, but we wrote recently: pick it up on a later look
+    stamp = now.astimezone(IST).strftime("%H:%M")
+    if existing and win == "late":
+        rec = {**existing, "locked": True, "locked_at": stamp}  # nobody looked 08:45-09:15: lock the last plan
+    else:
+        locked = win in ("final", "late")
+        rec = {"date": day, "recorded_at": stamp, "when": win, "locked": locked,
+               "trades": _entry_from(pb), "orders": _orders_from(pb),
+               "watch": [w["ticker"] for w in pb.get("watch", [])[:10]]}
+        if locked:
+            rec["locked_at"] = stamp
+        if existing and not locked:
+            same = {(t["ticker"], t["action"]) for t in existing.get("trades", [])} == \
+                   {(t["ticker"], t["action"]) for t in rec["trades"]}
+            if same:
+                return None  # same trades (prices and scores drift; the plan didn't change)
+            if now.timestamp() - _last_write.get(day, 0) < WRITE_GAP:
+                return None  # changed, but we wrote recently: pick it up on a later look
     await _put(path, rec)
     _mem[day] = rec
     _last_write[day] = now.timestamp()
     _list_cache.clear()
     return rec
+
+
+async def plan_status(now: datetime | None = None) -> dict:
+    """Is the next session's trade list still provisional, or locked (final)?"""
+    now = now or datetime.now(timezone.utc)
+    t = now.astimezone(IST)
+    session = market._session_cutoff(now)
+    out = {"state": "provisional", "session": session, "locks_at": f"{LOCK_AT[0]:02d}:{LOCK_AT[1]:02d} IST"}
+    if session != t.strftime("%Y-%m-%d"):
+        return out
+    rec = _mem.get(session)
+    if (rec is None or not rec.get("locked")) and (t.hour, t.minute) >= LOCK_AT \
+            and time.time() - _status_miss.get(session, 0) > LIST_TTL:
+        try:
+            rec = await _get(f"ledger/{session}.json") or rec
+        except Exception:  # noqa: BLE001
+            pass
+        if rec and rec.get("locked"):
+            _mem[session] = rec
+        else:
+            _status_miss[session] = time.time()
+    if rec and rec.get("locked"):
+        out.update(state="final", locked_at=rec.get("locked_at") or rec.get("recorded_at"),
+                   when=rec.get("when"), orders=rec.get("orders") or [],
+                   trades=[{k: x.get(k) for k in ("ticker", "action", "qty", "ref_price", "plan")} for x in rec.get("trades", [])])
+    return out
 
 
 # ───────────────────────── scoring ─────────────────────────

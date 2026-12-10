@@ -1,0 +1,4945 @@
+{
+ "main": {
+  "variant": "jevsoft",
+  "start": 15000.0,
+  "end": 19639,
+  "net": 4639,
+  "return_pct": 30.9,
+  "trades": 228,
+  "win_rate": 0.557,
+  "charges": 3044,
+  "stops": 7,
+  "days": 190,
+  "days_traded": 61,
+  "max_drawdown": 1553,
+  "losing_months": 0,
+  "worst_day": -667,
+  "best_day": 1620,
+  "killed": null,
+  "entry_slip": 0.0002,
+  "exit_slip": 0.0003,
+  "filters": true
+ },
+ "months": {
+  "2026-03": {
+   "pnl": 0,
+   "trades": 0,
+   "days_traded": 0,
+   "wins": 0,
+   "equity_end": 15000
+  },
+  "2026-04": {
+   "pnl": 0,
+   "trades": 0,
+   "days_traded": 0,
+   "wins": 0,
+   "equity_end": 15000
+  },
+  "2026-05": {
+   "pnl": 0,
+   "trades": 0,
+   "days_traded": 0,
+   "wins": 0,
+   "equity_end": 15000
+  },
+  "2026-06": {
+   "pnl": 1466,
+   "trades": 10,
+   "days_traded": 5,
+   "wins": 7,
+   "equity_end": 16466
+  },
+  "2026-07": {
+   "pnl": 754,
+   "trades": 45,
+   "days_traded": 16,
+   "wins": 24,
+   "equity_end": 17220
+  },
+  "2026-08": {
+   "pnl": 915,
+   "trades": 86,
+   "days_traded": 19,
+   "wins": 44,
+   "equity_end": 18135
+  },
+  "2026-09": {
+   "pnl": 1171,
+   "trades": 69,
+   "days_traded": 17,
+   "wins": 40,
+   "equity_end": 19305
+  },
+  "2026-10": {
+   "pnl": 0,
+   "trades": 0,
+   "days_traded": 0,
+   "wins": 0,
+   "equity_end": 19305
+  },
+  "2026-11": {
+   "pnl": 0,
+   "trades": 0,
+   "days_traded": 0,
+   "wins": 0,
+   "equity_end": 19305
+  },
+  "2026-12": {
+   "pnl": 334,
+   "trades": 18,
+   "days_traded": 4,
+   "wins": 12,
+   "equity_end": 19639
+  }
+ },
+ "checks": {
+  "double_slippage": {
+   "variant": "jevsoft",
+   "start": 15000.0,
+   "end": 17501,
+   "net": 2501,
+   "return_pct": 16.7,
+   "trades": 228,
+   "win_rate": 0.535,
+   "charges": 2849,
+   "stops": 7,
+   "days": 190,
+   "days_traded": 61,
+   "max_drawdown": 1631,
+   "losing_months": 0,
+   "worst_day": -664,
+   "best_day": 1569,
+   "killed": null,
+   "entry_slip": 0.0005,
+   "exit_slip": 0.0006,
+   "filters": true
+  },
+  "no_jev_weighting": {
+   "variant": "base",
+   "start": 15000.0,
+   "end": 13301,
+   "net": -1699,
+   "return_pct": -11.3,
+   "trades": 226,
+   "win_rate": 0.491,
+   "charges": 2202,
+   "stops": 8,
+   "days": 190,
+   "days_traded": 59,
+   "max_drawdown": 2593,
+   "losing_months": 3,
+   "worst_day": -1868,
+   "best_day": 903,
+   "killed": null,
+   "entry_slip": 0.0002,
+   "exit_slip": 0.0003,
+   "filters": true
+  },
+  "no_market_filters": {
+   "variant": "jevsoft",
+   "start": 15000.0,
+   "end": 16060,
+   "net": 1060,
+   "return_pct": 7.1,
+   "trades": 608,
+   "win_rate": 0.53,
+   "charges": 7755,
+   "stops": 23,
+   "days": 190,
+   "days_traded": 182,
+   "max_drawdown": 5206,
+   "losing_months": 4,
+   "worst_day": -2068,
+   "best_day": 1584,
+   "killed": null,
+   "entry_slip": 0.0002,
+   "exit_slip": 0.0003,
+   "filters": false
+  },
+  "top3_only": {
+   "variant": "jevsoft",
+   "start": 15000.0,
+   "end": 19251,
+   "net": 4251,
+   "return_pct": 28.3,
+   "trades": 168,
+   "win_rate": 0.524,
+   "charges": 3208,
+   "stops": 3,
+   "days": 190,
+   "days_traded": 61,
+   "max_drawdown": 1553,
+   "losing_months": 1,
+   "worst_day": -847,
+   "best_day": 1620,
+   "killed": null,
+   "entry_slip": 0.0002,
+   "exit_slip": 0.0003,
+   "filters": true
+  }
+ },
+ "days": [
+  {
+   "day": "2026-03-02",
+   "equity_start": 15000,
+   "calls": 2,
+   "list": [],
+   "nifty_gap_pct": -2.06,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-04",
+   "equity_start": 15000,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": -1.92,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-05",
+   "equity_start": 15000,
+   "calls": 1,
+   "list": [],
+   "nifty_gap_pct": 0.55,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-06",
+   "equity_start": 15000,
+   "calls": 9,
+   "list": [],
+   "nifty_gap_pct": -0.44,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-09",
+   "equity_start": 15000,
+   "calls": 1,
+   "list": [],
+   "nifty_gap_pct": -2.38,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-10",
+   "equity_start": 15000,
+   "calls": 5,
+   "list": [],
+   "nifty_gap_pct": 1.05,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-11",
+   "equity_start": 15000,
+   "calls": 12,
+   "list": [],
+   "nifty_gap_pct": -0.12,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-12",
+   "equity_start": 15000,
+   "calls": 9,
+   "list": [],
+   "nifty_gap_pct": -0.8,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-13",
+   "equity_start": 15000,
+   "calls": 5,
+   "list": [],
+   "nifty_gap_pct": -0.75,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-16",
+   "equity_start": 15000,
+   "calls": 5,
+   "list": [],
+   "nifty_gap_pct": -0.15,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-17",
+   "equity_start": 15000,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": 0.36,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-18",
+   "equity_start": 15000,
+   "calls": 9,
+   "list": [],
+   "nifty_gap_pct": 0.22,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-19",
+   "equity_start": 15000,
+   "calls": 8,
+   "list": [],
+   "nifty_gap_pct": -2.44,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-20",
+   "equity_start": 15000,
+   "calls": 4,
+   "list": [],
+   "nifty_gap_pct": 0.47,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-23",
+   "equity_start": 15000,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": -1.26,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-24",
+   "equity_start": 15000,
+   "calls": 4,
+   "list": [],
+   "nifty_gap_pct": 1.62,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-25",
+   "equity_start": 15000,
+   "calls": 6,
+   "list": [],
+   "nifty_gap_pct": 0.66,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-27",
+   "equity_start": 15000,
+   "calls": 2,
+   "list": [],
+   "nifty_gap_pct": -0.57,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-03-30",
+   "equity_start": 15000,
+   "calls": 5,
+   "list": [],
+   "nifty_gap_pct": -1.18,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-01",
+   "equity_start": 15000,
+   "calls": 9,
+   "list": [],
+   "nifty_gap_pct": 2.54,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-02",
+   "equity_start": 15000,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": -1.31,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-06",
+   "equity_start": 15000,
+   "calls": 13,
+   "list": [],
+   "nifty_gap_pct": 0.3,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-07",
+   "equity_start": 15000,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": -0.56,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-08",
+   "equity_start": 15000,
+   "calls": 5,
+   "list": [],
+   "nifty_gap_pct": 3.16,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-09",
+   "equity_start": 15000,
+   "calls": 0,
+   "list": [],
+   "nifty_gap_pct": -0.37,
+   "action": "no trade: no SELL call"
+  },
+  {
+   "day": "2026-04-10",
+   "equity_start": 15000,
+   "calls": 0,
+   "list": [],
+   "nifty_gap_pct": 0.44,
+   "action": "no trade: no SELL call"
+  },
+  {
+   "day": "2026-04-13",
+   "equity_start": 15000,
+   "calls": 1,
+   "list": [],
+   "nifty_gap_pct": -1.92,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-15",
+   "equity_start": 15000,
+   "calls": 0,
+   "list": [],
+   "nifty_gap_pct": 1.35,
+   "action": "no trade: no SELL call"
+  },
+  {
+   "day": "2026-04-16",
+   "equity_start": 15000,
+   "calls": 9,
+   "list": [],
+   "nifty_gap_pct": 0.64,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-17",
+   "equity_start": 15000,
+   "calls": 7,
+   "list": [],
+   "nifty_gap_pct": -0.13,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-20",
+   "equity_start": 15000,
+   "calls": 4,
+   "list": [],
+   "nifty_gap_pct": 0.16,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-21",
+   "equity_start": 15000,
+   "calls": 6,
+   "list": [],
+   "nifty_gap_pct": 0.04,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-22",
+   "equity_start": 15000,
+   "calls": 6,
+   "list": [],
+   "nifty_gap_pct": -0.43,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-23",
+   "equity_start": 15000,
+   "calls": 2,
+   "list": [],
+   "nifty_gap_pct": -0.72,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-24",
+   "equity_start": 15000,
+   "calls": 2,
+   "list": [],
+   "nifty_gap_pct": -0.3,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-27",
+   "equity_start": 15000,
+   "calls": 8,
+   "list": [],
+   "nifty_gap_pct": 0.2,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-28",
+   "equity_start": 15000,
+   "calls": 11,
+   "list": [],
+   "nifty_gap_pct": -0.18,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-29",
+   "equity_start": 15000,
+   "calls": 5,
+   "list": [],
+   "nifty_gap_pct": 0.42,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-04-30",
+   "equity_start": 15000,
+   "calls": 2,
+   "list": [],
+   "nifty_gap_pct": -0.75,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-04",
+   "equity_start": 15000,
+   "calls": 16,
+   "list": [],
+   "nifty_gap_pct": 0.28,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-05",
+   "equity_start": 15000,
+   "calls": 9,
+   "list": [],
+   "nifty_gap_pct": -0.28,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-06",
+   "equity_start": 15000,
+   "calls": 4,
+   "list": [],
+   "nifty_gap_pct": 0.58,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-07",
+   "equity_start": 15000,
+   "calls": 1,
+   "list": [],
+   "nifty_gap_pct": 0.28,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-08",
+   "equity_start": 15000,
+   "calls": 1,
+   "list": [],
+   "nifty_gap_pct": -0.38,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-11",
+   "equity_start": 15000,
+   "calls": 1,
+   "list": [],
+   "nifty_gap_pct": -0.85,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-12",
+   "equity_start": 15000,
+   "calls": 0,
+   "list": [],
+   "nifty_gap_pct": -0.39,
+   "action": "no trade: no SELL call"
+  },
+  {
+   "day": "2026-05-13",
+   "equity_start": 15000,
+   "calls": 0,
+   "list": [],
+   "nifty_gap_pct": -0.07,
+   "action": "no trade: no SELL call"
+  },
+  {
+   "day": "2026-05-14",
+   "equity_start": 15000,
+   "calls": 8,
+   "list": [],
+   "nifty_gap_pct": 0.5,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-15",
+   "equity_start": 15000,
+   "calls": 7,
+   "list": [],
+   "nifty_gap_pct": 0.18,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-18",
+   "equity_start": 15000,
+   "calls": 1,
+   "list": [],
+   "nifty_gap_pct": -0.68,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-19",
+   "equity_start": 15000,
+   "calls": 1,
+   "list": [],
+   "nifty_gap_pct": 0.11,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-20",
+   "equity_start": 15000,
+   "calls": 5,
+   "list": [],
+   "nifty_gap_pct": -0.68,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-21",
+   "equity_start": 15000,
+   "calls": 4,
+   "list": [],
+   "nifty_gap_pct": 0.72,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-22",
+   "equity_start": 15000,
+   "calls": 8,
+   "list": [],
+   "nifty_gap_pct": 0.07,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-25",
+   "equity_start": 15000,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": 0.93,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-26",
+   "equity_start": 15000,
+   "calls": 0,
+   "list": [],
+   "nifty_gap_pct": -0.11,
+   "action": "no trade: no SELL call"
+  },
+  {
+   "day": "2026-05-27",
+   "equity_start": 15000,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": -0.14,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-05-29",
+   "equity_start": 15000,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": -0.02,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-06-01",
+   "equity_start": 15000,
+   "calls": 6,
+   "list": [],
+   "nifty_gap_pct": 0.45,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-06-02",
+   "equity_start": 15000,
+   "calls": 7,
+   "list": [],
+   "nifty_gap_pct": -0.66,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-06-03",
+   "equity_start": 15000,
+   "calls": 8,
+   "list": [],
+   "nifty_gap_pct": -0.29,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-06-04",
+   "equity_start": 15000,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": -0.53,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-06-05",
+   "equity_start": 15000,
+   "calls": 5,
+   "list": [],
+   "nifty_gap_pct": 0.27,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-06-08",
+   "equity_start": 15000,
+   "calls": 1,
+   "list": [],
+   "nifty_gap_pct": -1.22,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-06-09",
+   "equity_start": 15000,
+   "calls": 1,
+   "list": [],
+   "nifty_gap_pct": 0.59,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-06-10",
+   "equity_start": 15000,
+   "calls": 4,
+   "list": [],
+   "nifty_gap_pct": -0.04,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-06-11",
+   "equity_start": 15000,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": -0.48,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-06-12",
+   "equity_start": 15000,
+   "calls": 9,
+   "list": [],
+   "nifty_gap_pct": 1.08,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-06-15",
+   "equity_start": 15000,
+   "calls": 0,
+   "list": [],
+   "nifty_gap_pct": 1.53,
+   "action": "no trade: no SELL call"
+  },
+  {
+   "day": "2026-06-16",
+   "equity_start": 15000,
+   "calls": 6,
+   "list": [],
+   "nifty_gap_pct": 0.29,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-06-17",
+   "equity_start": 15000,
+   "calls": 5,
+   "list": [
+    "BPCL",
+    "RCF",
+    "COROMANDEL"
+   ],
+   "nifty_gap_pct": 0.23,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-06-17",
+     "ticker": "BPCL",
+     "qty": 48,
+     "entry": 315.94,
+     "exit": 318.05,
+     "how": "15:15",
+     "charges": 16.1,
+     "pnl": -117.3,
+     "value": 15168
+    },
+    {
+     "day": "2026-06-17",
+     "ticker": "RCF",
+     "qty": 113,
+     "entry": 132.43,
+     "exit": 135.16,
+     "how": "15:15",
+     "charges": 16.0,
+     "pnl": -324.2,
+     "value": 14968
+    },
+    {
+     "day": "2026-06-17",
+     "ticker": "COROMANDEL",
+     "qty": 7,
+     "entry": 2059.29,
+     "exit": 2036.51,
+     "how": "15:15",
+     "charges": 15.2,
+     "pnl": 144.2,
+     "value": 14418
+    }
+   ],
+   "pnl": -297.3,
+   "equity_end": 14703,
+   "buying_power": 45000
+  },
+  {
+   "day": "2026-06-18",
+   "equity_start": 14703,
+   "calls": 1,
+   "list": [
+    "ESCORTS"
+   ],
+   "nifty_gap_pct": -0.05,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-06-18",
+     "ticker": "ESCORTS",
+     "qty": 15,
+     "entry": 2834.43,
+     "exit": 2810.54,
+     "how": "15:15",
+     "charges": 44.9,
+     "pnl": 313.4,
+     "value": 42525
+    }
+   ],
+   "pnl": 313.4,
+   "equity_end": 15016,
+   "buying_power": 44108
+  },
+  {
+   "day": "2026-06-19",
+   "equity_start": 15016,
+   "calls": 2,
+   "list": [
+    "INDHOTEL",
+    "COROMANDEL"
+   ],
+   "nifty_gap_pct": -0.73,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-06-19",
+     "ticker": "INDHOTEL",
+     "qty": 31,
+     "entry": 710.06,
+     "exit": 724.97,
+     "how": "15:15",
+     "charges": 23.5,
+     "pnl": -485.7,
+     "value": 22016
+    },
+    {
+     "day": "2026-06-19",
+     "ticker": "COROMANDEL",
+     "qty": 10,
+     "entry": 2067.79,
+     "exit": 2015.8,
+     "how": "15:15",
+     "charges": 21.7,
+     "pnl": 498.1,
+     "value": 20682
+    }
+   ],
+   "pnl": 12.4,
+   "equity_end": 15029,
+   "buying_power": 45048
+  },
+  {
+   "day": "2026-06-22",
+   "equity_start": 15029,
+   "calls": 11,
+   "list": [
+    "BPCL",
+    "HINDPETRO",
+    "ASIANPAINT"
+   ],
+   "nifty_gap_pct": 0.39,
+   "action": "no trade: Nifty pre-open +0.39% (> +0.3%)"
+  },
+  {
+   "day": "2026-06-23",
+   "equity_start": 15029,
+   "calls": 2,
+   "list": [
+    "CHAMBLFERT",
+    "RCF"
+   ],
+   "nifty_gap_pct": -0.13,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-06-23",
+     "ticker": "CHAMBLFERT",
+     "qty": 46,
+     "entry": 489.3,
+     "exit": 480.49,
+     "how": "15:15",
+     "charges": 23.7,
+     "pnl": 381.5,
+     "value": 22512
+    },
+    {
+     "day": "2026-06-23",
+     "ticker": "RCF",
+     "qty": 164,
+     "entry": 136.97,
+     "exit": 134.23,
+     "how": "15:15",
+     "charges": 23.6,
+     "pnl": 426.1,
+     "value": 22468
+    }
+   ],
+   "pnl": 807.6,
+   "equity_end": 15836,
+   "buying_power": 45086
+  },
+  {
+   "day": "2026-06-24",
+   "equity_start": 15836,
+   "calls": 6,
+   "list": [],
+   "nifty_gap_pct": -0.12,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-06-25",
+   "equity_start": 15836,
+   "calls": 3,
+   "list": [
+    "RCF",
+    "ESCORTS",
+    "INDIGO"
+   ],
+   "nifty_gap_pct": 0.43,
+   "action": "no trade: Nifty pre-open +0.43% (> +0.3%)"
+  },
+  {
+   "day": "2026-06-29",
+   "equity_start": 15836,
+   "calls": 4,
+   "list": [
+    "MRF",
+    "CEATLTD",
+    "RCF"
+   ],
+   "nifty_gap_pct": 0.02,
+   "action": "traded",
+   "orders": [
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9129,550) costs more than this trade's \u20b915,836 slice"
+    },
+    {
+     "day": "2026-06-29",
+     "ticker": "CEATLTD",
+     "qty": 4,
+     "entry": 3481.8,
+     "exit": 3395.42,
+     "how": "15:15",
+     "charges": 14.6,
+     "pnl": 330.9,
+     "value": 13930
+    },
+    {
+     "day": "2026-06-29",
+     "ticker": "RCF",
+     "qty": 119,
+     "entry": 132.57,
+     "exit": 129.92,
+     "how": "15:15",
+     "charges": 16.6,
+     "pnl": 299.3,
+     "value": 15779
+    }
+   ],
+   "pnl": 630.2,
+   "equity_end": 16466,
+   "buying_power": 47508
+  },
+  {
+   "day": "2026-06-30",
+   "equity_start": 16466,
+   "calls": 6,
+   "list": [],
+   "nifty_gap_pct": 0.36,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-07-01",
+   "equity_start": 16466,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": 0.13,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-07-02",
+   "equity_start": 16466,
+   "calls": 3,
+   "list": [
+    "RELIANCE",
+    "CHAMBLFERT",
+    "INDHOTEL"
+   ],
+   "nifty_gap_pct": 0.23,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-02",
+     "ticker": "RELIANCE",
+     "qty": 12,
+     "entry": 1309.74,
+     "exit": 1303.89,
+     "how": "15:15",
+     "charges": 16.6,
+     "pnl": 53.5,
+     "value": 15720
+    },
+    {
+     "day": "2026-07-02",
+     "ticker": "CHAMBLFERT",
+     "qty": 34,
+     "entry": 474.51,
+     "exit": 477.19,
+     "how": "15:15",
+     "charges": 17.1,
+     "pnl": -108.5,
+     "value": 16136
+    },
+    {
+     "day": "2026-07-02",
+     "ticker": "INDHOTEL",
+     "qty": 22,
+     "entry": 721.86,
+     "exit": 720.92,
+     "how": "15:15",
+     "charges": 16.8,
+     "pnl": 3.8,
+     "value": 15884
+    }
+   ],
+   "pnl": -51.2,
+   "equity_end": 16415,
+   "buying_power": 49399
+  },
+  {
+   "day": "2026-07-03",
+   "equity_start": 16415,
+   "calls": 6,
+   "list": [
+    "HDFCBANK",
+    "HINDPETRO",
+    "BPCL"
+   ],
+   "nifty_gap_pct": 0.83,
+   "action": "no trade: Nifty pre-open +0.83% (> +0.3%)"
+  },
+  {
+   "day": "2026-07-06",
+   "equity_start": 16415,
+   "calls": 6,
+   "list": [
+    "ICICIGI",
+    "GICRE",
+    "NIACL"
+   ],
+   "nifty_gap_pct": 0.15,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-06",
+     "ticker": "ICICIGI",
+     "qty": 9,
+     "entry": 1776.64,
+     "exit": 1785.94,
+     "how": "15:15",
+     "charges": 17.0,
+     "pnl": -100.6,
+     "value": 15993
+    },
+    {
+     "day": "2026-07-06",
+     "ticker": "GICRE",
+     "qty": 45,
+     "entry": 361.38,
+     "exit": 360.26,
+     "how": "15:15",
+     "charges": 17.2,
+     "pnl": 33.2,
+     "value": 16265
+    },
+    {
+     "day": "2026-07-06",
+     "ticker": "NIACL",
+     "qty": 88,
+     "entry": 186.96,
+     "exit": 186.11,
+     "how": "15:15",
+     "charges": 17.4,
+     "pnl": 58.0,
+     "value": 16456
+    }
+   ],
+   "pnl": -9.5,
+   "equity_end": 16406,
+   "buying_power": 49245
+  },
+  {
+   "day": "2026-07-07",
+   "equity_start": 16406,
+   "calls": 10,
+   "list": [
+    "BPCL",
+    "HINDPETRO",
+    "MRF"
+   ],
+   "nifty_gap_pct": 0.14,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-07",
+     "ticker": "BPCL",
+     "qty": 53,
+     "entry": 309.44,
+     "exit": 314.04,
+     "how": "15:15",
+     "charges": 17.5,
+     "pnl": -261.6,
+     "value": 16404
+    },
+    {
+     "day": "2026-07-07",
+     "ticker": "HINDPETRO",
+     "qty": 40,
+     "entry": 403.02,
+     "exit": 406.07,
+     "how": "15:15",
+     "charges": 17.1,
+     "pnl": -139.2,
+     "value": 16124
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9135,640) costs more than this trade's \u20b916,406 slice"
+    }
+   ],
+   "pnl": -400.9,
+   "equity_end": 16005,
+   "buying_power": 49217
+  },
+  {
+   "day": "2026-07-08",
+   "equity_start": 16005,
+   "calls": 9,
+   "list": [
+    "BPCL",
+    "MRF",
+    "CEATLTD"
+   ],
+   "nifty_gap_pct": -0.57,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-08",
+     "ticker": "BPCL",
+     "qty": 50,
+     "entry": 306.89,
+     "exit": 303.64,
+     "how": "15:15",
+     "charges": 16.2,
+     "pnl": 146.2,
+     "value": 15348
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9138,650) costs more than this trade's \u20b916,005 slice"
+    },
+    {
+     "day": "2026-07-08",
+     "ticker": "CEATLTD",
+     "qty": 4,
+     "entry": 3874.22,
+     "exit": 3859.76,
+     "how": "15:15",
+     "charges": 16.4,
+     "pnl": 41.5,
+     "value": 15500
+    }
+   ],
+   "pnl": 187.6,
+   "equity_end": 16192,
+   "buying_power": 48014
+  },
+  {
+   "day": "2026-07-09",
+   "equity_start": 16192,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": 0.2,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-07-10",
+   "equity_start": 16192,
+   "calls": 7,
+   "list": [
+    "COROMANDEL",
+    "RCF",
+    "GICRE"
+   ],
+   "nifty_gap_pct": 0.68,
+   "action": "no trade: Nifty pre-open +0.68% (> +0.3%)"
+  },
+  {
+   "day": "2026-07-13",
+   "equity_start": 16192,
+   "calls": 4,
+   "list": [
+    "APOLLOTYRE",
+    "CEATLTD",
+    "CASTROLIND"
+   ],
+   "nifty_gap_pct": -0.69,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-13",
+     "ticker": "APOLLOTYRE",
+     "qty": 36,
+     "entry": 436.86,
+     "exit": 440.73,
+     "how": "15:15",
+     "charges": 16.7,
+     "pnl": -156.0,
+     "value": 15730
+    },
+    {
+     "day": "2026-07-13",
+     "ticker": "CEATLTD",
+     "qty": 4,
+     "entry": 3830.23,
+     "exit": 3868.86,
+     "how": "15:15",
+     "charges": 16.3,
+     "pnl": -170.8,
+     "value": 15324
+    },
+    {
+     "day": "2026-07-13",
+     "ticker": "CASTROLIND",
+     "qty": 88,
+     "entry": 183.71,
+     "exit": 183.64,
+     "how": "15:15",
+     "charges": 17.1,
+     "pnl": -10.3,
+     "value": 16170
+    }
+   ],
+   "pnl": -337.1,
+   "equity_end": 15855,
+   "buying_power": 48577
+  },
+  {
+   "day": "2026-07-14",
+   "equity_start": 15855,
+   "calls": 2,
+   "list": [
+    "WELSPUNLIV",
+    "TRIDENT"
+   ],
+   "nifty_gap_pct": -0.59,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-14",
+     "ticker": "WELSPUNLIV",
+     "qty": 136,
+     "entry": 174.11,
+     "exit": 164.59,
+     "how": "15:15",
+     "charges": 24.6,
+     "pnl": 1269.6,
+     "value": 23683
+    },
+    {
+     "day": "2026-07-14",
+     "ticker": "TRIDENT",
+     "qty": 923,
+     "entry": 25.69,
+     "exit": 25.29,
+     "how": "15:15",
+     "charges": 25.0,
+     "pnl": 350.9,
+     "value": 23721
+    }
+   ],
+   "pnl": 1620.5,
+   "equity_end": 17476,
+   "buying_power": 47566
+  },
+  {
+   "day": "2026-07-15",
+   "equity_start": 17476,
+   "calls": 11,
+   "list": [],
+   "nifty_gap_pct": 0.14,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-07-16",
+   "equity_start": 17476,
+   "calls": 16,
+   "list": [
+    "ESCORTS",
+    "INDIGO",
+    "BPCL"
+   ],
+   "nifty_gap_pct": 0.26,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-16",
+     "ticker": "ESCORTS",
+     "qty": 5,
+     "entry": 2944.41,
+     "exit": 2945.68,
+     "how": "15:15",
+     "charges": 15.6,
+     "pnl": -22.0,
+     "value": 14725
+    },
+    {
+     "day": "2026-07-16",
+     "ticker": "INDIGO",
+     "qty": 3,
+     "entry": 5178.46,
+     "exit": 5267.08,
+     "how": "15:15",
+     "charges": 16.6,
+     "pnl": -282.4,
+     "value": 15538
+    },
+    {
+     "day": "2026-07-16",
+     "ticker": "BPCL",
+     "qty": 56,
+     "entry": 311.99,
+     "exit": 312.09,
+     "how": "15:15",
+     "charges": 18.5,
+     "pnl": -24.5,
+     "value": 17475
+    }
+   ],
+   "pnl": -328.9,
+   "equity_end": 17147,
+   "buying_power": 52427
+  },
+  {
+   "day": "2026-07-17",
+   "equity_start": 17147,
+   "calls": 10,
+   "list": [
+    "ICICIBANK",
+    "SBIN",
+    "INDIGO"
+   ],
+   "nifty_gap_pct": 0.23,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-17",
+     "ticker": "ICICIBANK",
+     "qty": 12,
+     "entry": 1421.82,
+     "exit": 1444.73,
+     "how": "15:15",
+     "charges": 18.2,
+     "pnl": -293.2,
+     "value": 17065
+    },
+    {
+     "day": "2026-07-17",
+     "ticker": "SBIN",
+     "qty": 16,
+     "entry": 1030.39,
+     "exit": 1044.61,
+     "how": "15:15",
+     "charges": 17.6,
+     "pnl": -245.1,
+     "value": 16490
+    },
+    {
+     "day": "2026-07-17",
+     "ticker": "INDIGO",
+     "qty": 3,
+     "entry": 5264.45,
+     "exit": 5250.07,
+     "how": "15:15",
+     "charges": 16.7,
+     "pnl": 26.4,
+     "value": 15796
+    }
+   ],
+   "pnl": -511.9,
+   "equity_end": 16635,
+   "buying_power": 51441
+  },
+  {
+   "day": "2026-07-20",
+   "equity_start": 16635,
+   "calls": 12,
+   "list": [
+    "BPCL",
+    "ASIANPAINT",
+    "BERGEPAINT"
+   ],
+   "nifty_gap_pct": -0.59,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-20",
+     "ticker": "BPCL",
+     "qty": 52,
+     "entry": 310.94,
+     "exit": 317.7,
+     "how": "15:15",
+     "charges": 17.3,
+     "pnl": -368.7,
+     "value": 16172
+    },
+    {
+     "day": "2026-07-20",
+     "ticker": "ASIANPAINT",
+     "qty": 6,
+     "entry": 2688.46,
+     "exit": 2692.21,
+     "how": "15:15",
+     "charges": 17.1,
+     "pnl": -39.6,
+     "value": 16134
+    },
+    {
+     "day": "2026-07-20",
+     "ticker": "BERGEPAINT",
+     "qty": 33,
+     "entry": 494.6,
+     "exit": 490.85,
+     "how": "15:15",
+     "charges": 17.3,
+     "pnl": 106.6,
+     "value": 16325
+    }
+   ],
+   "pnl": -301.6,
+   "equity_end": 16333,
+   "buying_power": 49905
+  },
+  {
+   "day": "2026-07-21",
+   "equity_start": 16333,
+   "calls": 11,
+   "list": [
+    "INDIGO",
+    "BPCL",
+    "HINDPETRO"
+   ],
+   "nifty_gap_pct": -0.09,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-21",
+     "ticker": "INDIGO",
+     "qty": 3,
+     "entry": 5247.95,
+     "exit": 5306.59,
+     "how": "15:15",
+     "charges": 16.8,
+     "pnl": -192.7,
+     "value": 15747
+    },
+    {
+     "day": "2026-07-21",
+     "ticker": "BPCL",
+     "qty": 51,
+     "entry": 317.54,
+     "exit": 319.45,
+     "how": "15:15",
+     "charges": 17.2,
+     "pnl": -114.6,
+     "value": 16198
+    },
+    {
+     "day": "2026-07-21",
+     "ticker": "HINDPETRO",
+     "qty": 40,
+     "entry": 404.92,
+     "exit": 407.07,
+     "how": "15:15",
+     "charges": 17.2,
+     "pnl": -103.3,
+     "value": 16200
+    }
+   ],
+   "pnl": -410.6,
+   "equity_end": 15923,
+   "buying_power": 49000
+  },
+  {
+   "day": "2026-07-22",
+   "equity_start": 15923,
+   "calls": 12,
+   "list": [
+    "INDIGO",
+    "BPCL",
+    "IOC"
+   ],
+   "nifty_gap_pct": -0.15,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-22",
+     "ticker": "INDIGO",
+     "qty": 3,
+     "entry": 5224.45,
+     "exit": 5118.54,
+     "how": "15:15",
+     "charges": 16.5,
+     "pnl": 301.3,
+     "value": 15676
+    },
+    {
+     "day": "2026-07-22",
+     "ticker": "BPCL",
+     "qty": 49,
+     "entry": 317.44,
+     "exit": 314.09,
+     "how": "15:15",
+     "charges": 16.4,
+     "pnl": 147.3,
+     "value": 15558
+    },
+    {
+     "day": "2026-07-22",
+     "ticker": "IOC",
+     "qty": 111,
+     "entry": 142.42,
+     "exit": 142.07,
+     "how": "15:15",
+     "charges": 16.7,
+     "pnl": 22.0,
+     "value": 15812
+    }
+   ],
+   "pnl": 470.6,
+   "equity_end": 16393,
+   "buying_power": 47768
+  },
+  {
+   "day": "2026-07-23",
+   "equity_start": 16393,
+   "calls": 3,
+   "list": [
+    "CASTROLIND",
+    "TRIDENT",
+    "KPRMILL"
+   ],
+   "nifty_gap_pct": -0.38,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-23",
+     "ticker": "CASTROLIND",
+     "qty": 88,
+     "entry": 186.26,
+     "exit": 185.35,
+     "how": "15:15",
+     "charges": 17.3,
+     "pnl": 63.4,
+     "value": 16394
+    },
+    {
+     "day": "2026-07-23",
+     "ticker": "TRIDENT",
+     "qty": 644,
+     "entry": 25.49,
+     "exit": 25.2,
+     "how": "15:15",
+     "charges": 17.3,
+     "pnl": 174.2,
+     "value": 16422
+    },
+    {
+     "day": "2026-07-23",
+     "ticker": "KPRMILL",
+     "qty": 15,
+     "entry": 1059.79,
+     "exit": 1033.71,
+     "how": "15:15",
+     "charges": 16.7,
+     "pnl": 374.5,
+     "value": 15900
+    }
+   ],
+   "pnl": 612.0,
+   "equity_end": 17005,
+   "buying_power": 49180
+  },
+  {
+   "day": "2026-07-24",
+   "equity_start": 17005,
+   "calls": 7,
+   "list": [
+    "WELSPUNLIV",
+    "TRIDENT",
+    "GOKEX"
+   ],
+   "nifty_gap_pct": -0.85,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-24",
+     "ticker": "WELSPUNLIV",
+     "qty": 103,
+     "entry": 163.16,
+     "exit": 162.05,
+     "how": "15:15",
+     "charges": 17.8,
+     "pnl": 96.4,
+     "value": 16809
+    },
+    {
+     "day": "2026-07-24",
+     "ticker": "TRIDENT",
+     "qty": 675,
+     "entry": 25.09,
+     "exit": 25.13,
+     "how": "15:15",
+     "charges": 18.0,
+     "pnl": -39.9,
+     "value": 16943
+    },
+    {
+     "day": "2026-07-24",
+     "ticker": "GOKEX",
+     "qty": 21,
+     "entry": 797.14,
+     "exit": 830.75,
+     "how": "15:15",
+     "charges": 18.0,
+     "pnl": -723.8,
+     "value": 16743
+    }
+   ],
+   "pnl": -667.3,
+   "equity_end": 16338,
+   "buying_power": 51016
+  },
+  {
+   "day": "2026-07-27",
+   "equity_start": 16338,
+   "calls": 6,
+   "list": [],
+   "nifty_gap_pct": 0.68,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-07-28",
+   "equity_start": 16338,
+   "calls": 11,
+   "list": [
+    "WELSPUNLIV",
+    "TRIDENT",
+    "KPRMILL"
+   ],
+   "nifty_gap_pct": -0.1,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-28",
+     "ticker": "WELSPUNLIV",
+     "qty": 99,
+     "entry": 163.67,
+     "exit": 160.28,
+     "how": "15:15",
+     "charges": 17.0,
+     "pnl": 318.5,
+     "value": 16206
+    },
+    {
+     "day": "2026-07-28",
+     "ticker": "TRIDENT",
+     "qty": 651,
+     "entry": 25.14,
+     "exit": 24.79,
+     "how": "15:15",
+     "charges": 17.3,
+     "pnl": 215.5,
+     "value": 16373
+    },
+    {
+     "day": "2026-07-28",
+     "ticker": "KPRMILL",
+     "qty": 15,
+     "entry": 1061.49,
+     "exit": 1043.61,
+     "how": "15:15",
+     "charges": 16.8,
+     "pnl": 251.3,
+     "value": 15925
+    }
+   ],
+   "pnl": 785.3,
+   "equity_end": 17123,
+   "buying_power": 49014
+  },
+  {
+   "day": "2026-07-29",
+   "equity_start": 17123,
+   "calls": 13,
+   "list": [
+    "TRIDENT",
+    "DIXON",
+    "HDFCBANK"
+   ],
+   "nifty_gap_pct": 0.8,
+   "action": "no trade: Nifty pre-open +0.80% (> +0.3%)"
+  },
+  {
+   "day": "2026-07-30",
+   "equity_start": 17123,
+   "calls": 12,
+   "list": [
+    "RCF",
+    "BERGEPAINT",
+    "ASIANPAINT"
+   ],
+   "nifty_gap_pct": -0.0,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-30",
+     "ticker": "RCF",
+     "qty": 133,
+     "entry": 127.07,
+     "exit": 125.58,
+     "how": "15:15",
+     "charges": 17.8,
+     "pnl": 181.3,
+     "value": 16904
+    },
+    {
+     "day": "2026-07-30",
+     "ticker": "BERGEPAINT",
+     "qty": 32,
+     "entry": 516.8,
+     "exit": 521.51,
+     "how": "15:15",
+     "charges": 17.6,
+     "pnl": -168.3,
+     "value": 16541
+    },
+    {
+     "day": "2026-07-30",
+     "ticker": "ASIANPAINT",
+     "qty": 6,
+     "entry": 2757.55,
+     "exit": 2747.02,
+     "how": "15:15",
+     "charges": 17.5,
+     "pnl": 45.6,
+     "value": 16549
+    }
+   ],
+   "pnl": 58.6,
+   "equity_end": 17182,
+   "buying_power": 51370
+  },
+  {
+   "day": "2026-07-31",
+   "equity_start": 17182,
+   "calls": 11,
+   "list": [
+    "ESCORTS",
+    "HINDUNILVR",
+    "MARICO"
+   ],
+   "nifty_gap_pct": 0.18,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-07-31",
+     "ticker": "ESCORTS",
+     "qty": 5,
+     "entry": 3013.0,
+     "exit": 3086.93,
+     "how": "15:15",
+     "charges": 16.1,
+     "pnl": -385.8,
+     "value": 15068
+    },
+    {
+     "day": "2026-07-31",
+     "ticker": "HINDUNILVR",
+     "qty": 8,
+     "entry": 2119.18,
+     "exit": 2101.93,
+     "how": "15:15",
+     "charges": 17.9,
+     "pnl": 120.0,
+     "value": 16957
+    },
+    {
+     "day": "2026-07-31",
+     "ticker": "MARICO",
+     "qty": 19,
+     "entry": 887.82,
+     "exit": 870.91,
+     "how": "15:15",
+     "charges": 17.8,
+     "pnl": 303.6,
+     "value": 16872
+    }
+   ],
+   "pnl": 37.8,
+   "equity_end": 17220,
+   "buying_power": 51546
+  },
+  {
+   "day": "2026-08-03",
+   "equity_start": 17220,
+   "calls": 7,
+   "list": [
+    "ESCORTS",
+    "RCF",
+    "ICICIGI",
+    "GICRE",
+    "NIACL"
+   ],
+   "nifty_gap_pct": 0.78,
+   "action": "no trade: Nifty pre-open +0.78% (> +0.3%)"
+  },
+  {
+   "day": "2026-08-04",
+   "equity_start": 17220,
+   "calls": 8,
+   "list": [
+    "ESCORTS",
+    "BEL",
+    "ICICIGI",
+    "GICRE",
+    "NIACL"
+   ],
+   "nifty_gap_pct": -0.28,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-04",
+     "ticker": "ESCORTS",
+     "qty": 3,
+     "entry": 3148.77,
+     "exit": 3102.13,
+     "how": "15:15",
+     "charges": 10.0,
+     "pnl": 130.0,
+     "value": 9448
+    },
+    {
+     "day": "2026-08-04",
+     "ticker": "BEL",
+     "qty": 26,
+     "entry": 390.12,
+     "exit": 391.62,
+     "how": "15:15",
+     "charges": 10.8,
+     "pnl": -49.7,
+     "value": 10145
+    },
+    {
+     "day": "2026-08-04",
+     "ticker": "ICICIGI",
+     "qty": 6,
+     "entry": 1674.66,
+     "exit": 1645.29,
+     "how": "15:15",
+     "charges": 10.6,
+     "pnl": 165.6,
+     "value": 10050
+    },
+    {
+     "day": "2026-08-04",
+     "ticker": "GICRE",
+     "qty": 28,
+     "entry": 359.93,
+     "exit": 359.81,
+     "how": "15:15",
+     "charges": 10.7,
+     "pnl": -7.3,
+     "value": 10080
+    },
+    {
+     "day": "2026-08-04",
+     "ticker": "NIACL",
+     "qty": 58,
+     "entry": 175.42,
+     "exit": 171.82,
+     "how": "15:15",
+     "charges": 10.7,
+     "pnl": 198.3,
+     "value": 10177
+    }
+   ],
+   "pnl": 436.9,
+   "equity_end": 17657,
+   "buying_power": 51659
+  },
+  {
+   "day": "2026-08-05",
+   "equity_start": 17657,
+   "calls": 11,
+   "list": [
+    "CHAMBLFERT",
+    "COROMANDEL",
+    "INDIGO",
+    "HINDPETRO",
+    "BERGEPAINT"
+   ],
+   "nifty_gap_pct": 0.22,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-05",
+     "ticker": "CHAMBLFERT",
+     "qty": 23,
+     "entry": 456.91,
+     "exit": 458.79,
+     "how": "15:15",
+     "charges": 11.2,
+     "pnl": -54.4,
+     "value": 10511
+    },
+    {
+     "day": "2026-08-05",
+     "ticker": "COROMANDEL",
+     "qty": 5,
+     "entry": 2128.97,
+     "exit": 2087.03,
+     "how": "15:15",
+     "charges": 11.2,
+     "pnl": 198.5,
+     "value": 10647
+    },
+    {
+     "day": "2026-08-05",
+     "ticker": "INDIGO",
+     "qty": 1,
+     "entry": 5458.91,
+     "exit": 5401.62,
+     "how": "15:15",
+     "charges": 5.8,
+     "pnl": 51.5,
+     "value": 5460
+    },
+    {
+     "day": "2026-08-05",
+     "ticker": "HINDPETRO",
+     "qty": 27,
+     "entry": 398.37,
+     "exit": 395.07,
+     "how": "15:15",
+     "charges": 11.4,
+     "pnl": 77.8,
+     "value": 10758
+    },
+    {
+     "day": "2026-08-05",
+     "ticker": "BERGEPAINT",
+     "qty": 19,
+     "entry": 533.89,
+     "exit": 555.05,
+     "how": "stop",
+     "charges": 10.9,
+     "pnl": -413.0,
+     "value": 10146
+    }
+   ],
+   "pnl": -139.5,
+   "equity_end": 17517,
+   "buying_power": 52970
+  },
+  {
+   "day": "2026-08-06",
+   "equity_start": 17517,
+   "calls": 9,
+   "list": [
+    "INDIGO",
+    "BPCL",
+    "CEATLTD",
+    "SCI",
+    "ESCORTS"
+   ],
+   "nifty_gap_pct": 0.07,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-06",
+     "ticker": "INDIGO",
+     "qty": 1,
+     "entry": 5399.42,
+     "exit": 5320.1,
+     "how": "15:15",
+     "charges": 5.7,
+     "pnl": 73.6,
+     "value": 5400
+    },
+    {
+     "day": "2026-08-06",
+     "ticker": "BPCL",
+     "qty": 32,
+     "entry": 326.43,
+     "exit": 323.8,
+     "how": "15:15",
+     "charges": 11.0,
+     "pnl": 73.4,
+     "value": 10448
+    },
+    {
+     "day": "2026-08-06",
+     "ticker": "CEATLTD",
+     "qty": 2,
+     "entry": 3702.76,
+     "exit": 3756.53,
+     "how": "15:15",
+     "charges": 7.9,
+     "pnl": -115.4,
+     "value": 7407
+    },
+    {
+     "day": "2026-08-06",
+     "ticker": "SCI",
+     "qty": 34,
+     "entry": 302.39,
+     "exit": 308.69,
+     "how": "15:15",
+     "charges": 11.0,
+     "pnl": -225.3,
+     "value": 10283
+    },
+    {
+     "day": "2026-08-06",
+     "ticker": "ESCORTS",
+     "qty": 3,
+     "entry": 3099.28,
+     "exit": 3081.92,
+     "how": "15:15",
+     "charges": 9.8,
+     "pnl": 42.2,
+     "value": 9300
+    }
+   ],
+   "pnl": -151.5,
+   "equity_end": 17366,
+   "buying_power": 52551
+  },
+  {
+   "day": "2026-08-07",
+   "equity_start": 17366,
+   "calls": 7,
+   "list": [
+    "HINDUNILVR",
+    "BPCL",
+    "CEATLTD",
+    "APOLLOTYRE",
+    "SCI"
+   ],
+   "nifty_gap_pct": -0.39,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-07",
+     "ticker": "HINDUNILVR",
+     "qty": 5,
+     "entry": 2082.68,
+     "exit": 2096.63,
+     "how": "15:15",
+     "charges": 11.1,
+     "pnl": -80.8,
+     "value": 10416
+    },
+    {
+     "day": "2026-08-07",
+     "ticker": "BPCL",
+     "qty": 32,
+     "entry": 320.84,
+     "exit": 321.1,
+     "how": "15:15",
+     "charges": 10.9,
+     "pnl": -19.2,
+     "value": 10269
+    },
+    {
+     "day": "2026-08-07",
+     "ticker": "CEATLTD",
+     "qty": 2,
+     "entry": 3724.36,
+     "exit": 3724.22,
+     "how": "15:15",
+     "charges": 7.9,
+     "pnl": -7.6,
+     "value": 7450
+    },
+    {
+     "day": "2026-08-07",
+     "ticker": "APOLLOTYRE",
+     "qty": 23,
+     "entry": 444.41,
+     "exit": 445.13,
+     "how": "15:15",
+     "charges": 10.8,
+     "pnl": -27.5,
+     "value": 10224
+    },
+    {
+     "day": "2026-08-07",
+     "ticker": "SCI",
+     "qty": 33,
+     "entry": 316.54,
+     "exit": 304.84,
+     "how": "15:15",
+     "charges": 10.9,
+     "pnl": 375.0,
+     "value": 10448
+    }
+   ],
+   "pnl": 239.9,
+   "equity_end": 17606,
+   "buying_power": 52097
+  },
+  {
+   "day": "2026-08-10",
+   "equity_start": 17606,
+   "calls": 17,
+   "list": [
+    "GICRE",
+    "NIACL",
+    "BPCL",
+    "HINDPETRO",
+    "IOC"
+   ],
+   "nifty_gap_pct": 0.04,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-10",
+     "ticker": "GICRE",
+     "qty": 29,
+     "entry": 357.13,
+     "exit": 352.91,
+     "how": "15:15",
+     "charges": 10.9,
+     "pnl": 111.5,
+     "value": 10359
+    },
+    {
+     "day": "2026-08-10",
+     "ticker": "NIACL",
+     "qty": 59,
+     "entry": 177.71,
+     "exit": 179.61,
+     "how": "15:15",
+     "charges": 11.2,
+     "pnl": -123.2,
+     "value": 10487
+    },
+    {
+     "day": "2026-08-10",
+     "ticker": "BPCL",
+     "qty": 32,
+     "entry": 320.14,
+     "exit": 318.6,
+     "how": "15:15",
+     "charges": 10.8,
+     "pnl": 38.5,
+     "value": 10246
+    },
+    {
+     "day": "2026-08-10",
+     "ticker": "HINDPETRO",
+     "qty": 26,
+     "entry": 394.92,
+     "exit": 393.27,
+     "how": "15:15",
+     "charges": 10.9,
+     "pnl": 32.1,
+     "value": 10270
+    },
+    {
+     "day": "2026-08-10",
+     "ticker": "IOC",
+     "qty": 73,
+     "entry": 142.97,
+     "exit": 142.04,
+     "how": "15:15",
+     "charges": 11.0,
+     "pnl": 56.8,
+     "value": 10439
+    }
+   ],
+   "pnl": 115.6,
+   "equity_end": 17721,
+   "buying_power": 52817
+  },
+  {
+   "day": "2026-08-11",
+   "equity_start": 17721,
+   "calls": 10,
+   "list": [
+    "INDIGO",
+    "HINDPETRO",
+    "ASIANPAINT",
+    "BERGEPAINT",
+    "MRF"
+   ],
+   "nifty_gap_pct": -0.04,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-11",
+     "ticker": "INDIGO",
+     "qty": 1,
+     "entry": 5328.93,
+     "exit": 5285.59,
+     "how": "15:15",
+     "charges": 5.6,
+     "pnl": 37.7,
+     "value": 5330
+    },
+    {
+     "day": "2026-08-11",
+     "ticker": "HINDPETRO",
+     "qty": 27,
+     "entry": 391.72,
+     "exit": 390.97,
+     "how": "15:15",
+     "charges": 11.2,
+     "pnl": 9.2,
+     "value": 10579
+    },
+    {
+     "day": "2026-08-11",
+     "ticker": "ASIANPAINT",
+     "qty": 3,
+     "entry": 2741.55,
+     "exit": 2736.32,
+     "how": "15:15",
+     "charges": 8.7,
+     "pnl": 7.0,
+     "value": 8226
+    },
+    {
+     "day": "2026-08-11",
+     "ticker": "BERGEPAINT",
+     "qty": 19,
+     "entry": 541.69,
+     "exit": 535.11,
+     "how": "15:15",
+     "charges": 10.9,
+     "pnl": 114.2,
+     "value": 10294
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9133,850) costs more than this trade's \u20b910,633 slice"
+    }
+   ],
+   "pnl": 168.0,
+   "equity_end": 17889,
+   "buying_power": 53164
+  },
+  {
+   "day": "2026-08-12",
+   "equity_start": 17889,
+   "calls": 9,
+   "list": [
+    "GICRE",
+    "NIACL",
+    "BPCL",
+    "HINDPETRO",
+    "BERGEPAINT"
+   ],
+   "nifty_gap_pct": 0.0,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-12",
+     "ticker": "GICRE",
+     "qty": 30,
+     "entry": 355.68,
+     "exit": 355.96,
+     "how": "15:15",
+     "charges": 11.3,
+     "pnl": -19.7,
+     "value": 10672
+    },
+    {
+     "day": "2026-08-12",
+     "ticker": "NIACL",
+     "qty": 59,
+     "entry": 179.96,
+     "exit": 181.14,
+     "how": "15:15",
+     "charges": 11.3,
+     "pnl": -80.9,
+     "value": 10620
+    },
+    {
+     "day": "2026-08-12",
+     "ticker": "BPCL",
+     "qty": 33,
+     "entry": 316.94,
+     "exit": 317.1,
+     "how": "15:15",
+     "charges": 11.1,
+     "pnl": -16.3,
+     "value": 10461
+    },
+    {
+     "day": "2026-08-12",
+     "ticker": "HINDPETRO",
+     "qty": 27,
+     "entry": 391.92,
+     "exit": 390.12,
+     "how": "15:15",
+     "charges": 11.2,
+     "pnl": 37.5,
+     "value": 10584
+    },
+    {
+     "day": "2026-08-12",
+     "ticker": "BERGEPAINT",
+     "qty": 20,
+     "entry": 539.69,
+     "exit": 557.11,
+     "how": "stop",
+     "charges": 11.6,
+     "pnl": -360.0,
+     "value": 10796
+    }
+   ],
+   "pnl": -439.4,
+   "equity_end": 17450,
+   "buying_power": 53668
+  },
+  {
+   "day": "2026-08-13",
+   "equity_start": 17450,
+   "calls": 7,
+   "list": [
+    "INDIGO",
+    "HINDPETRO",
+    "BERGEPAINT",
+    "MRF",
+    "CEATLTD"
+   ],
+   "nifty_gap_pct": -0.02,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-13",
+     "ticker": "INDIGO",
+     "qty": 1,
+     "entry": 5332.93,
+     "exit": 5371.61,
+     "how": "15:15",
+     "charges": 5.7,
+     "pnl": -44.3,
+     "value": 5334
+    },
+    {
+     "day": "2026-08-13",
+     "ticker": "HINDPETRO",
+     "qty": 26,
+     "entry": 392.67,
+     "exit": 393.02,
+     "how": "15:15",
+     "charges": 10.8,
+     "pnl": -19.8,
+     "value": 10212
+    },
+    {
+     "day": "2026-08-13",
+     "ticker": "BERGEPAINT",
+     "qty": 18,
+     "entry": 564.39,
+     "exit": 546.51,
+     "how": "15:15",
+     "charges": 10.6,
+     "pnl": 311.1,
+     "value": 10161
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9130,785) costs more than this trade's \u20b910,470 slice"
+    },
+    {
+     "day": "2026-08-13",
+     "ticker": "CEATLTD",
+     "qty": 2,
+     "entry": 3755.25,
+     "exit": 3697.61,
+     "how": "15:15",
+     "charges": 7.9,
+     "pnl": 107.4,
+     "value": 7512
+    }
+   ],
+   "pnl": 354.3,
+   "equity_end": 17804,
+   "buying_power": 52349
+  },
+  {
+   "day": "2026-08-14",
+   "equity_start": 17804,
+   "calls": 8,
+   "list": [
+    "TRIDENT",
+    "KPRMILL",
+    "WELSPUNLIV",
+    "ICICIGI",
+    "NIACL"
+   ],
+   "nifty_gap_pct": -0.14,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-14",
+     "ticker": "TRIDENT",
+     "qty": 433,
+     "entry": 24.6,
+     "exit": 24.35,
+     "how": "15:15",
+     "charges": 11.2,
+     "pnl": 96.0,
+     "value": 10652
+    },
+    {
+     "day": "2026-08-14",
+     "ticker": "KPRMILL",
+     "qty": 9,
+     "entry": 1087.08,
+     "exit": 1110.33,
+     "how": "15:15",
+     "charges": 10.5,
+     "pnl": -219.7,
+     "value": 9786
+    },
+    {
+     "day": "2026-08-14",
+     "ticker": "WELSPUNLIV",
+     "qty": 66,
+     "entry": 169.97,
+     "exit": 170.1,
+     "how": "stop at open",
+     "charges": 11.9,
+     "pnl": -20.9,
+     "value": 11220
+    },
+    {
+     "day": "2026-08-14",
+     "ticker": "ICICIGI",
+     "qty": 6,
+     "entry": 1633.47,
+     "exit": 1630.49,
+     "how": "15:15",
+     "charges": 10.4,
+     "pnl": 7.5,
+     "value": 9803
+    },
+    {
+     "day": "2026-08-14",
+     "ticker": "NIACL",
+     "qty": 59,
+     "entry": 181.21,
+     "exit": 179.13,
+     "how": "15:15",
+     "charges": 11.3,
+     "pnl": 111.4,
+     "value": 10694
+    }
+   ],
+   "pnl": -25.6,
+   "equity_end": 17778,
+   "buying_power": 53412
+  },
+  {
+   "day": "2026-08-17",
+   "equity_start": 17778,
+   "calls": 4,
+   "list": [
+    "BPCL",
+    "BERGEPAINT",
+    "CEATLTD",
+    "CHAMBLFERT"
+   ],
+   "nifty_gap_pct": -0.09,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-17",
+     "ticker": "BPCL",
+     "qty": 41,
+     "entry": 318.94,
+     "exit": 316.74,
+     "how": "15:15",
+     "charges": 13.8,
+     "pnl": 76.0,
+     "value": 13079
+    },
+    {
+     "day": "2026-08-17",
+     "ticker": "BERGEPAINT",
+     "qty": 24,
+     "entry": 548.89,
+     "exit": 549.51,
+     "how": "15:15",
+     "charges": 14.0,
+     "pnl": -29.0,
+     "value": 13176
+    },
+    {
+     "day": "2026-08-17",
+     "ticker": "CEATLTD",
+     "qty": 3,
+     "entry": 3699.26,
+     "exit": 3609.58,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": 257.4,
+     "value": 11100
+    },
+    {
+     "day": "2026-08-17",
+     "ticker": "CHAMBLFERT",
+     "qty": 30,
+     "entry": 446.86,
+     "exit": 439.18,
+     "how": "15:15",
+     "charges": 14.1,
+     "pnl": 216.2,
+     "value": 13409
+    }
+   ],
+   "pnl": 520.7,
+   "equity_end": 18299,
+   "buying_power": 53335
+  },
+  {
+   "day": "2026-08-18",
+   "equity_start": 18299,
+   "calls": 5,
+   "list": [
+    "BERGEPAINT",
+    "CEATLTD",
+    "GICRE",
+    "NIACL",
+    "ESCORTS"
+   ],
+   "nifty_gap_pct": -0.26,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-18",
+     "ticker": "BERGEPAINT",
+     "qty": 19,
+     "entry": 548.89,
+     "exit": 541.36,
+     "how": "15:15",
+     "charges": 11.0,
+     "pnl": 132.0,
+     "value": 10431
+    },
+    {
+     "day": "2026-08-18",
+     "ticker": "CEATLTD",
+     "qty": 3,
+     "entry": 3607.78,
+     "exit": 3606.48,
+     "how": "15:15",
+     "charges": 11.5,
+     "pnl": -7.6,
+     "value": 10826
+    },
+    {
+     "day": "2026-08-18",
+     "ticker": "GICRE",
+     "qty": 30,
+     "entry": 356.43,
+     "exit": 360.01,
+     "how": "15:15",
+     "charges": 11.4,
+     "pnl": -118.8,
+     "value": 10695
+    },
+    {
+     "day": "2026-08-18",
+     "ticker": "NIACL",
+     "qty": 59,
+     "entry": 183.56,
+     "exit": 184.14,
+     "how": "15:15",
+     "charges": 11.5,
+     "pnl": -45.2,
+     "value": 10832
+    },
+    {
+     "day": "2026-08-18",
+     "ticker": "ESCORTS",
+     "qty": 3,
+     "entry": 3148.67,
+     "exit": 3063.02,
+     "how": "15:15",
+     "charges": 9.9,
+     "pnl": 247.0,
+     "value": 9448
+    }
+   ],
+   "pnl": 207.5,
+   "equity_end": 18507,
+   "buying_power": 54897
+  },
+  {
+   "day": "2026-08-19",
+   "equity_start": 18507,
+   "calls": 7,
+   "list": [
+    "BPCL",
+    "MRF",
+    "CEATLTD",
+    "SCI",
+    "GICRE"
+   ],
+   "nifty_gap_pct": -0.01,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-19",
+     "ticker": "BPCL",
+     "qty": 35,
+     "entry": 310.24,
+     "exit": 307.09,
+     "how": "15:15",
+     "charges": 11.5,
+     "pnl": 98.6,
+     "value": 10860
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9133,505) costs more than this trade's \u20b911,104 slice"
+    },
+    {
+     "day": "2026-08-19",
+     "ticker": "CEATLTD",
+     "qty": 3,
+     "entry": 3600.28,
+     "exit": 3535.86,
+     "how": "15:15",
+     "charges": 11.4,
+     "pnl": 181.9,
+     "value": 10803
+    },
+    {
+     "day": "2026-08-19",
+     "ticker": "SCI",
+     "qty": 37,
+     "entry": 297.94,
+     "exit": 295.44,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": 80.9,
+     "value": 11026
+    },
+    {
+     "day": "2026-08-19",
+     "ticker": "GICRE",
+     "qty": 30,
+     "entry": 359.83,
+     "exit": 359.71,
+     "how": "15:15",
+     "charges": 11.4,
+     "pnl": -7.8,
+     "value": 10797
+    }
+   ],
+   "pnl": 353.6,
+   "equity_end": 18860,
+   "buying_power": 55520
+  },
+  {
+   "day": "2026-08-20",
+   "equity_start": 18860,
+   "calls": 11,
+   "list": [
+    "DIXON",
+    "CHAMBLFERT",
+    "INDIGO",
+    "BPCL",
+    "HINDPETRO"
+   ],
+   "nifty_gap_pct": 0.61,
+   "action": "no trade: Nifty pre-open +0.61% (> +0.3%)"
+  },
+  {
+   "day": "2026-08-21",
+   "equity_start": 18860,
+   "calls": 7,
+   "list": [
+    "ESCORTS",
+    "BPCL",
+    "HINDPETRO",
+    "MRF",
+    "APOLLOTYRE"
+   ],
+   "nifty_gap_pct": 0.22,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-21",
+     "ticker": "ESCORTS",
+     "qty": 3,
+     "entry": 3107.38,
+     "exit": 3087.53,
+     "how": "15:15",
+     "charges": 9.9,
+     "pnl": 49.7,
+     "value": 9324
+    },
+    {
+     "day": "2026-08-21",
+     "ticker": "BPCL",
+     "qty": 36,
+     "entry": 308.64,
+     "exit": 311.09,
+     "how": "15:15",
+     "charges": 11.8,
+     "pnl": -100.2,
+     "value": 11113
+    },
+    {
+     "day": "2026-08-21",
+     "ticker": "HINDPETRO",
+     "qty": 31,
+     "entry": 363.93,
+     "exit": 363.36,
+     "how": "15:15",
+     "charges": 12.0,
+     "pnl": 5.7,
+     "value": 11284
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9134,000) costs more than this trade's \u20b911,316 slice"
+    },
+    {
+     "day": "2026-08-21",
+     "ticker": "APOLLOTYRE",
+     "qty": 26,
+     "entry": 428.66,
+     "exit": 439.83,
+     "how": "15:15",
+     "charges": 11.9,
+     "pnl": -302.3,
+     "value": 11148
+    }
+   ],
+   "pnl": -347.1,
+   "equity_end": 18513,
+   "buying_power": 56581
+  },
+  {
+   "day": "2026-08-24",
+   "equity_start": 18513,
+   "calls": 8,
+   "list": [
+    "GRSE",
+    "INDIGO",
+    "BPCL",
+    "APOLLOTYRE",
+    "WELSPUNLIV"
+   ],
+   "nifty_gap_pct": 0.14,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-24",
+     "ticker": "GRSE",
+     "qty": 4,
+     "entry": 2613.48,
+     "exit": 2596.88,
+     "how": "15:15",
+     "charges": 11.1,
+     "pnl": 55.3,
+     "value": 10456
+    },
+    {
+     "day": "2026-08-24",
+     "ticker": "INDIGO",
+     "qty": 2,
+     "entry": 5098.98,
+     "exit": 5116.53,
+     "how": "15:15",
+     "charges": 10.8,
+     "pnl": -45.9,
+     "value": 10200
+    },
+    {
+     "day": "2026-08-24",
+     "ticker": "BPCL",
+     "qty": 35,
+     "entry": 311.09,
+     "exit": 311.99,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": -43.3,
+     "value": 10890
+    },
+    {
+     "day": "2026-08-24",
+     "ticker": "APOLLOTYRE",
+     "qty": 25,
+     "entry": 464.96,
+     "exit": 465.33,
+     "how": "stop at open",
+     "charges": 12.3,
+     "pnl": -21.6,
+     "value": 11626
+    },
+    {
+     "day": "2026-08-24",
+     "ticker": "WELSPUNLIV",
+     "qty": 58,
+     "entry": 190.28,
+     "exit": 190.49,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": -23.6,
+     "value": 11039
+    }
+   ],
+   "pnl": -79.1,
+   "equity_end": 18434,
+   "buying_power": 55539
+  },
+  {
+   "day": "2026-08-25",
+   "equity_start": 18434,
+   "calls": 7,
+   "list": [
+    "AXISBANK",
+    "TCS",
+    "HINDPETRO",
+    "BPCL",
+    "MRF"
+   ],
+   "nifty_gap_pct": -0.18,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-25",
+     "ticker": "AXISBANK",
+     "qty": 8,
+     "entry": 1235.85,
+     "exit": 1235.37,
+     "how": "15:15",
+     "charges": 10.5,
+     "pnl": -6.6,
+     "value": 9889
+    },
+    {
+     "day": "2026-08-25",
+     "ticker": "TCS",
+     "qty": 4,
+     "entry": 2304.54,
+     "exit": 2296.89,
+     "how": "15:15",
+     "charges": 9.8,
+     "pnl": 20.8,
+     "value": 9220
+    },
+    {
+     "day": "2026-08-25",
+     "ticker": "HINDPETRO",
+     "qty": 29,
+     "entry": 372.43,
+     "exit": 373.31,
+     "how": "15:15",
+     "charges": 11.5,
+     "pnl": -37.2,
+     "value": 10802
+    },
+    {
+     "day": "2026-08-25",
+     "ticker": "BPCL",
+     "qty": 35,
+     "entry": 311.99,
+     "exit": 318.2,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": -228.9,
+     "value": 10922
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9134,365) costs more than this trade's \u20b911,060 slice"
+    }
+   ],
+   "pnl": -251.9,
+   "equity_end": 18182,
+   "buying_power": 55302
+  },
+  {
+   "day": "2026-08-26",
+   "equity_start": 18182,
+   "calls": 4,
+   "list": [
+    "INFY",
+    "TCS",
+    "GRSE",
+    "RELIANCE"
+   ],
+   "nifty_gap_pct": 0.03,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-26",
+     "ticker": "INFY",
+     "qty": 11,
+     "entry": 1141.77,
+     "exit": 1120.34,
+     "how": "15:15",
+     "charges": 13.2,
+     "pnl": 222.6,
+     "value": 12562
+    },
+    {
+     "day": "2026-08-26",
+     "ticker": "TCS",
+     "qty": 5,
+     "entry": 2304.64,
+     "exit": 2270.68,
+     "how": "15:15",
+     "charges": 12.1,
+     "pnl": 157.6,
+     "value": 11526
+    },
+    {
+     "day": "2026-08-26",
+     "ticker": "GRSE",
+     "qty": 5,
+     "entry": 2617.38,
+     "exit": 2631.09,
+     "how": "15:15",
+     "charges": 13.9,
+     "pnl": -82.5,
+     "value": 13089
+    },
+    {
+     "day": "2026-08-26",
+     "ticker": "RELIANCE",
+     "qty": 10,
+     "entry": 1309.74,
+     "exit": 1298.39,
+     "how": "15:15",
+     "charges": 13.8,
+     "pnl": 99.6,
+     "value": 13100
+    }
+   ],
+   "pnl": 397.4,
+   "equity_end": 18579,
+   "buying_power": 54546
+  },
+  {
+   "day": "2026-08-27",
+   "equity_start": 18579,
+   "calls": 10,
+   "list": [
+    "GICRE",
+    "NIACL",
+    "CHAMBLFERT",
+    "GRSE",
+    "WELSPUNLIV"
+   ],
+   "nifty_gap_pct": 0.29,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-27",
+     "ticker": "GICRE",
+     "qty": 31,
+     "entry": 350.48,
+     "exit": 351.96,
+     "how": "15:15",
+     "charges": 11.5,
+     "pnl": -57.3,
+     "value": 10867
+    },
+    {
+     "day": "2026-08-27",
+     "ticker": "NIACL",
+     "qty": 59,
+     "entry": 187.96,
+     "exit": 185.26,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": 148.0,
+     "value": 11092
+    },
+    {
+     "day": "2026-08-27",
+     "ticker": "CHAMBLFERT",
+     "qty": 26,
+     "entry": 427.96,
+     "exit": 424.88,
+     "how": "15:15",
+     "charges": 11.8,
+     "pnl": 68.5,
+     "value": 11129
+    },
+    {
+     "day": "2026-08-27",
+     "ticker": "GRSE",
+     "qty": 4,
+     "entry": 2638.47,
+     "exit": 2643.79,
+     "how": "15:15",
+     "charges": 11.2,
+     "pnl": -32.5,
+     "value": 10556
+    },
+    {
+     "day": "2026-08-27",
+     "ticker": "WELSPUNLIV",
+     "qty": 58,
+     "entry": 190.07,
+     "exit": 192.35,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": -143.7,
+     "value": 11026
+    }
+   ],
+   "pnl": -17.0,
+   "equity_end": 18562,
+   "buying_power": 55738
+  },
+  {
+   "day": "2026-08-28",
+   "equity_start": 18562,
+   "calls": 5,
+   "list": [
+    "BPCL",
+    "MRF",
+    "CEATLTD",
+    "GICRE",
+    "NIACL"
+   ],
+   "nifty_gap_pct": 0.13,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-28",
+     "ticker": "BPCL",
+     "qty": 35,
+     "entry": 317.94,
+     "exit": 319.35,
+     "how": "15:15",
+     "charges": 11.8,
+     "pnl": -61.1,
+     "value": 11130
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9133,600) costs more than this trade's \u20b911,137 slice"
+    },
+    {
+     "day": "2026-08-28",
+     "ticker": "CEATLTD",
+     "qty": 3,
+     "entry": 3513.6,
+     "exit": 3512.55,
+     "how": "15:15",
+     "charges": 11.2,
+     "pnl": -8.0,
+     "value": 10543
+    },
+    {
+     "day": "2026-08-28",
+     "ticker": "GICRE",
+     "qty": 31,
+     "entry": 353.93,
+     "exit": 353.41,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": 4.6,
+     "value": 10974
+    },
+    {
+     "day": "2026-08-28",
+     "ticker": "NIACL",
+     "qty": 60,
+     "entry": 186.96,
+     "exit": 186.4,
+     "how": "15:15",
+     "charges": 11.9,
+     "pnl": 22.1,
+     "value": 11220
+    }
+   ],
+   "pnl": -42.5,
+   "equity_end": 18520,
+   "buying_power": 55687
+  },
+  {
+   "day": "2026-08-31",
+   "equity_start": 18520,
+   "calls": 9,
+   "list": [
+    "HDFCBANK",
+    "HINDPETRO",
+    "BERGEPAINT",
+    "MRF",
+    "APOLLOTYRE"
+   ],
+   "nifty_gap_pct": -0.24,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-08-31",
+     "ticker": "HDFCBANK",
+     "qty": 15,
+     "entry": 722.91,
+     "exit": 737.52,
+     "how": "stop",
+     "charges": 11.6,
+     "pnl": -230.8,
+     "value": 10846
+    },
+    {
+     "day": "2026-08-31",
+     "ticker": "HINDPETRO",
+     "qty": 30,
+     "entry": 361.93,
+     "exit": 365.86,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": -129.5,
+     "value": 10860
+    },
+    {
+     "day": "2026-08-31",
+     "ticker": "BERGEPAINT",
+     "qty": 22,
+     "entry": 492.9,
+     "exit": 497.9,
+     "how": "15:15",
+     "charges": 11.5,
+     "pnl": -121.5,
+     "value": 10846
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9132,080) costs more than this trade's \u20b911,112 slice"
+    },
+    {
+     "day": "2026-08-31",
+     "ticker": "APOLLOTYRE",
+     "qty": 25,
+     "entry": 443.41,
+     "exit": 439.08,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": 96.5,
+     "value": 11088
+    }
+   ],
+   "pnl": -385.3,
+   "equity_end": 18135,
+   "buying_power": 55560
+  },
+  {
+   "day": "2026-09-01",
+   "equity_start": 18135,
+   "calls": 6,
+   "list": [
+    "BPCL",
+    "ASIANPAINT",
+    "BERGEPAINT",
+    "MRF",
+    "CASTROLIND"
+   ],
+   "nifty_gap_pct": -0.01,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-01",
+     "ticker": "BPCL",
+     "qty": 33,
+     "entry": 317.29,
+     "exit": 317.75,
+     "how": "15:15",
+     "charges": 11.1,
+     "pnl": -26.2,
+     "value": 10473
+    },
+    {
+     "day": "2026-09-01",
+     "ticker": "ASIANPAINT",
+     "qty": 4,
+     "entry": 2644.77,
+     "exit": 2576.27,
+     "how": "15:15",
+     "charges": 11.1,
+     "pnl": 262.9,
+     "value": 10581
+    },
+    {
+     "day": "2026-09-01",
+     "ticker": "BERGEPAINT",
+     "qty": 21,
+     "entry": 500.8,
+     "exit": 491.0,
+     "how": "15:15",
+     "charges": 11.1,
+     "pnl": 194.8,
+     "value": 10519
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9133,745) costs more than this trade's \u20b910,881 slice"
+    },
+    {
+     "day": "2026-09-01",
+     "ticker": "CASTROLIND",
+     "qty": 58,
+     "entry": 184.7,
+     "exit": 186.08,
+     "how": "15:15",
+     "charges": 11.4,
+     "pnl": -91.0,
+     "value": 10715
+    }
+   ],
+   "pnl": 340.4,
+   "equity_end": 18475,
+   "buying_power": 54404
+  },
+  {
+   "day": "2026-09-02",
+   "equity_start": 18475,
+   "calls": 9,
+   "list": [
+    "KOTAKBANK",
+    "APOLLOTYRE",
+    "CASTROLIND",
+    "CHAMBLFERT",
+    "COROMANDEL"
+   ],
+   "nifty_gap_pct": -0.82,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-02",
+     "ticker": "KOTAKBANK",
+     "qty": 26,
+     "entry": 421.82,
+     "exit": 423.63,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": -58.7,
+     "value": 10969
+    },
+    {
+     "day": "2026-09-02",
+     "ticker": "APOLLOTYRE",
+     "qty": 25,
+     "entry": 439.16,
+     "exit": 434.28,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": 110.5,
+     "value": 10981
+    },
+    {
+     "day": "2026-09-02",
+     "ticker": "CASTROLIND",
+     "qty": 59,
+     "entry": 185.36,
+     "exit": 186.14,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": -57.2,
+     "value": 10939
+    },
+    {
+     "day": "2026-09-02",
+     "ticker": "CHAMBLFERT",
+     "qty": 26,
+     "entry": 412.32,
+     "exit": 411.57,
+     "how": "15:15",
+     "charges": 11.4,
+     "pnl": 8.0,
+     "value": 10722
+    },
+    {
+     "day": "2026-09-02",
+     "ticker": "COROMANDEL",
+     "qty": 5,
+     "entry": 1915.72,
+     "exit": 1915.17,
+     "how": "15:15",
+     "charges": 10.2,
+     "pnl": -7.4,
+     "value": 9580
+    }
+   ],
+   "pnl": -5.0,
+   "equity_end": 18470,
+   "buying_power": 55425
+  },
+  {
+   "day": "2026-09-03",
+   "equity_start": 18470,
+   "calls": 10,
+   "list": [
+    "ESCORTS",
+    "INDIGO",
+    "BPCL",
+    "IOC",
+    "BERGEPAINT"
+   ],
+   "nifty_gap_pct": 0.35,
+   "action": "no trade: Nifty pre-open +0.35% (> +0.3%)"
+  },
+  {
+   "day": "2026-09-04",
+   "equity_start": 18470,
+   "calls": 9,
+   "list": [
+    "BPCL",
+    "HINDPETRO",
+    "IOC",
+    "ASIANPAINT",
+    "BERGEPAINT"
+   ],
+   "nifty_gap_pct": 0.16,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-04",
+     "ticker": "BPCL",
+     "qty": 34,
+     "entry": 319.34,
+     "exit": 315.79,
+     "how": "15:15",
+     "charges": 11.5,
+     "pnl": 108.9,
+     "value": 10860
+    },
+    {
+     "day": "2026-09-04",
+     "ticker": "HINDPETRO",
+     "qty": 30,
+     "entry": 359.83,
+     "exit": 356.61,
+     "how": "15:15",
+     "charges": 11.4,
+     "pnl": 85.2,
+     "value": 10797
+    },
+    {
+     "day": "2026-09-04",
+     "ticker": "IOC",
+     "qty": 80,
+     "entry": 136.97,
+     "exit": 137.64,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": -65.1,
+     "value": 10960
+    },
+    {
+     "day": "2026-09-04",
+     "ticker": "ASIANPAINT",
+     "qty": 4,
+     "entry": 2539.49,
+     "exit": 2528.06,
+     "how": "15:15",
+     "charges": 10.8,
+     "pnl": 35.0,
+     "value": 10160
+    },
+    {
+     "day": "2026-09-04",
+     "ticker": "BERGEPAINT",
+     "qty": 22,
+     "entry": 493.9,
+     "exit": 485.45,
+     "how": "15:15",
+     "charges": 11.4,
+     "pnl": 174.6,
+     "value": 10868
+    }
+   ],
+   "pnl": 338.6,
+   "equity_end": 18809,
+   "buying_power": 55410
+  },
+  {
+   "day": "2026-09-07",
+   "equity_start": 18809,
+   "calls": 7,
+   "list": [
+    "INDIGO",
+    "BPCL",
+    "HINDPETRO",
+    "BERGEPAINT",
+    "MRF"
+   ],
+   "nifty_gap_pct": -0.06,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-07",
+     "ticker": "INDIGO",
+     "qty": 2,
+     "entry": 4949.01,
+     "exit": 5002.5,
+     "how": "15:15",
+     "charges": 10.5,
+     "pnl": -117.5,
+     "value": 9900
+    },
+    {
+     "day": "2026-09-07",
+     "ticker": "BPCL",
+     "qty": 35,
+     "entry": 314.84,
+     "exit": 312.99,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": 52.9,
+     "value": 11021
+    },
+    {
+     "day": "2026-09-07",
+     "ticker": "HINDPETRO",
+     "qty": 31,
+     "entry": 354.93,
+     "exit": 357.01,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": -76.1,
+     "value": 11005
+    },
+    {
+     "day": "2026-09-07",
+     "ticker": "BERGEPAINT",
+     "qty": 23,
+     "entry": 485.3,
+     "exit": 484.65,
+     "how": "15:15",
+     "charges": 11.8,
+     "pnl": 3.3,
+     "value": 11164
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9129,945) costs more than this trade's \u20b911,285 slice"
+    }
+   ],
+   "pnl": -137.5,
+   "equity_end": 18671,
+   "buying_power": 56426
+  },
+  {
+   "day": "2026-09-08",
+   "equity_start": 18671,
+   "calls": 2,
+   "list": [
+    "INDIGO",
+    "BERGEPAINT"
+   ],
+   "nifty_gap_pct": -0.15,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-08",
+     "ticker": "INDIGO",
+     "qty": 5,
+     "entry": 4970.01,
+     "exit": 5001.5,
+     "how": "15:15",
+     "charges": 26.4,
+     "pnl": -183.9,
+     "value": 24855
+    },
+    {
+     "day": "2026-09-08",
+     "ticker": "BERGEPAINT",
+     "qty": 57,
+     "entry": 484.4,
+     "exit": 479.59,
+     "how": "15:15",
+     "charges": 29.2,
+     "pnl": 245.0,
+     "value": 27616
+    }
+   ],
+   "pnl": 61.1,
+   "equity_end": 18732,
+   "buying_power": 56014
+  },
+  {
+   "day": "2026-09-09",
+   "equity_start": 18732,
+   "calls": 6,
+   "list": [
+    "GESHIP",
+    "BERGEPAINT",
+    "MRF",
+    "CEATLTD",
+    "CASTROLIND"
+   ],
+   "nifty_gap_pct": -0.48,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-09",
+     "ticker": "GESHIP",
+     "qty": 8,
+     "entry": 1392.72,
+     "exit": 1393.82,
+     "how": "15:15",
+     "charges": 11.8,
+     "pnl": -20.6,
+     "value": 11144
+    },
+    {
+     "day": "2026-09-09",
+     "ticker": "BERGEPAINT",
+     "qty": 23,
+     "entry": 483.8,
+     "exit": 470.94,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": 284.1,
+     "value": 11130
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9128,245) costs more than this trade's \u20b911,239 slice"
+    },
+    {
+     "day": "2026-09-09",
+     "ticker": "CEATLTD",
+     "qty": 3,
+     "entry": 3301.34,
+     "exit": 3294.19,
+     "how": "15:15",
+     "charges": 10.5,
+     "pnl": 11.0,
+     "value": 9906
+    },
+    {
+     "day": "2026-09-09",
+     "ticker": "CASTROLIND",
+     "qty": 59,
+     "entry": 188.92,
+     "exit": 189.22,
+     "how": "15:15",
+     "charges": 11.8,
+     "pnl": -29.2,
+     "value": 11149
+    }
+   ],
+   "pnl": 245.3,
+   "equity_end": 18978,
+   "buying_power": 56197
+  },
+  {
+   "day": "2026-09-10",
+   "equity_start": 18978,
+   "calls": 9,
+   "list": [
+    "BPCL",
+    "HINDPETRO",
+    "IOC",
+    "ASIANPAINT",
+    "MRF"
+   ],
+   "nifty_gap_pct": 0.06,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-10",
+     "ticker": "BPCL",
+     "qty": 37,
+     "entry": 302.89,
+     "exit": 303.09,
+     "how": "15:15",
+     "charges": 11.9,
+     "pnl": -19.3,
+     "value": 11209
+    },
+    {
+     "day": "2026-09-10",
+     "ticker": "HINDPETRO",
+     "qty": 32,
+     "entry": 346.93,
+     "exit": 352.76,
+     "how": "15:15",
+     "charges": 11.9,
+     "pnl": -198.3,
+     "value": 11104
+    },
+    {
+     "day": "2026-09-10",
+     "ticker": "IOC",
+     "qty": 83,
+     "entry": 134.28,
+     "exit": 134.98,
+     "how": "15:15",
+     "charges": 11.8,
+     "pnl": -69.7,
+     "value": 11148
+    },
+    {
+     "day": "2026-09-10",
+     "ticker": "ASIANPAINT",
+     "qty": 4,
+     "entry": 2484.6,
+     "exit": 2498.85,
+     "how": "15:15",
+     "charges": 10.6,
+     "pnl": -67.5,
+     "value": 9940
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9128,315) costs more than this trade's \u20b911,387 slice"
+    }
+   ],
+   "pnl": -354.9,
+   "equity_end": 18623,
+   "buying_power": 56933
+  },
+  {
+   "day": "2026-09-11",
+   "equity_start": 18623,
+   "calls": 4,
+   "list": [
+    "SBIN",
+    "AXISBANK",
+    "BANKBARODA",
+    "MRF"
+   ],
+   "nifty_gap_pct": -0.88,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-11",
+     "ticker": "SBIN",
+     "qty": 13,
+     "entry": 999.8,
+     "exit": 996.0,
+     "how": "15:15",
+     "charges": 13.8,
+     "pnl": 35.7,
+     "value": 13000
+    },
+    {
+     "day": "2026-09-11",
+     "ticker": "AXISBANK",
+     "qty": 11,
+     "entry": 1237.65,
+     "exit": 1246.37,
+     "how": "15:15",
+     "charges": 14.5,
+     "pnl": -110.4,
+     "value": 13617
+    },
+    {
+     "day": "2026-09-11",
+     "ticker": "BANKBARODA",
+     "qty": 58,
+     "entry": 235.3,
+     "exit": 238.2,
+     "how": "15:15",
+     "charges": 14.5,
+     "pnl": -182.7,
+     "value": 13650
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9128,270) costs more than this trade's \u20b913,967 slice"
+    }
+   ],
+   "pnl": -257.4,
+   "equity_end": 18365,
+   "buying_power": 55868
+  },
+  {
+   "day": "2026-09-15",
+   "equity_start": 18365,
+   "calls": 9,
+   "list": [
+    "INDIGO",
+    "BPCL",
+    "HINDPETRO",
+    "IOC",
+    "ASIANPAINT"
+   ],
+   "nifty_gap_pct": 0.76,
+   "action": "no trade: Nifty pre-open +0.76% (> +0.3%)"
+  },
+  {
+   "day": "2026-09-16",
+   "equity_start": 18365,
+   "calls": 6,
+   "list": [
+    "WELSPUNLIV",
+    "TRIDENT",
+    "KPRMILL",
+    "CEATLTD",
+    "CASTROLIND"
+   ],
+   "nifty_gap_pct": 0.36,
+   "action": "no trade: Nifty pre-open +0.36% (> +0.3%)"
+  },
+  {
+   "day": "2026-09-17",
+   "equity_start": 18365,
+   "calls": 13,
+   "list": [
+    "HINDUNILVR",
+    "RCF",
+    "TRIDENT",
+    "KPRMILL",
+    "WELSPUNLIV"
+   ],
+   "nifty_gap_pct": -0.1,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-17",
+     "ticker": "HINDUNILVR",
+     "qty": 5,
+     "entry": 1961.61,
+     "exit": 1942.78,
+     "how": "15:15",
+     "charges": 10.4,
+     "pnl": 83.8,
+     "value": 9810
+    },
+    {
+     "day": "2026-09-17",
+     "ticker": "RCF",
+     "qty": 101,
+     "entry": 108.82,
+     "exit": 109.87,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": -118.2,
+     "value": 10993
+    },
+    {
+     "day": "2026-09-17",
+     "ticker": "TRIDENT",
+     "qty": 475,
+     "entry": 23.15,
+     "exit": 23.09,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": 16.1,
+     "value": 10996
+    },
+    {
+     "day": "2026-09-17",
+     "ticker": "KPRMILL",
+     "qty": 9,
+     "entry": 1119.98,
+     "exit": 1095.73,
+     "how": "15:15",
+     "charges": 10.6,
+     "pnl": 207.6,
+     "value": 10082
+    },
+    {
+     "day": "2026-09-17",
+     "ticker": "WELSPUNLIV",
+     "qty": 54,
+     "entry": 201.55,
+     "exit": 213.8,
+     "how": "stop",
+     "charges": 11.8,
+     "pnl": -673.2,
+     "value": 10886
+    }
+   ],
+   "pnl": -484.0,
+   "equity_end": 17881,
+   "buying_power": 55096
+  },
+  {
+   "day": "2026-09-18",
+   "equity_start": 17881,
+   "calls": 23,
+   "list": [
+    "RCF",
+    "M&M",
+    "ESCORTS",
+    "HEROMOTOCO",
+    "MARICO"
+   ],
+   "nifty_gap_pct": 0.28,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-18",
+     "ticker": "RCF",
+     "qty": 97,
+     "entry": 109.88,
+     "exit": 109.11,
+     "how": "15:15",
+     "charges": 11.3,
+     "pnl": 63.0,
+     "value": 10660
+    },
+    {
+     "day": "2026-09-18",
+     "ticker": "M&M",
+     "qty": 3,
+     "entry": 3081.38,
+     "exit": 3052.92,
+     "how": "15:15",
+     "charges": 9.8,
+     "pnl": 75.6,
+     "value": 9246
+    },
+    {
+     "day": "2026-09-18",
+     "ticker": "ESCORTS",
+     "qty": 3,
+     "entry": 2829.43,
+     "exit": 2799.04,
+     "how": "15:15",
+     "charges": 9.0,
+     "pnl": 82.2,
+     "value": 8490
+    },
+    {
+     "day": "2026-09-18",
+     "ticker": "HEROMOTOCO",
+     "qty": 2,
+     "entry": 5323.94,
+     "exit": 5287.09,
+     "how": "15:15",
+     "charges": 11.3,
+     "pnl": 62.4,
+     "value": 10650
+    },
+    {
+     "day": "2026-09-18",
+     "ticker": "MARICO",
+     "qty": 13,
+     "entry": 819.89,
+     "exit": 804.14,
+     "how": "15:15",
+     "charges": 11.2,
+     "pnl": 193.5,
+     "value": 10661
+    }
+   ],
+   "pnl": 476.7,
+   "equity_end": 18358,
+   "buying_power": 53644
+  },
+  {
+   "day": "2026-09-21",
+   "equity_start": 18358,
+   "calls": 15,
+   "list": [
+    "INDIGO",
+    "BPCL",
+    "IOC",
+    "ASIANPAINT",
+    "BERGEPAINT"
+   ],
+   "nifty_gap_pct": -0.07,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-21",
+     "ticker": "INDIGO",
+     "qty": 2,
+     "entry": 4924.02,
+     "exit": 4942.48,
+     "how": "15:15",
+     "charges": 10.5,
+     "pnl": -47.4,
+     "value": 9850
+    },
+    {
+     "day": "2026-09-21",
+     "ticker": "BPCL",
+     "qty": 35,
+     "entry": 312.94,
+     "exit": 312.84,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": -8.3,
+     "value": 10955
+    },
+    {
+     "day": "2026-09-21",
+     "ticker": "IOC",
+     "qty": 80,
+     "entry": 136.87,
+     "exit": 136.57,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": 12.5,
+     "value": 10952
+    },
+    {
+     "day": "2026-09-21",
+     "ticker": "ASIANPAINT",
+     "qty": 4,
+     "entry": 2449.51,
+     "exit": 2441.03,
+     "how": "15:15",
+     "charges": 10.4,
+     "pnl": 23.5,
+     "value": 9800
+    },
+    {
+     "day": "2026-09-21",
+     "ticker": "BERGEPAINT",
+     "qty": 24,
+     "entry": 460.71,
+     "exit": 450.74,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": 227.7,
+     "value": 11059
+    }
+   ],
+   "pnl": 208.1,
+   "equity_end": 18566,
+   "buying_power": 55074
+  },
+  {
+   "day": "2026-09-22",
+   "equity_start": 18566,
+   "calls": 7,
+   "list": [
+    "INDIGO",
+    "BPCL",
+    "IOC",
+    "APOLLOTYRE",
+    "CEATLTD"
+   ],
+   "nifty_gap_pct": 0.17,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-22",
+     "ticker": "INDIGO",
+     "qty": 2,
+     "entry": 4999.0,
+     "exit": 5031.51,
+     "how": "15:15",
+     "charges": 10.6,
+     "pnl": -75.6,
+     "value": 10000
+    },
+    {
+     "day": "2026-09-22",
+     "ticker": "BPCL",
+     "qty": 35,
+     "entry": 314.94,
+     "exit": 313.69,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": 31.8,
+     "value": 11025
+    },
+    {
+     "day": "2026-09-22",
+     "ticker": "IOC",
+     "qty": 81,
+     "entry": 137.5,
+     "exit": 137.84,
+     "how": "15:15",
+     "charges": 11.8,
+     "pnl": -39.3,
+     "value": 11140
+    },
+    {
+     "day": "2026-09-22",
+     "ticker": "APOLLOTYRE",
+     "qty": 27,
+     "entry": 409.22,
+     "exit": 402.67,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": 165.1,
+     "value": 11051
+    },
+    {
+     "day": "2026-09-22",
+     "ticker": "CEATLTD",
+     "qty": 3,
+     "entry": 3411.22,
+     "exit": 3402.42,
+     "how": "15:15",
+     "charges": 10.8,
+     "pnl": 15.6,
+     "value": 10236
+    }
+   ],
+   "pnl": 97.6,
+   "equity_end": 18664,
+   "buying_power": 55698
+  },
+  {
+   "day": "2026-09-23",
+   "equity_start": 18664,
+   "calls": 2,
+   "list": [
+    "INDIGO",
+    "GRSE"
+   ],
+   "nifty_gap_pct": 0.1,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-23",
+     "ticker": "INDIGO",
+     "qty": 5,
+     "entry": 5024.99,
+     "exit": 5030.01,
+     "how": "15:15",
+     "charges": 26.7,
+     "pnl": -51.7,
+     "value": 25130
+    },
+    {
+     "day": "2026-09-23",
+     "ticker": "GRSE",
+     "qty": 11,
+     "entry": 2406.52,
+     "exit": 2381.31,
+     "how": "15:15",
+     "charges": 28.0,
+     "pnl": 249.3,
+     "value": 26477
+    }
+   ],
+   "pnl": 197.6,
+   "equity_end": 18861,
+   "buying_power": 55991
+  },
+  {
+   "day": "2026-09-24",
+   "equity_start": 18861,
+   "calls": 14,
+   "list": [
+    "BANKBARODA",
+    "INDHOTEL",
+    "BERGEPAINT",
+    "CEATLTD",
+    "TRIDENT"
+   ],
+   "nifty_gap_pct": -0.96,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-24",
+     "ticker": "BANKBARODA",
+     "qty": 47,
+     "entry": 234.45,
+     "exit": 234.37,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": -7.8,
+     "value": 11022
+    },
+    {
+     "day": "2026-09-24",
+     "ticker": "INDHOTEL",
+     "qty": 15,
+     "entry": 738.85,
+     "exit": 729.02,
+     "how": "15:15",
+     "charges": 11.7,
+     "pnl": 135.8,
+     "value": 11085
+    },
+    {
+     "day": "2026-09-24",
+     "ticker": "BERGEPAINT",
+     "qty": 24,
+     "entry": 457.76,
+     "exit": 449.53,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": 185.8,
+     "value": 10988
+    },
+    {
+     "day": "2026-09-24",
+     "ticker": "CEATLTD",
+     "qty": 3,
+     "entry": 3408.22,
+     "exit": 3354.81,
+     "how": "15:15",
+     "charges": 10.8,
+     "pnl": 149.5,
+     "value": 10227
+    },
+    {
+     "day": "2026-09-24",
+     "ticker": "TRIDENT",
+     "qty": 483,
+     "entry": 23.3,
+     "exit": 23.16,
+     "how": "15:15",
+     "charges": 11.9,
+     "pnl": 54.9,
+     "value": 11254
+    }
+   ],
+   "pnl": 518.2,
+   "equity_end": 19379,
+   "buying_power": 56584
+  },
+  {
+   "day": "2026-09-25",
+   "equity_start": 19379,
+   "calls": 4,
+   "list": [
+    "MRF",
+    "CEATLTD",
+    "CASTROLIND",
+    "ESCORTS"
+   ],
+   "nifty_gap_pct": -0.12,
+   "action": "traded",
+   "orders": [
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9123,985) costs more than this trade's \u20b914,535 slice"
+    },
+    {
+     "day": "2026-09-25",
+     "ticker": "CEATLTD",
+     "qty": 4,
+     "entry": 3368.53,
+     "exit": 3353.21,
+     "how": "15:15",
+     "charges": 14.3,
+     "pnl": 47.0,
+     "value": 13477
+    },
+    {
+     "day": "2026-09-25",
+     "ticker": "CASTROLIND",
+     "qty": 74,
+     "entry": 194.76,
+     "exit": 200.92,
+     "how": "stop",
+     "charges": 15.5,
+     "pnl": -471.3,
+     "value": 14415
+    },
+    {
+     "day": "2026-09-25",
+     "ticker": "ESCORTS",
+     "qty": 5,
+     "entry": 2822.34,
+     "exit": 2856.56,
+     "how": "15:15",
+     "charges": 15.0,
+     "pnl": -186.1,
+     "value": 14114
+    }
+   ],
+   "pnl": -610.4,
+   "equity_end": 18769,
+   "buying_power": 58138
+  },
+  {
+   "day": "2026-09-28",
+   "equity_start": 18769,
+   "calls": 5,
+   "list": [
+    "INDIGO",
+    "BPCL",
+    "MRF",
+    "CEATLTD",
+    "CASTROLIND"
+   ],
+   "nifty_gap_pct": -0.33,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-28",
+     "ticker": "INDIGO",
+     "qty": 2,
+     "entry": 4932.01,
+     "exit": 4875.96,
+     "how": "15:15",
+     "charges": 10.4,
+     "pnl": 101.7,
+     "value": 9866
+    },
+    {
+     "day": "2026-09-28",
+     "ticker": "BPCL",
+     "qty": 36,
+     "entry": 306.89,
+     "exit": 302.34,
+     "how": "15:15",
+     "charges": 11.6,
+     "pnl": 152.1,
+     "value": 11050
+    },
+    {
+     "ticker": "MRF",
+     "skip": "one share (\u20b9124,035) costs more than this trade's \u20b911,261 slice"
+    },
+    {
+     "day": "2026-09-28",
+     "ticker": "CEATLTD",
+     "qty": 3,
+     "entry": 3349.33,
+     "exit": 3275.68,
+     "how": "15:15",
+     "charges": 10.6,
+     "pnl": 210.4,
+     "value": 10050
+    },
+    {
+     "day": "2026-09-28",
+     "ticker": "CASTROLIND",
+     "qty": 55,
+     "entry": 201.86,
+     "exit": 201.1,
+     "how": "15:15",
+     "charges": 11.8,
+     "pnl": 30.0,
+     "value": 11104
+    }
+   ],
+   "pnl": 494.2,
+   "equity_end": 19263,
+   "buying_power": 56307
+  },
+  {
+   "day": "2026-09-29",
+   "equity_start": 19263,
+   "calls": 2,
+   "list": [],
+   "nifty_gap_pct": -0.21,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-09-30",
+   "equity_start": 19263,
+   "calls": 4,
+   "list": [
+    "INDIGO",
+    "BPCL",
+    "HINDPETRO",
+    "APOLLOTYRE"
+   ],
+   "nifty_gap_pct": -0.23,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-09-30",
+     "ticker": "INDIGO",
+     "qty": 2,
+     "entry": 4914.52,
+     "exit": 4985.5,
+     "how": "15:15",
+     "charges": 10.5,
+     "pnl": -152.4,
+     "value": 9831
+    },
+    {
+     "day": "2026-09-30",
+     "ticker": "BPCL",
+     "qty": 48,
+     "entry": 301.89,
+     "exit": 303.29,
+     "how": "15:15",
+     "charges": 15.4,
+     "pnl": -82.7,
+     "value": 14494
+    },
+    {
+     "day": "2026-09-30",
+     "ticker": "HINDPETRO",
+     "qty": 41,
+     "entry": 351.13,
+     "exit": 350.46,
+     "how": "15:15",
+     "charges": 15.3,
+     "pnl": 12.4,
+     "value": 14399
+    },
+    {
+     "day": "2026-09-30",
+     "ticker": "APOLLOTYRE",
+     "qty": 35,
+     "entry": 412.82,
+     "exit": 404.82,
+     "how": "15:15",
+     "charges": 15.2,
+     "pnl": 264.7,
+     "value": 14451
+    }
+   ],
+   "pnl": 42.0,
+   "equity_end": 19305,
+   "buying_power": 57790
+  },
+  {
+   "day": "2026-10-01",
+   "equity_start": 19305,
+   "calls": 11,
+   "list": [],
+   "nifty_gap_pct": -0.34,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-05",
+   "equity_start": 19305,
+   "calls": 29,
+   "list": [],
+   "nifty_gap_pct": 0.49,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-06",
+   "equity_start": 19305,
+   "calls": 7,
+   "list": [],
+   "nifty_gap_pct": 0.21,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-07",
+   "equity_start": 19305,
+   "calls": 13,
+   "list": [],
+   "nifty_gap_pct": -0.38,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-08",
+   "equity_start": 19305,
+   "calls": 7,
+   "list": [],
+   "nifty_gap_pct": -0.02,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-09",
+   "equity_start": 19305,
+   "calls": 1,
+   "list": [],
+   "nifty_gap_pct": 0.37,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-12",
+   "equity_start": 19305,
+   "calls": 5,
+   "list": [],
+   "nifty_gap_pct": 0.32,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-13",
+   "equity_start": 19305,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": 0.0,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-14",
+   "equity_start": 19305,
+   "calls": 8,
+   "list": [],
+   "nifty_gap_pct": -0.03,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-15",
+   "equity_start": 19305,
+   "calls": 16,
+   "list": [],
+   "nifty_gap_pct": 0.21,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-16",
+   "equity_start": 19305,
+   "calls": 8,
+   "list": [],
+   "nifty_gap_pct": 0.29,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-19",
+   "equity_start": 19305,
+   "calls": 8,
+   "list": [],
+   "nifty_gap_pct": 0.02,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-21",
+   "equity_start": 19305,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": 0.56,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-22",
+   "equity_start": 19305,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": -0.54,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-23",
+   "equity_start": 19305,
+   "calls": 5,
+   "list": [],
+   "nifty_gap_pct": 0.24,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-26",
+   "equity_start": 19305,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": -0.33,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-27",
+   "equity_start": 19305,
+   "calls": 11,
+   "list": [],
+   "nifty_gap_pct": -0.2,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-28",
+   "equity_start": 19305,
+   "calls": 7,
+   "list": [],
+   "nifty_gap_pct": -0.32,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-29",
+   "equity_start": 19305,
+   "calls": 7,
+   "list": [],
+   "nifty_gap_pct": -0.04,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-10-30",
+   "equity_start": 19305,
+   "calls": 15,
+   "list": [],
+   "nifty_gap_pct": 0.12,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-02",
+   "equity_start": 19305,
+   "calls": 5,
+   "list": [],
+   "nifty_gap_pct": 0.73,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-03",
+   "equity_start": 19305,
+   "calls": 7,
+   "list": [],
+   "nifty_gap_pct": 0.6,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-04",
+   "equity_start": 19305,
+   "calls": 10,
+   "list": [],
+   "nifty_gap_pct": -0.29,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-05",
+   "equity_start": 19305,
+   "calls": 14,
+   "list": [],
+   "nifty_gap_pct": 1.74,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-06",
+   "equity_start": 19305,
+   "calls": 8,
+   "list": [],
+   "nifty_gap_pct": 0.01,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-09",
+   "equity_start": 19305,
+   "calls": 6,
+   "list": [],
+   "nifty_gap_pct": 0.18,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-11",
+   "equity_start": 19305,
+   "calls": 0,
+   "list": [],
+   "nifty_gap_pct": 1.17,
+   "action": "no trade: no SELL call"
+  },
+  {
+   "day": "2026-11-12",
+   "equity_start": 19305,
+   "calls": 8,
+   "list": [],
+   "nifty_gap_pct": -0.16,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-13",
+   "equity_start": 19305,
+   "calls": 9,
+   "list": [],
+   "nifty_gap_pct": -0.35,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-16",
+   "equity_start": 19305,
+   "calls": 11,
+   "list": [],
+   "nifty_gap_pct": 0.25,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-17",
+   "equity_start": 19305,
+   "calls": 15,
+   "list": [],
+   "nifty_gap_pct": -0.05,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-18",
+   "equity_start": 19305,
+   "calls": 6,
+   "list": [],
+   "nifty_gap_pct": -0.25,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-19",
+   "equity_start": 19305,
+   "calls": 6,
+   "list": [],
+   "nifty_gap_pct": -0.16,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-20",
+   "equity_start": 19305,
+   "calls": 13,
+   "list": [],
+   "nifty_gap_pct": -0.57,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-23",
+   "equity_start": 19305,
+   "calls": 10,
+   "list": [],
+   "nifty_gap_pct": 0.5,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-25",
+   "equity_start": 19305,
+   "calls": 15,
+   "list": [],
+   "nifty_gap_pct": 1.22,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-26",
+   "equity_start": 19305,
+   "calls": 14,
+   "list": [],
+   "nifty_gap_pct": 0.21,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-27",
+   "equity_start": 19305,
+   "calls": 8,
+   "list": [],
+   "nifty_gap_pct": -0.17,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-11-30",
+   "equity_start": 19305,
+   "calls": 16,
+   "list": [],
+   "nifty_gap_pct": 0.7,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-12-01",
+   "equity_start": 19305,
+   "calls": 16,
+   "list": [],
+   "nifty_gap_pct": -0.45,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-12-02",
+   "equity_start": 19305,
+   "calls": 8,
+   "list": [],
+   "nifty_gap_pct": -0.36,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-12-03",
+   "equity_start": 19305,
+   "calls": 3,
+   "list": [],
+   "nifty_gap_pct": 0.43,
+   "action": "no trade: India VIX high"
+  },
+  {
+   "day": "2026-12-04",
+   "equity_start": 19305,
+   "calls": 4,
+   "list": [
+    "INDIGO",
+    "BPCL",
+    "APOLLOTYRE",
+    "CEATLTD"
+   ],
+   "nifty_gap_pct": 0.11,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-12-04",
+     "ticker": "INDIGO",
+     "qty": 2,
+     "entry": 5626.87,
+     "exit": 5565.17,
+     "how": "15:15",
+     "charges": 11.9,
+     "pnl": 111.5,
+     "value": 11256
+    },
+    {
+     "day": "2026-12-04",
+     "ticker": "BPCL",
+     "qty": 49,
+     "entry": 292.94,
+     "exit": 292.49,
+     "how": "15:15",
+     "charges": 15.2,
+     "pnl": 7.0,
+     "value": 14357
+    },
+    {
+     "day": "2026-12-04",
+     "ticker": "APOLLOTYRE",
+     "qty": 35,
+     "entry": 415.67,
+     "exit": 411.47,
+     "how": "15:15",
+     "charges": 15.4,
+     "pnl": 131.4,
+     "value": 14551
+    },
+    {
+     "day": "2026-12-04",
+     "ticker": "CEATLTD",
+     "qty": 4,
+     "entry": 3577.28,
+     "exit": 3465.24,
+     "how": "15:15",
+     "charges": 15.0,
+     "pnl": 433.2,
+     "value": 14312
+    }
+   ],
+   "pnl": 683.1,
+   "equity_end": 19988,
+   "buying_power": 57916
+  },
+  {
+   "day": "2026-12-07",
+   "equity_start": 19988,
+   "calls": 14,
+   "list": [
+    "MARUTI",
+    "BAJFINANCE",
+    "BAJAJFINSV",
+    "SHRIRAMFIN",
+    "CHOLAFIN"
+   ],
+   "nifty_gap_pct": 0.11,
+   "action": "traded",
+   "orders": [
+    {
+     "ticker": "MARUTI",
+     "skip": "one share (\u20b913,521) costs more than this trade's \u20b911,993 slice"
+    },
+    {
+     "day": "2026-12-07",
+     "ticker": "BAJFINANCE",
+     "qty": 11,
+     "entry": 1063.79,
+     "exit": 1088.23,
+     "how": "15:15",
+     "charges": 12.5,
+     "pnl": -281.4,
+     "value": 11704
+    },
+    {
+     "day": "2026-12-07",
+     "ticker": "BAJAJFINSV",
+     "qty": 6,
+     "entry": 1776.74,
+     "exit": 1799.74,
+     "how": "15:15",
+     "charges": 11.4,
+     "pnl": -149.3,
+     "value": 10663
+    },
+    {
+     "day": "2026-12-07",
+     "ticker": "SHRIRAMFIN",
+     "qty": 13,
+     "entry": 904.82,
+     "exit": 900.22,
+     "how": "15:15",
+     "charges": 12.4,
+     "pnl": 47.3,
+     "value": 11765
+    },
+    {
+     "day": "2026-12-07",
+     "ticker": "CHOLAFIN",
+     "qty": 6,
+     "entry": 1731.55,
+     "exit": 1717.32,
+     "how": "15:15",
+     "charges": 11.0,
+     "pnl": 74.4,
+     "value": 10391
+    }
+   ],
+   "pnl": -308.9,
+   "equity_end": 19679,
+   "buying_power": 59965
+  },
+  {
+   "day": "2026-12-08",
+   "equity_start": 19679,
+   "calls": 10,
+   "list": [
+    "SBIN",
+    "BANKBARODA",
+    "AXISBANK",
+    "HDFCBANK",
+    "INDIGO"
+   ],
+   "nifty_gap_pct": -0.14,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-12-08",
+     "ticker": "SBIN",
+     "qty": 10,
+     "entry": 1130.87,
+     "exit": 1123.34,
+     "how": "15:15",
+     "charges": 12.0,
+     "pnl": 63.4,
+     "value": 11311
+    },
+    {
+     "day": "2026-12-08",
+     "ticker": "BANKBARODA",
+     "qty": 40,
+     "entry": 294.34,
+     "exit": 292.54,
+     "how": "15:15",
+     "charges": 12.5,
+     "pnl": 59.7,
+     "value": 11776
+    },
+    {
+     "day": "2026-12-08",
+     "ticker": "AXISBANK",
+     "qty": 8,
+     "entry": 1448.61,
+     "exit": 1427.43,
+     "how": "15:15",
+     "charges": 12.2,
+     "pnl": 157.2,
+     "value": 11591
+    },
+    {
+     "day": "2026-12-08",
+     "ticker": "HDFCBANK",
+     "qty": 13,
+     "entry": 867.73,
+     "exit": 871.16,
+     "how": "15:15",
+     "charges": 12.0,
+     "pnl": -56.6,
+     "value": 11283
+    },
+    {
+     "day": "2026-12-08",
+     "ticker": "INDIGO",
+     "qty": 2,
+     "entry": 5598.88,
+     "exit": 5676.7,
+     "how": "15:15",
+     "charges": 11.9,
+     "pnl": -167.6,
+     "value": 11200
+    }
+   ],
+   "pnl": 56.1,
+   "equity_end": 19736,
+   "buying_power": 59038
+  },
+  {
+   "day": "2026-12-09",
+   "equity_start": 19736,
+   "calls": 11,
+   "list": [
+    "INDIGO",
+    "BPCL",
+    "HINDPETRO",
+    "IOC",
+    "ASIANPAINT"
+   ],
+   "nifty_gap_pct": 0.01,
+   "action": "traded",
+   "orders": [
+    {
+     "day": "2026-12-09",
+     "ticker": "INDIGO",
+     "qty": 2,
+     "entry": 5673.86,
+     "exit": 5656.7,
+     "how": "15:15",
+     "charges": 12.0,
+     "pnl": 22.3,
+     "value": 11350
+    },
+    {
+     "day": "2026-12-09",
+     "ticker": "BPCL",
+     "qty": 39,
+     "entry": 297.89,
+     "exit": 297.24,
+     "how": "15:15",
+     "charges": 12.3,
+     "pnl": 13.1,
+     "value": 11620
+    },
+    {
+     "day": "2026-12-09",
+     "ticker": "HINDPETRO",
+     "qty": 30,
+     "entry": 386.82,
+     "exit": 389.97,
+     "how": "15:15",
+     "charges": 12.3,
+     "pnl": -106.7,
+     "value": 11607
+    },
+    {
+     "day": "2026-12-09",
+     "ticker": "IOC",
+     "qty": 80,
+     "entry": 147.67,
+     "exit": 148.8,
+     "how": "15:15",
+     "charges": 12.6,
+     "pnl": -103.3,
+     "value": 11816
+    },
+    {
+     "day": "2026-12-09",
+     "ticker": "ASIANPAINT",
+     "qty": 4,
+     "entry": 2598.88,
+     "exit": 2576.57,
+     "how": "15:15",
+     "charges": 11.0,
+     "pnl": 78.2,
+     "value": 10398
+    }
+   ],
+   "pnl": -96.3,
+   "equity_end": 19639,
+   "buying_power": 59207
+  }
+ ]
+}

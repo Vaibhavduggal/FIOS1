@@ -27,25 +27,57 @@ def local_store(tmp_path, monkeypatch):
     ledger._mem.clear()
     ledger._last_write.clear()
     ledger._list_cache.clear()
+    ledger._status_miss.clear()
 
 
 def test_window():
     assert ledger.session_window(datetime(2026, 12, 11, 8, 30, tzinfo=IST)) == "preopen"
+    assert ledger.session_window(datetime(2026, 12, 11, 8, 50, tzinfo=IST)) == "final"
     assert ledger.session_window(datetime(2026, 12, 11, 9, 40, tzinfo=IST)) == "late"
     assert ledger.session_window(datetime(2026, 12, 11, 12, 0, tzinfo=IST)) is None
     assert ledger.session_window(datetime(2026, 12, 12, 8, 30, tzinfo=IST)) is None  # Saturday
 
 
-def test_preopen_updates_then_locks():
+def test_preopen_updates_then_locks_at_0845():
     run = asyncio.run
     r1 = run(ledger.maybe_record(_pb(["A"]), datetime(2026, 12, 11, 8, 10, tzinfo=IST)))
-    r2 = run(ledger.maybe_record(_pb(["A", "B"]), datetime(2026, 12, 11, 9, 0, tzinfo=IST)))
-    r3 = run(ledger.maybe_record(_pb(["C"]), datetime(2026, 12, 11, 9, 30, tzinfo=IST)))
-    assert r1["when"] == "preopen" and [t["ticker"] for t in r2["trades"]] == ["A", "B"]
-    assert r3 is None  # a pre-open plan exists: the late look never overwrites it
+    r2 = run(ledger.maybe_record(_pb(["A", "B"]), datetime(2026, 12, 11, 8, 30, tzinfo=IST)))
+    r3 = run(ledger.maybe_record(_pb(["A", "C"]), datetime(2026, 12, 11, 8, 47, tzinfo=IST)))
+    r4 = run(ledger.maybe_record(_pb(["D"]), datetime(2026, 12, 11, 9, 0, tzinfo=IST)))
+    assert r1["when"] == "preopen" and not r1["locked"] and [t["ticker"] for t in r2["trades"]] == ["A", "B"]
+    assert r3["locked"] and r3["locked_at"] == "08:47" and [t["ticker"] for t in r3["trades"]] == ["A", "C"]
+    assert r4 is None  # locked: news after 08:45 never changes the day's list
     ledger._mem.clear()
     saved = run(ledger._get("ledger/2026-12-11.json"))
-    assert [t["ticker"] for t in saved["trades"]] == ["A", "B"]
+    assert [t["ticker"] for t in saved["trades"]] == ["A", "C"]
+
+
+def test_nobody_looked_after_0845_locks_last_preopen_plan():
+    run = asyncio.run
+    run(ledger.maybe_record(_pb(["A", "B"]), datetime(2026, 12, 11, 8, 30, tzinfo=IST)))
+    r = run(ledger.maybe_record(_pb(["C"]), datetime(2026, 12, 11, 9, 30, tzinfo=IST)))
+    assert r["locked"] and [t["ticker"] for t in r["trades"]] == ["A", "B"]
+
+
+def test_lock_respects_another_instance():
+    run = asyncio.run
+    run(ledger.maybe_record(_pb(["A"]), datetime(2026, 12, 11, 8, 30, tzinfo=IST)))
+    stale = dict(ledger._mem["2026-12-11"])
+    run(ledger.maybe_record(_pb(["B"]), datetime(2026, 12, 11, 8, 46, tzinfo=IST)))  # instance 1 locks B
+    ledger._mem["2026-12-11"] = stale  # instance 2 still holds the unlocked plan in memory
+    assert run(ledger.maybe_record(_pb(["C"]), datetime(2026, 12, 11, 8, 50, tzinfo=IST))) is None
+    assert [t["ticker"] for t in run(ledger._get("ledger/2026-12-11.json"))["trades"]] == ["B"]
+
+
+def test_plan_status_provisional_then_final():
+    run = asyncio.run
+    st = run(ledger.plan_status(datetime(2026, 12, 11, 8, 20, tzinfo=IST)))
+    assert st["state"] == "provisional" and st["locks_at"] == "08:45 IST"
+    run(ledger.maybe_record(_pb(["A"]), datetime(2026, 12, 11, 8, 46, tzinfo=IST)))
+    st = run(ledger.plan_status(datetime(2026, 12, 11, 8, 55, tzinfo=IST)))
+    assert st["state"] == "final" and st["locked_at"] == "08:46" and st["trades"][0]["ticker"] == "A"
+    # in the evening the next session is being planned: provisional again
+    assert run(ledger.plan_status(datetime(2026, 12, 11, 18, 0, tzinfo=IST)))["state"] == "provisional"
 
 
 def test_late_record_when_no_preopen_then_locked():

@@ -68,7 +68,9 @@ async def build(snap: dict, limit: int = 30) -> dict:
     except Exception:  # noqa: BLE001
         pass
     board = [b for b in snap.get("board", []) if b.get("ticker") in STOCK_BY_TICKER and abs(b.get("net") or 0) >= 0.15]
-    board = board[:limit]
+    # display is capped at `limit`, but any stock above the rule's signal floor is still evaluated for a
+    # trade (the backtest ranked every stock in the universe, not just the top of the board)
+    board = board[:limit] + [b for b in board[limit:] if abs(b.get("net") or 0) >= 0.3][:80]
     ev_titles = {e["id"]: [i["title"] for i in e.get("items", [])[:2]] for e in snap.get("events", [])}
     ev_vel = {e["id"]: e.get("velocity") for e in snap.get("events", [])}
     seed_key = str(snap.get("generated_at"))[:13]

@@ -91,6 +91,23 @@ export function PlaybookPanel({ onOpen }: { onOpen: (ticker: string, horizon: nu
             Trades that pass the tested rules ({pb.trades.length})
             {pb.grade === "paper" && <span className="ml-2 normal-case tracking-normal px-1 rounded" style={{ color: AMBER, border: `1px solid ${AMBER}` }}>PAPER TRADE ONLY</span>}
           </div>
+          {pb.plan_status?.state === "final" ? (
+            <div className="mx-3 mb-1.5 px-2 py-1.5 rounded text-[10px] font-mono" style={{ color: GREEN, border: `1px solid ${GREEN}88` }}>
+              <div className="font-sans font-semibold">✅ FINAL LIST for today, locked at {pb.plan_status.locked_at} IST. Trade only this list.</div>
+              {(pb.plan_status.orders || []).length === 0 && <div>No trade today.</div>}
+              {(pb.plan_status.orders || []).map((o) => (
+                <div key={o.ticker} className="text-fg">
+                  {o.skip ? <span className="text-fg-muted">{o.ticker}: skip ({o.skip})</span>
+                    : <>{o.side} {o.ticker} × {o.qty} (MIS, pre-open) · SL-M ₹{o.stop_price} · max loss ₹{o.max_loss_rs}</>}
+                </div>
+              ))}
+              <div className="text-fg-muted font-sans">News after the lock does not change today&apos;s trades. The live list below is for information only.</div>
+            </div>
+          ) : pb.plan_status && pb.trades.length > 0 ? (
+            <div className="mx-3 mb-1.5 px-2 py-1 rounded text-[10px]" style={{ color: AMBER, border: `1px solid ${AMBER}66` }}>
+              PROVISIONAL: this list follows the news and can change until {pb.plan_status.locks_at} on the trading day. Then it locks; place orders only from the locked list.
+            </div>
+          ) : null}
           {pb.market_condition && pb.trades.length > 0 && (
             <div className="mx-3 mb-1.5 px-2 py-1 rounded text-[10px]" style={{ color: AMBER, border: `1px solid ${AMBER}66` }}>
               ⏰ 09:07 check (pre-open): {pb.market_condition.text}. Shorts lost money on gap-up days in testing.

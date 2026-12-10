@@ -1,0 +1,207 @@
+# Trading FIOS as you: ₹15,000 → ₹19,639 (+30.9%), Mar-Dec 2026
+
+| Month | Days traded | Trades | Wins | P&L | Account at month end |
+|---|---|---|---|---|---|
+| 2026-03 | 0 | 0 | 0 | ₹+0 | ₹15,000 |
+| 2026-04 | 0 | 0 | 0 | ₹+0 | ₹15,000 |
+| 2026-05 | 0 | 0 | 0 | ₹+0 | ₹15,000 |
+| 2026-06 | 5 | 10 | 7 | ₹+1,466 | ₹16,466 |
+| 2026-07 | 16 | 45 | 24 | ₹+754 | ₹17,220 |
+| 2026-08 | 19 | 86 | 44 | ₹+915 | ₹18,135 |
+| 2026-09 | 17 | 69 | 40 | ₹+1,171 | ₹19,305 |
+| 2026-10 | 0 | 0 | 0 | ₹+0 | ₹19,305 |
+| 2026-11 | 0 | 0 | 0 | ₹+0 | ₹19,305 |
+| 2026-12 | 4 | 18 | 12 | ₹+334 | ₹19,639 |
+
+## Every day
+
+- **2026-03-02** · account ₹15,000 · no trade: India VIX high
+- **2026-03-04** · account ₹15,000 · no trade: India VIX high
+- **2026-03-05** · account ₹15,000 · no trade: India VIX high
+- **2026-03-06** · account ₹15,000 · no trade: India VIX high
+- **2026-03-09** · account ₹15,000 · no trade: India VIX high
+- **2026-03-10** · account ₹15,000 · no trade: India VIX high
+- **2026-03-11** · account ₹15,000 · no trade: India VIX high
+- **2026-03-12** · account ₹15,000 · no trade: India VIX high
+- **2026-03-13** · account ₹15,000 · no trade: India VIX high
+- **2026-03-16** · account ₹15,000 · no trade: India VIX high
+- **2026-03-17** · account ₹15,000 · no trade: India VIX high
+- **2026-03-18** · account ₹15,000 · no trade: India VIX high
+- **2026-03-19** · account ₹15,000 · no trade: India VIX high
+- **2026-03-20** · account ₹15,000 · no trade: India VIX high
+- **2026-03-23** · account ₹15,000 · no trade: India VIX high
+- **2026-03-24** · account ₹15,000 · no trade: India VIX high
+- **2026-03-25** · account ₹15,000 · no trade: India VIX high
+- **2026-03-27** · account ₹15,000 · no trade: India VIX high
+- **2026-03-30** · account ₹15,000 · no trade: India VIX high
+- **2026-04-01** · account ₹15,000 · no trade: India VIX high
+- **2026-04-02** · account ₹15,000 · no trade: India VIX high
+- **2026-04-06** · account ₹15,000 · no trade: India VIX high
+- **2026-04-07** · account ₹15,000 · no trade: India VIX high
+- **2026-04-08** · account ₹15,000 · no trade: India VIX high
+- **2026-04-09** · account ₹15,000 · no trade: no SELL call
+- **2026-04-10** · account ₹15,000 · no trade: no SELL call
+- **2026-04-13** · account ₹15,000 · no trade: India VIX high
+- **2026-04-15** · account ₹15,000 · no trade: no SELL call
+- **2026-04-16** · account ₹15,000 · no trade: India VIX high
+- **2026-04-17** · account ₹15,000 · no trade: India VIX high
+- **2026-04-20** · account ₹15,000 · no trade: India VIX high
+- **2026-04-21** · account ₹15,000 · no trade: India VIX high
+- **2026-04-22** · account ₹15,000 · no trade: India VIX high
+- **2026-04-23** · account ₹15,000 · no trade: India VIX high
+- **2026-04-24** · account ₹15,000 · no trade: India VIX high
+- **2026-04-27** · account ₹15,000 · no trade: India VIX high
+- **2026-04-28** · account ₹15,000 · no trade: India VIX high
+- **2026-04-29** · account ₹15,000 · no trade: India VIX high
+- **2026-04-30** · account ₹15,000 · no trade: India VIX high
+- **2026-05-04** · account ₹15,000 · no trade: India VIX high
+- **2026-05-05** · account ₹15,000 · no trade: India VIX high
+- **2026-05-06** · account ₹15,000 · no trade: India VIX high
+- **2026-05-07** · account ₹15,000 · no trade: India VIX high
+- **2026-05-08** · account ₹15,000 · no trade: India VIX high
+- **2026-05-11** · account ₹15,000 · no trade: India VIX high
+- **2026-05-12** · account ₹15,000 · no trade: no SELL call
+- **2026-05-13** · account ₹15,000 · no trade: no SELL call
+- **2026-05-14** · account ₹15,000 · no trade: India VIX high
+- **2026-05-15** · account ₹15,000 · no trade: India VIX high
+- **2026-05-18** · account ₹15,000 · no trade: India VIX high
+- **2026-05-19** · account ₹15,000 · no trade: India VIX high
+- **2026-05-20** · account ₹15,000 · no trade: India VIX high
+- **2026-05-21** · account ₹15,000 · no trade: India VIX high
+- **2026-05-22** · account ₹15,000 · no trade: India VIX high
+- **2026-05-25** · account ₹15,000 · no trade: India VIX high
+- **2026-05-26** · account ₹15,000 · no trade: no SELL call
+- **2026-05-27** · account ₹15,000 · no trade: India VIX high
+- **2026-05-29** · account ₹15,000 · no trade: India VIX high
+- **2026-06-01** · account ₹15,000 · no trade: India VIX high
+- **2026-06-02** · account ₹15,000 · no trade: India VIX high
+- **2026-06-03** · account ₹15,000 · no trade: India VIX high
+- **2026-06-04** · account ₹15,000 · no trade: India VIX high
+- **2026-06-05** · account ₹15,000 · no trade: India VIX high
+- **2026-06-08** · account ₹15,000 · no trade: India VIX high
+- **2026-06-09** · account ₹15,000 · no trade: India VIX high
+- **2026-06-10** · account ₹15,000 · no trade: India VIX high
+- **2026-06-11** · account ₹15,000 · no trade: India VIX high
+- **2026-06-12** · account ₹15,000 · no trade: India VIX high
+- **2026-06-15** · account ₹15,000 · no trade: no SELL call
+- **2026-06-16** · account ₹15,000 · no trade: India VIX high
+- **2026-06-17** · account ₹15,000 · Nifty pre-open +0.23% · short BPCL ×48 @ 315.94 → 318.05 (15:15) ₹-117; short RCF ×113 @ 132.43 → 135.16 (15:15) ₹-324; short COROMANDEL ×7 @ 2059.29 → 2036.51 (15:15) ₹+144 · **day ₹-297 → ₹14,703**
+- **2026-06-18** · account ₹14,703 · Nifty pre-open -0.05% · short ESCORTS ×15 @ 2834.43 → 2810.54 (15:15) ₹+313 · **day ₹+313 → ₹15,016**
+- **2026-06-19** · account ₹15,016 · Nifty pre-open -0.73% · short INDHOTEL ×31 @ 710.06 → 724.97 (15:15) ₹-486; short COROMANDEL ×10 @ 2067.79 → 2015.8 (15:15) ₹+498 · **day ₹+12 → ₹15,029**
+- **2026-06-22** · account ₹15,029 · no trade: Nifty pre-open +0.39% (> +0.3%)
+- **2026-06-23** · account ₹15,029 · Nifty pre-open -0.13% · short CHAMBLFERT ×46 @ 489.3 → 480.49 (15:15) ₹+382; short RCF ×164 @ 136.97 → 134.23 (15:15) ₹+426 · **day ₹+808 → ₹15,836**
+- **2026-06-24** · account ₹15,836 · no trade: India VIX high
+- **2026-06-25** · account ₹15,836 · no trade: Nifty pre-open +0.43% (> +0.3%)
+- **2026-06-29** · account ₹15,836 · Nifty pre-open +0.02% · MRF skipped; short CEATLTD ×4 @ 3481.8 → 3395.42 (15:15) ₹+331; short RCF ×119 @ 132.57 → 129.92 (15:15) ₹+299 · **day ₹+630 → ₹16,466**
+- **2026-06-30** · account ₹16,466 · no trade: India VIX high
+- **2026-07-01** · account ₹16,466 · no trade: India VIX high
+- **2026-07-02** · account ₹16,466 · Nifty pre-open +0.23% · short RELIANCE ×12 @ 1309.74 → 1303.89 (15:15) ₹+54; short CHAMBLFERT ×34 @ 474.51 → 477.19 (15:15) ₹-108; short INDHOTEL ×22 @ 721.86 → 720.92 (15:15) ₹+4 · **day ₹-51 → ₹16,415**
+- **2026-07-03** · account ₹16,415 · no trade: Nifty pre-open +0.83% (> +0.3%)
+- **2026-07-06** · account ₹16,415 · Nifty pre-open +0.15% · short ICICIGI ×9 @ 1776.64 → 1785.94 (15:15) ₹-101; short GICRE ×45 @ 361.38 → 360.26 (15:15) ₹+33; short NIACL ×88 @ 186.96 → 186.11 (15:15) ₹+58 · **day ₹-10 → ₹16,406**
+- **2026-07-07** · account ₹16,406 · Nifty pre-open +0.14% · short BPCL ×53 @ 309.44 → 314.04 (15:15) ₹-262; short HINDPETRO ×40 @ 403.02 → 406.07 (15:15) ₹-139; MRF skipped · **day ₹-401 → ₹16,005**
+- **2026-07-08** · account ₹16,005 · Nifty pre-open -0.57% · short BPCL ×50 @ 306.89 → 303.64 (15:15) ₹+146; MRF skipped; short CEATLTD ×4 @ 3874.22 → 3859.76 (15:15) ₹+42 · **day ₹+188 → ₹16,192**
+- **2026-07-09** · account ₹16,192 · no trade: India VIX high
+- **2026-07-10** · account ₹16,192 · no trade: Nifty pre-open +0.68% (> +0.3%)
+- **2026-07-13** · account ₹16,192 · Nifty pre-open -0.69% · short APOLLOTYRE ×36 @ 436.86 → 440.73 (15:15) ₹-156; short CEATLTD ×4 @ 3830.23 → 3868.86 (15:15) ₹-171; short CASTROLIND ×88 @ 183.71 → 183.64 (15:15) ₹-10 · **day ₹-337 → ₹15,855**
+- **2026-07-14** · account ₹15,855 · Nifty pre-open -0.59% · short WELSPUNLIV ×136 @ 174.11 → 164.59 (15:15) ₹+1,270; short TRIDENT ×923 @ 25.69 → 25.29 (15:15) ₹+351 · **day ₹+1,620 → ₹17,476**
+- **2026-07-15** · account ₹17,476 · no trade: India VIX high
+- **2026-07-16** · account ₹17,476 · Nifty pre-open +0.26% · short ESCORTS ×5 @ 2944.41 → 2945.68 (15:15) ₹-22; short INDIGO ×3 @ 5178.46 → 5267.08 (15:15) ₹-282; short BPCL ×56 @ 311.99 → 312.09 (15:15) ₹-24 · **day ₹-329 → ₹17,147**
+- **2026-07-17** · account ₹17,147 · Nifty pre-open +0.23% · short ICICIBANK ×12 @ 1421.82 → 1444.73 (15:15) ₹-293; short SBIN ×16 @ 1030.39 → 1044.61 (15:15) ₹-245; short INDIGO ×3 @ 5264.45 → 5250.07 (15:15) ₹+26 · **day ₹-512 → ₹16,635**
+- **2026-07-20** · account ₹16,635 · Nifty pre-open -0.59% · short BPCL ×52 @ 310.94 → 317.7 (15:15) ₹-369; short ASIANPAINT ×6 @ 2688.46 → 2692.21 (15:15) ₹-40; short BERGEPAINT ×33 @ 494.6 → 490.85 (15:15) ₹+107 · **day ₹-302 → ₹16,333**
+- **2026-07-21** · account ₹16,333 · Nifty pre-open -0.09% · short INDIGO ×3 @ 5247.95 → 5306.59 (15:15) ₹-193; short BPCL ×51 @ 317.54 → 319.45 (15:15) ₹-115; short HINDPETRO ×40 @ 404.92 → 407.07 (15:15) ₹-103 · **day ₹-411 → ₹15,923**
+- **2026-07-22** · account ₹15,923 · Nifty pre-open -0.15% · short INDIGO ×3 @ 5224.45 → 5118.54 (15:15) ₹+301; short BPCL ×49 @ 317.44 → 314.09 (15:15) ₹+147; short IOC ×111 @ 142.42 → 142.07 (15:15) ₹+22 · **day ₹+471 → ₹16,393**
+- **2026-07-23** · account ₹16,393 · Nifty pre-open -0.38% · short CASTROLIND ×88 @ 186.26 → 185.35 (15:15) ₹+63; short TRIDENT ×644 @ 25.49 → 25.2 (15:15) ₹+174; short KPRMILL ×15 @ 1059.79 → 1033.71 (15:15) ₹+374 · **day ₹+612 → ₹17,005**
+- **2026-07-24** · account ₹17,005 · Nifty pre-open -0.85% · short WELSPUNLIV ×103 @ 163.16 → 162.05 (15:15) ₹+96; short TRIDENT ×675 @ 25.09 → 25.13 (15:15) ₹-40; short GOKEX ×21 @ 797.14 → 830.75 (15:15) ₹-724 · **day ₹-667 → ₹16,338**
+- **2026-07-27** · account ₹16,338 · no trade: India VIX high
+- **2026-07-28** · account ₹16,338 · Nifty pre-open -0.10% · short WELSPUNLIV ×99 @ 163.67 → 160.28 (15:15) ₹+318; short TRIDENT ×651 @ 25.14 → 24.79 (15:15) ₹+216; short KPRMILL ×15 @ 1061.49 → 1043.61 (15:15) ₹+251 · **day ₹+785 → ₹17,123**
+- **2026-07-29** · account ₹17,123 · no trade: Nifty pre-open +0.80% (> +0.3%)
+- **2026-07-30** · account ₹17,123 · Nifty pre-open -0.00% · short RCF ×133 @ 127.07 → 125.58 (15:15) ₹+181; short BERGEPAINT ×32 @ 516.8 → 521.51 (15:15) ₹-168; short ASIANPAINT ×6 @ 2757.55 → 2747.02 (15:15) ₹+46 · **day ₹+59 → ₹17,182**
+- **2026-07-31** · account ₹17,182 · Nifty pre-open +0.18% · short ESCORTS ×5 @ 3013.0 → 3086.93 (15:15) ₹-386; short HINDUNILVR ×8 @ 2119.18 → 2101.93 (15:15) ₹+120; short MARICO ×19 @ 887.82 → 870.91 (15:15) ₹+304 · **day ₹+38 → ₹17,220**
+- **2026-08-03** · account ₹17,220 · no trade: Nifty pre-open +0.78% (> +0.3%)
+- **2026-08-04** · account ₹17,220 · Nifty pre-open -0.28% · short ESCORTS ×3 @ 3148.77 → 3102.13 (15:15) ₹+130; short BEL ×26 @ 390.12 → 391.62 (15:15) ₹-50; short ICICIGI ×6 @ 1674.66 → 1645.29 (15:15) ₹+166; short GICRE ×28 @ 359.93 → 359.81 (15:15) ₹-7; short NIACL ×58 @ 175.42 → 171.82 (15:15) ₹+198 · **day ₹+437 → ₹17,657**
+- **2026-08-05** · account ₹17,657 · Nifty pre-open +0.22% · short CHAMBLFERT ×23 @ 456.91 → 458.79 (15:15) ₹-54; short COROMANDEL ×5 @ 2128.97 → 2087.03 (15:15) ₹+198; short INDIGO ×1 @ 5458.91 → 5401.62 (15:15) ₹+52; short HINDPETRO ×27 @ 398.37 → 395.07 (15:15) ₹+78; short BERGEPAINT ×19 @ 533.89 → 555.05 (stop) ₹-413 · **day ₹-140 → ₹17,517**
+- **2026-08-06** · account ₹17,517 · Nifty pre-open +0.07% · short INDIGO ×1 @ 5399.42 → 5320.1 (15:15) ₹+74; short BPCL ×32 @ 326.43 → 323.8 (15:15) ₹+73; short CEATLTD ×2 @ 3702.76 → 3756.53 (15:15) ₹-115; short SCI ×34 @ 302.39 → 308.69 (15:15) ₹-225; short ESCORTS ×3 @ 3099.28 → 3081.92 (15:15) ₹+42 · **day ₹-152 → ₹17,366**
+- **2026-08-07** · account ₹17,366 · Nifty pre-open -0.39% · short HINDUNILVR ×5 @ 2082.68 → 2096.63 (15:15) ₹-81; short BPCL ×32 @ 320.84 → 321.1 (15:15) ₹-19; short CEATLTD ×2 @ 3724.36 → 3724.22 (15:15) ₹-8; short APOLLOTYRE ×23 @ 444.41 → 445.13 (15:15) ₹-28; short SCI ×33 @ 316.54 → 304.84 (15:15) ₹+375 · **day ₹+240 → ₹17,606**
+- **2026-08-10** · account ₹17,606 · Nifty pre-open +0.04% · short GICRE ×29 @ 357.13 → 352.91 (15:15) ₹+112; short NIACL ×59 @ 177.71 → 179.61 (15:15) ₹-123; short BPCL ×32 @ 320.14 → 318.6 (15:15) ₹+38; short HINDPETRO ×26 @ 394.92 → 393.27 (15:15) ₹+32; short IOC ×73 @ 142.97 → 142.04 (15:15) ₹+57 · **day ₹+116 → ₹17,721**
+- **2026-08-11** · account ₹17,721 · Nifty pre-open -0.04% · short INDIGO ×1 @ 5328.93 → 5285.59 (15:15) ₹+38; short HINDPETRO ×27 @ 391.72 → 390.97 (15:15) ₹+9; short ASIANPAINT ×3 @ 2741.55 → 2736.32 (15:15) ₹+7; short BERGEPAINT ×19 @ 541.69 → 535.11 (15:15) ₹+114; MRF skipped · **day ₹+168 → ₹17,889**
+- **2026-08-12** · account ₹17,889 · Nifty pre-open +0.00% · short GICRE ×30 @ 355.68 → 355.96 (15:15) ₹-20; short NIACL ×59 @ 179.96 → 181.14 (15:15) ₹-81; short BPCL ×33 @ 316.94 → 317.1 (15:15) ₹-16; short HINDPETRO ×27 @ 391.92 → 390.12 (15:15) ₹+38; short BERGEPAINT ×20 @ 539.69 → 557.11 (stop) ₹-360 · **day ₹-439 → ₹17,450**
+- **2026-08-13** · account ₹17,450 · Nifty pre-open -0.02% · short INDIGO ×1 @ 5332.93 → 5371.61 (15:15) ₹-44; short HINDPETRO ×26 @ 392.67 → 393.02 (15:15) ₹-20; short BERGEPAINT ×18 @ 564.39 → 546.51 (15:15) ₹+311; MRF skipped; short CEATLTD ×2 @ 3755.25 → 3697.61 (15:15) ₹+107 · **day ₹+354 → ₹17,804**
+- **2026-08-14** · account ₹17,804 · Nifty pre-open -0.14% · short TRIDENT ×433 @ 24.6 → 24.35 (15:15) ₹+96; short KPRMILL ×9 @ 1087.08 → 1110.33 (15:15) ₹-220; short WELSPUNLIV ×66 @ 169.97 → 170.1 (stop at open) ₹-21; short ICICIGI ×6 @ 1633.47 → 1630.49 (15:15) ₹+8; short NIACL ×59 @ 181.21 → 179.13 (15:15) ₹+111 · **day ₹-26 → ₹17,778**
+- **2026-08-17** · account ₹17,778 · Nifty pre-open -0.09% · short BPCL ×41 @ 318.94 → 316.74 (15:15) ₹+76; short BERGEPAINT ×24 @ 548.89 → 549.51 (15:15) ₹-29; short CEATLTD ×3 @ 3699.26 → 3609.58 (15:15) ₹+257; short CHAMBLFERT ×30 @ 446.86 → 439.18 (15:15) ₹+216 · **day ₹+521 → ₹18,299**
+- **2026-08-18** · account ₹18,299 · Nifty pre-open -0.26% · short BERGEPAINT ×19 @ 548.89 → 541.36 (15:15) ₹+132; short CEATLTD ×3 @ 3607.78 → 3606.48 (15:15) ₹-8; short GICRE ×30 @ 356.43 → 360.01 (15:15) ₹-119; short NIACL ×59 @ 183.56 → 184.14 (15:15) ₹-45; short ESCORTS ×3 @ 3148.67 → 3063.02 (15:15) ₹+247 · **day ₹+208 → ₹18,507**
+- **2026-08-19** · account ₹18,507 · Nifty pre-open -0.01% · short BPCL ×35 @ 310.24 → 307.09 (15:15) ₹+99; MRF skipped; short CEATLTD ×3 @ 3600.28 → 3535.86 (15:15) ₹+182; short SCI ×37 @ 297.94 → 295.44 (15:15) ₹+81; short GICRE ×30 @ 359.83 → 359.71 (15:15) ₹-8 · **day ₹+354 → ₹18,860**
+- **2026-08-20** · account ₹18,860 · no trade: Nifty pre-open +0.61% (> +0.3%)
+- **2026-08-21** · account ₹18,860 · Nifty pre-open +0.22% · short ESCORTS ×3 @ 3107.38 → 3087.53 (15:15) ₹+50; short BPCL ×36 @ 308.64 → 311.09 (15:15) ₹-100; short HINDPETRO ×31 @ 363.93 → 363.36 (15:15) ₹+6; MRF skipped; short APOLLOTYRE ×26 @ 428.66 → 439.83 (15:15) ₹-302 · **day ₹-347 → ₹18,513**
+- **2026-08-24** · account ₹18,513 · Nifty pre-open +0.14% · short GRSE ×4 @ 2613.48 → 2596.88 (15:15) ₹+55; short INDIGO ×2 @ 5098.98 → 5116.53 (15:15) ₹-46; short BPCL ×35 @ 311.09 → 311.99 (15:15) ₹-43; short APOLLOTYRE ×25 @ 464.96 → 465.33 (stop at open) ₹-22; short WELSPUNLIV ×58 @ 190.28 → 190.49 (15:15) ₹-24 · **day ₹-79 → ₹18,434**
+- **2026-08-25** · account ₹18,434 · Nifty pre-open -0.18% · short AXISBANK ×8 @ 1235.85 → 1235.37 (15:15) ₹-7; short TCS ×4 @ 2304.54 → 2296.89 (15:15) ₹+21; short HINDPETRO ×29 @ 372.43 → 373.31 (15:15) ₹-37; short BPCL ×35 @ 311.99 → 318.2 (15:15) ₹-229; MRF skipped · **day ₹-252 → ₹18,182**
+- **2026-08-26** · account ₹18,182 · Nifty pre-open +0.03% · short INFY ×11 @ 1141.77 → 1120.34 (15:15) ₹+223; short TCS ×5 @ 2304.64 → 2270.68 (15:15) ₹+158; short GRSE ×5 @ 2617.38 → 2631.09 (15:15) ₹-82; short RELIANCE ×10 @ 1309.74 → 1298.39 (15:15) ₹+100 · **day ₹+397 → ₹18,579**
+- **2026-08-27** · account ₹18,579 · Nifty pre-open +0.29% · short GICRE ×31 @ 350.48 → 351.96 (15:15) ₹-57; short NIACL ×59 @ 187.96 → 185.26 (15:15) ₹+148; short CHAMBLFERT ×26 @ 427.96 → 424.88 (15:15) ₹+68; short GRSE ×4 @ 2638.47 → 2643.79 (15:15) ₹-32; short WELSPUNLIV ×58 @ 190.07 → 192.35 (15:15) ₹-144 · **day ₹-17 → ₹18,562**
+- **2026-08-28** · account ₹18,562 · Nifty pre-open +0.13% · short BPCL ×35 @ 317.94 → 319.35 (15:15) ₹-61; MRF skipped; short CEATLTD ×3 @ 3513.6 → 3512.55 (15:15) ₹-8; short GICRE ×31 @ 353.93 → 353.41 (15:15) ₹+5; short NIACL ×60 @ 186.96 → 186.4 (15:15) ₹+22 · **day ₹-42 → ₹18,520**
+- **2026-08-31** · account ₹18,520 · Nifty pre-open -0.24% · short HDFCBANK ×15 @ 722.91 → 737.52 (stop) ₹-231; short HINDPETRO ×30 @ 361.93 → 365.86 (15:15) ₹-130; short BERGEPAINT ×22 @ 492.9 → 497.9 (15:15) ₹-122; MRF skipped; short APOLLOTYRE ×25 @ 443.41 → 439.08 (15:15) ₹+96 · **day ₹-385 → ₹18,135**
+- **2026-09-01** · account ₹18,135 · Nifty pre-open -0.01% · short BPCL ×33 @ 317.29 → 317.75 (15:15) ₹-26; short ASIANPAINT ×4 @ 2644.77 → 2576.27 (15:15) ₹+263; short BERGEPAINT ×21 @ 500.8 → 491.0 (15:15) ₹+195; MRF skipped; short CASTROLIND ×58 @ 184.7 → 186.08 (15:15) ₹-91 · **day ₹+340 → ₹18,475**
+- **2026-09-02** · account ₹18,475 · Nifty pre-open -0.82% · short KOTAKBANK ×26 @ 421.82 → 423.63 (15:15) ₹-59; short APOLLOTYRE ×25 @ 439.16 → 434.28 (15:15) ₹+110; short CASTROLIND ×59 @ 185.36 → 186.14 (15:15) ₹-57; short CHAMBLFERT ×26 @ 412.32 → 411.57 (15:15) ₹+8; short COROMANDEL ×5 @ 1915.72 → 1915.17 (15:15) ₹-7 · **day ₹-5 → ₹18,470**
+- **2026-09-03** · account ₹18,470 · no trade: Nifty pre-open +0.35% (> +0.3%)
+- **2026-09-04** · account ₹18,470 · Nifty pre-open +0.16% · short BPCL ×34 @ 319.34 → 315.79 (15:15) ₹+109; short HINDPETRO ×30 @ 359.83 → 356.61 (15:15) ₹+85; short IOC ×80 @ 136.97 → 137.64 (15:15) ₹-65; short ASIANPAINT ×4 @ 2539.49 → 2528.06 (15:15) ₹+35; short BERGEPAINT ×22 @ 493.9 → 485.45 (15:15) ₹+175 · **day ₹+339 → ₹18,809**
+- **2026-09-07** · account ₹18,809 · Nifty pre-open -0.06% · short INDIGO ×2 @ 4949.01 → 5002.5 (15:15) ₹-118; short BPCL ×35 @ 314.84 → 312.99 (15:15) ₹+53; short HINDPETRO ×31 @ 354.93 → 357.01 (15:15) ₹-76; short BERGEPAINT ×23 @ 485.3 → 484.65 (15:15) ₹+3; MRF skipped · **day ₹-138 → ₹18,671**
+- **2026-09-08** · account ₹18,671 · Nifty pre-open -0.15% · short INDIGO ×5 @ 4970.01 → 5001.5 (15:15) ₹-184; short BERGEPAINT ×57 @ 484.4 → 479.59 (15:15) ₹+245 · **day ₹+61 → ₹18,732**
+- **2026-09-09** · account ₹18,732 · Nifty pre-open -0.48% · short GESHIP ×8 @ 1392.72 → 1393.82 (15:15) ₹-21; short BERGEPAINT ×23 @ 483.8 → 470.94 (15:15) ₹+284; MRF skipped; short CEATLTD ×3 @ 3301.34 → 3294.19 (15:15) ₹+11; short CASTROLIND ×59 @ 188.92 → 189.22 (15:15) ₹-29 · **day ₹+245 → ₹18,978**
+- **2026-09-10** · account ₹18,978 · Nifty pre-open +0.06% · short BPCL ×37 @ 302.89 → 303.09 (15:15) ₹-19; short HINDPETRO ×32 @ 346.93 → 352.76 (15:15) ₹-198; short IOC ×83 @ 134.28 → 134.98 (15:15) ₹-70; short ASIANPAINT ×4 @ 2484.6 → 2498.85 (15:15) ₹-68; MRF skipped · **day ₹-355 → ₹18,623**
+- **2026-09-11** · account ₹18,623 · Nifty pre-open -0.88% · short SBIN ×13 @ 999.8 → 996.0 (15:15) ₹+36; short AXISBANK ×11 @ 1237.65 → 1246.37 (15:15) ₹-110; short BANKBARODA ×58 @ 235.3 → 238.2 (15:15) ₹-183; MRF skipped · **day ₹-257 → ₹18,365**
+- **2026-09-15** · account ₹18,365 · no trade: Nifty pre-open +0.76% (> +0.3%)
+- **2026-09-16** · account ₹18,365 · no trade: Nifty pre-open +0.36% (> +0.3%)
+- **2026-09-17** · account ₹18,365 · Nifty pre-open -0.10% · short HINDUNILVR ×5 @ 1961.61 → 1942.78 (15:15) ₹+84; short RCF ×101 @ 108.82 → 109.87 (15:15) ₹-118; short TRIDENT ×475 @ 23.15 → 23.09 (15:15) ₹+16; short KPRMILL ×9 @ 1119.98 → 1095.73 (15:15) ₹+208; short WELSPUNLIV ×54 @ 201.55 → 213.8 (stop) ₹-673 · **day ₹-484 → ₹17,881**
+- **2026-09-18** · account ₹17,881 · Nifty pre-open +0.28% · short RCF ×97 @ 109.88 → 109.11 (15:15) ₹+63; short M&M ×3 @ 3081.38 → 3052.92 (15:15) ₹+76; short ESCORTS ×3 @ 2829.43 → 2799.04 (15:15) ₹+82; short HEROMOTOCO ×2 @ 5323.94 → 5287.09 (15:15) ₹+62; short MARICO ×13 @ 819.89 → 804.14 (15:15) ₹+194 · **day ₹+477 → ₹18,358**
+- **2026-09-21** · account ₹18,358 · Nifty pre-open -0.07% · short INDIGO ×2 @ 4924.02 → 4942.48 (15:15) ₹-47; short BPCL ×35 @ 312.94 → 312.84 (15:15) ₹-8; short IOC ×80 @ 136.87 → 136.57 (15:15) ₹+12; short ASIANPAINT ×4 @ 2449.51 → 2441.03 (15:15) ₹+24; short BERGEPAINT ×24 @ 460.71 → 450.74 (15:15) ₹+228 · **day ₹+208 → ₹18,566**
+- **2026-09-22** · account ₹18,566 · Nifty pre-open +0.17% · short INDIGO ×2 @ 4999.0 → 5031.51 (15:15) ₹-76; short BPCL ×35 @ 314.94 → 313.69 (15:15) ₹+32; short IOC ×81 @ 137.5 → 137.84 (15:15) ₹-39; short APOLLOTYRE ×27 @ 409.22 → 402.67 (15:15) ₹+165; short CEATLTD ×3 @ 3411.22 → 3402.42 (15:15) ₹+16 · **day ₹+98 → ₹18,664**
+- **2026-09-23** · account ₹18,664 · Nifty pre-open +0.10% · short INDIGO ×5 @ 5024.99 → 5030.01 (15:15) ₹-52; short GRSE ×11 @ 2406.52 → 2381.31 (15:15) ₹+249 · **day ₹+198 → ₹18,861**
+- **2026-09-24** · account ₹18,861 · Nifty pre-open -0.96% · short BANKBARODA ×47 @ 234.45 → 234.37 (15:15) ₹-8; short INDHOTEL ×15 @ 738.85 → 729.02 (15:15) ₹+136; short BERGEPAINT ×24 @ 457.76 → 449.53 (15:15) ₹+186; short CEATLTD ×3 @ 3408.22 → 3354.81 (15:15) ₹+150; short TRIDENT ×483 @ 23.3 → 23.16 (15:15) ₹+55 · **day ₹+518 → ₹19,379**
+- **2026-09-25** · account ₹19,379 · Nifty pre-open -0.12% · MRF skipped; short CEATLTD ×4 @ 3368.53 → 3353.21 (15:15) ₹+47; short CASTROLIND ×74 @ 194.76 → 200.92 (stop) ₹-471; short ESCORTS ×5 @ 2822.34 → 2856.56 (15:15) ₹-186 · **day ₹-610 → ₹18,769**
+- **2026-09-28** · account ₹18,769 · Nifty pre-open -0.33% · short INDIGO ×2 @ 4932.01 → 4875.96 (15:15) ₹+102; short BPCL ×36 @ 306.89 → 302.34 (15:15) ₹+152; MRF skipped; short CEATLTD ×3 @ 3349.33 → 3275.68 (15:15) ₹+210; short CASTROLIND ×55 @ 201.86 → 201.1 (15:15) ₹+30 · **day ₹+494 → ₹19,263**
+- **2026-09-29** · account ₹19,263 · no trade: India VIX high
+- **2026-09-30** · account ₹19,263 · Nifty pre-open -0.23% · short INDIGO ×2 @ 4914.52 → 4985.5 (15:15) ₹-152; short BPCL ×48 @ 301.89 → 303.29 (15:15) ₹-83; short HINDPETRO ×41 @ 351.13 → 350.46 (15:15) ₹+12; short APOLLOTYRE ×35 @ 412.82 → 404.82 (15:15) ₹+265 · **day ₹+42 → ₹19,305**
+- **2026-10-01** · account ₹19,305 · no trade: India VIX high
+- **2026-10-05** · account ₹19,305 · no trade: India VIX high
+- **2026-10-06** · account ₹19,305 · no trade: India VIX high
+- **2026-10-07** · account ₹19,305 · no trade: India VIX high
+- **2026-10-08** · account ₹19,305 · no trade: India VIX high
+- **2026-10-09** · account ₹19,305 · no trade: India VIX high
+- **2026-10-12** · account ₹19,305 · no trade: India VIX high
+- **2026-10-13** · account ₹19,305 · no trade: India VIX high
+- **2026-10-14** · account ₹19,305 · no trade: India VIX high
+- **2026-10-15** · account ₹19,305 · no trade: India VIX high
+- **2026-10-16** · account ₹19,305 · no trade: India VIX high
+- **2026-10-19** · account ₹19,305 · no trade: India VIX high
+- **2026-10-21** · account ₹19,305 · no trade: India VIX high
+- **2026-10-22** · account ₹19,305 · no trade: India VIX high
+- **2026-10-23** · account ₹19,305 · no trade: India VIX high
+- **2026-10-26** · account ₹19,305 · no trade: India VIX high
+- **2026-10-27** · account ₹19,305 · no trade: India VIX high
+- **2026-10-28** · account ₹19,305 · no trade: India VIX high
+- **2026-10-29** · account ₹19,305 · no trade: India VIX high
+- **2026-10-30** · account ₹19,305 · no trade: India VIX high
+- **2026-11-02** · account ₹19,305 · no trade: India VIX high
+- **2026-11-03** · account ₹19,305 · no trade: India VIX high
+- **2026-11-04** · account ₹19,305 · no trade: India VIX high
+- **2026-11-05** · account ₹19,305 · no trade: India VIX high
+- **2026-11-06** · account ₹19,305 · no trade: India VIX high
+- **2026-11-09** · account ₹19,305 · no trade: India VIX high
+- **2026-11-11** · account ₹19,305 · no trade: no SELL call
+- **2026-11-12** · account ₹19,305 · no trade: India VIX high
+- **2026-11-13** · account ₹19,305 · no trade: India VIX high
+- **2026-11-16** · account ₹19,305 · no trade: India VIX high
+- **2026-11-17** · account ₹19,305 · no trade: India VIX high
+- **2026-11-18** · account ₹19,305 · no trade: India VIX high
+- **2026-11-19** · account ₹19,305 · no trade: India VIX high
+- **2026-11-20** · account ₹19,305 · no trade: India VIX high
+- **2026-11-23** · account ₹19,305 · no trade: India VIX high
+- **2026-11-25** · account ₹19,305 · no trade: India VIX high
+- **2026-11-26** · account ₹19,305 · no trade: India VIX high
+- **2026-11-27** · account ₹19,305 · no trade: India VIX high
+- **2026-11-30** · account ₹19,305 · no trade: India VIX high
+- **2026-12-01** · account ₹19,305 · no trade: India VIX high
+- **2026-12-02** · account ₹19,305 · no trade: India VIX high
+- **2026-12-03** · account ₹19,305 · no trade: India VIX high
+- **2026-12-04** · account ₹19,305 · Nifty pre-open +0.11% · short INDIGO ×2 @ 5626.87 → 5565.17 (15:15) ₹+112; short BPCL ×49 @ 292.94 → 292.49 (15:15) ₹+7; short APOLLOTYRE ×35 @ 415.67 → 411.47 (15:15) ₹+131; short CEATLTD ×4 @ 3577.28 → 3465.24 (15:15) ₹+433 · **day ₹+683 → ₹19,988**
+- **2026-12-07** · account ₹19,988 · Nifty pre-open +0.11% · MARUTI skipped; short BAJFINANCE ×11 @ 1063.79 → 1088.23 (15:15) ₹-281; short BAJAJFINSV ×6 @ 1776.74 → 1799.74 (15:15) ₹-149; short SHRIRAMFIN ×13 @ 904.82 → 900.22 (15:15) ₹+47; short CHOLAFIN ×6 @ 1731.55 → 1717.32 (15:15) ₹+74 · **day ₹-309 → ₹19,679**
+- **2026-12-08** · account ₹19,679 · Nifty pre-open -0.14% · short SBIN ×10 @ 1130.87 → 1123.34 (15:15) ₹+63; short BANKBARODA ×40 @ 294.34 → 292.54 (15:15) ₹+60; short AXISBANK ×8 @ 1448.61 → 1427.43 (15:15) ₹+157; short HDFCBANK ×13 @ 867.73 → 871.16 (15:15) ₹-57; short INDIGO ×2 @ 5598.88 → 5676.7 (15:15) ₹-168 · **day ₹+56 → ₹19,736**
+- **2026-12-09** · account ₹19,736 · Nifty pre-open +0.01% · short INDIGO ×2 @ 5673.86 → 5656.7 (15:15) ₹+22; short BPCL ×39 @ 297.89 → 297.24 (15:15) ₹+13; short HINDPETRO ×30 @ 386.82 → 389.97 (15:15) ₹-107; short IOC ×80 @ 147.67 → 148.8 (15:15) ₹-103; short ASIANPAINT ×4 @ 2598.88 → 2576.57 (15:15) ₹+78 · **day ₹-96 → ₹19,639**

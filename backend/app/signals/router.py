@@ -71,6 +71,10 @@ async def playbook_route(limit: int = 30):
         await ledger.maybe_record(pb)  # forward test: write down the plan before the open
     except Exception as e:  # noqa: BLE001
         logger.warning("ledger record failed: %s", e)
+    try:
+        pb = {**pb, "plan_status": await ledger.plan_status()}
+    except Exception as e:  # noqa: BLE001
+        logger.warning("plan status failed: %s", e)
     return pb
 
 

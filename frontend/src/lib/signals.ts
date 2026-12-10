@@ -361,6 +361,7 @@ export type Playbook = {
     exposure?: number; worst_case_rs?: number; how?: string; note?: string;
     account?: { start: number; realised_pnl: number; equity: number } };
   market_condition?: { text: string; nifty_max_gap_pct?: number } | null;
+  plan_status?: PlanStatus;
 };
 export type Order = { ticker: string; side: string; qty: number; price: number; value: number; stop_pct?: number;
   stop_price?: number; max_loss_rs?: number; skip?: string };
@@ -418,4 +419,14 @@ export function notify(title: string, body: string) {
   try {
     if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") new Notification(title, { body });
   } catch {}
+}
+
+export interface PlanStatus {
+  state: "provisional" | "final";
+  session: string;
+  locks_at: string;
+  locked_at?: string;
+  when?: string;
+  orders?: Order[];
+  trades?: { ticker: string; action: string; qty?: number; ref_price?: number }[];
 }
