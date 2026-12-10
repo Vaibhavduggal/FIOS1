@@ -1,0 +1,72 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { AMBER, GREEN, RED, getLedger, notify, pct, type Ledger } from "@/lib/signals";
+
+export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
+  const [lg, setLg] = useState<Ledger | null>(null);
+  const [showDays, setShowDays] = useState(false);
+  const alerted = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const load = () => getLedger().then((l) => {
+      setLg(l);
+      const today = l.days[0];
+      today?.trades.forEach((t) => {
+        for (const [flag, label] of [["stop_touched", "STOP hit"], ["target_touched", "TARGET hit"]] as const) {
+          const k = `${today.date}|${t.ticker}|${flag}`;
+          if (t[flag] && !alerted.current.has(k)) { alerted.current.add(k); notify(`FIOS ${t.ticker}: ${label}`, `${t.action} · P&L ${pct(t.pnl_pct || 0)}`); }
+        }
+      });
+    }).catch(() => {});
+    load();
+    const t = setInterval(load, marketOpen ? 15_000 : 300_000);
+    return () => clearInterval(t);
+  }, [marketOpen]);
+  if (!lg) return null;
+  const s = lg.summary;
+  const today = lg.days[0];
+  const isToday = today && today.date === new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  return (
+    <div className="border-b border-[#171a25]">
+      <div className="px-3 pt-2 pb-1 flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-fg-muted">
+        {marketOpen && <span className="w-1.5 h-1.5 rounded-full bg-accent-green animate-pulse" />}
+        Forward test · real results
+        <span className="ml-auto normal-case tracking-normal font-mono text-[9px] text-fg-dim">
+          {s.trades ? <>{s.days}d · {s.trades} trades · <span style={{ color: (s.hit || 0) >= 0.53 ? GREEN : AMBER }}>{Math.round((s.hit || 0) * 100)}% right</span> · avg <span style={{ color: (s.avg_pct || 0) > 0 ? GREEN : RED }}>{pct(s.avg_pct || 0)}</span> · total {pct(s.sum_pct || 0)}</> : "starts with the next session's pre-open plan"}
+          {" "}(backtest: 56% · +0.26%)
+        </span>
+      </div>
+      {s.kill_switch && <div className="px-3 pb-1 text-[10px]" style={{ color: RED }}>⚠ Kill switch: fewer than 9 of the last 20 trades worked. Stop trading the rule until it recovers.</div>}
+      {isToday && today.trades.length > 0 && (
+        <div className="px-3 pb-1">
+          <div className="text-[9px] text-fg-dim">Today · plan recorded {today.recorded_at} IST ({today.when === "preopen" ? "before the open" : "late"})</div>
+          {today.trades.map((t) => (
+            <div key={t.ticker} className="flex items-center gap-2 text-[10px] font-mono py-0.5">
+              <span className="w-24 truncate text-fg">{t.ticker}</span>
+              <span className="text-fg-dim">{t.action}</span>
+              {t.entry != null ? <>
+                <span className="text-fg-dim">{t.entry} → {t.exit}</span>
+                <span className="ml-auto" style={{ color: (t.pnl_pct || 0) >= 0 ? GREEN : RED }}>{pct(t.pnl_pct || 0)}</span>
+                {t.stop_touched && <span style={{ color: RED }}>STOP</span>}
+                {t.target_touched && <span style={{ color: GREEN }}>TARGET</span>}
+                <span className="text-[8px] text-fg-dim">{t.status}</span>
+              </> : <span className="ml-auto text-fg-dim">waiting for the open</span>}
+            </div>
+          ))}
+        </div>
+      )}
+      {lg.days.length > (isToday ? 1 : 0) && (
+        <div className="px-3 pb-1.5">
+          <button className="text-[9px] text-fg-dim hover:text-fg" onClick={() => setShowDays(!showDays)}>{showDays ? "▾" : "▸"} past days</button>
+          {showDays && lg.days.slice(isToday ? 1 : 0, 30).map((d) => (
+            <div key={d.date} className="flex gap-2 text-[9px] font-mono">
+              <span className="text-fg-dim w-20">{d.date}</span>
+              <span className="truncate flex-1">{d.trades.map((t) => `${t.ticker} ${t.pnl_pct != null ? pct(t.pnl_pct) : "–"}`).join(" · ") || "no trade"}</span>
+              {d.day_pnl_pct != null && <span style={{ color: d.day_pnl_pct >= 0 ? GREEN : RED }}>{pct(d.day_pnl_pct)}</span>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

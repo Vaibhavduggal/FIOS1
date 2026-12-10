@@ -75,22 +75,26 @@ def _quote_from(res: dict) -> dict:
     price = meta.get("regularMarketPrice")
     prev = meta.get("chartPreviousClose") or meta.get("previousClose")
     ser = _series(res)
-    opens = ((res.get("indicators") or {}).get("quote") or [{}])[0].get("open") or []
+    q = ((res.get("indicators") or {}).get("quote") or [{}])[0]
+    opens = q.get("open") or []
     day_open = next((o for o in opens if o), None)
+    highs = [h for h in (q.get("high") or []) if h]
+    lows = [lo for lo in (q.get("low") or []) if lo]
     if price is None and ser:
         price = ser[-1][1]
     chg = (price / prev - 1) * 100 if price and prev else None
     return {
         "price": price, "prev_close": prev, "change_pct": round(chg, 2) if chg is not None else None,
         "time": meta.get("regularMarketTime"), "currency": meta.get("currency"), "day_open": day_open,
+        "day_high": max(highs) if highs else None, "day_low": min(lows) if lows else None,
         "spark": [round(c, 2) for _, c in ser[-40:]],
     }
 
 
-async def quotes(symbols: list[str]) -> dict[str, dict]:
-    """Quote for each Yahoo symbol (5-minute intraday, cached 90s)."""
+async def quotes(symbols: list[str], ttl: float = 90) -> dict[str, dict]:
+    """Quote for each Yahoo symbol (5-minute intraday, cached `ttl` seconds)."""
     async with _client() as client:
-        results = await asyncio.gather(*[_chart(client, s, "1d", "5m", 90) for s in symbols])
+        results = await asyncio.gather(*[_chart(client, s, "1d", "5m", ttl) for s in symbols])
     return {s: _quote_from(r) for s, r in zip(symbols, results) if r}
 
 
@@ -191,4 +195,26 @@ async def context() -> dict:
             out["nifty_tr5"] = round(n[-1] / n[-6] - 1, 4)
         if len(n) >= 21:
             out["nifty_tr20"] = round(n[-1] / n[-21] - 1, 4)
+    return out
+
+
+async def daily_ohlc(symbol: str, rng: str = "3mo") -> dict[str, list[float]]:
+    """{YYYY-MM-DD (IST): [open, high, low, close]} from Yahoo daily bars (cached 30 min)."""
+    from datetime import timedelta, timezone as _tz
+
+    async with _client() as client:
+        res = await _chart(client, symbol, rng, "1d", 1800)
+    if not res:
+        return {}
+    q = ((res.get("indicators") or {}).get("quote") or [{}])[0]
+    out = {}
+    ist = _tz(timedelta(hours=5, minutes=30))
+    for i, t in enumerate(res.get("timestamp") or []):
+        try:
+            o, h, lo, c = q["open"][i], q["high"][i], q["low"][i], q["close"][i]
+        except (KeyError, IndexError):
+            continue
+        if None in (o, h, lo, c):
+            continue
+        out[datetime.fromtimestamp(t, ist).strftime("%Y-%m-%d")] = [o, h, lo, c]
     return out

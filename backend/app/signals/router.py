@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+import logging
 import os
+import time
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from app.signals import market, montecarlo, outlook, physical, playbook, rules
+from app.signals import ledger, market, montecarlo, outlook, physical, playbook, rules
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, expand_signals, simulate
 from app.signals.geo import locate
@@ -15,6 +17,7 @@ from app.signals.sources import Item
 from app.signals.universe import INDICES, MACRO, STOCK_BY_TICKER, STOCKS
 
 router = APIRouter(prefix="/signals", tags=["signals"])
+logger = logging.getLogger(__name__)
 
 
 @router.get("/snapshot")
@@ -63,7 +66,61 @@ async def playbook_route(limit: int = 30):
     """Tradable calls (rules from the year-long backtest) + the most affected stocks.
     When the market is closed this is the plan for the next session."""
     snap = await _live_snapshot()
-    return await playbook.build(snap, max(5, min(limit, 60)))
+    pb = await playbook.build(snap, max(5, min(limit, 60)))
+    try:
+        await ledger.maybe_record(pb)  # forward test: write down the plan before the open
+    except Exception as e:  # noqa: BLE001
+        logger.warning("ledger record failed: %s", e)
+    return pb
+
+
+@router.get("/ledger")
+async def ledger_route(days: int = 60):
+    """FIOS's real-world record: each day's pre-open trades, scored open->close like the backtest."""
+    return await ledger.history(max(1, min(days, 250)))
+
+
+@router.get("/ledger/selftest")
+async def ledger_selftest_route():
+    return await ledger.selftest()
+
+
+@router.get("/ledger/record")
+async def ledger_record_route():
+    """Called by the daily cron before the open (and safe to call any time)."""
+    snap = await _live_snapshot()
+    pb = await playbook.build(snap, 30)
+    rec = await ledger.maybe_record(pb)
+    return {"window": ledger.session_window(), "recorded": rec, "storage": ledger.storage()}
+
+
+_live_cache: dict = {}
+
+
+@router.get("/live")
+async def live_route(tickers: str = ""):
+    """Fast price feed for the dashboard (cached ~10 s): requested tickers, the current board,
+    indices and commodities. Does not rebuild signals, so it is cheap to poll."""
+    snap = get_runner().snapshot or {}
+    want = [t for t in tickers.split(",") if t in STOCK_BY_TICKER][:40]
+    want += [b["ticker"] for b in snap.get("board", [])[:20] if b["ticker"] not in want]
+    syms = {t: STOCK_BY_TICKER[t].yahoo for t in want}
+    syms.update({i.symbol: i.yahoo for i in INDICES})
+    syms.update({k: v[0] for k, v in MACRO.items()})
+    key = ",".join(sorted(syms))
+    hit = _live_cache.get(key)
+    if hit and time.time() - hit[0] < 10:
+        return hit[1]
+    q = await market.quotes(list(syms.values()), ttl=10)
+    from app.signals.runner import market_status
+
+    out = {"ts": datetime.now(timezone.utc).isoformat(), "market": market_status(),
+           "prices": {k: {f: q[s].get(f) for f in ("price", "change_pct", "day_open", "day_high", "day_low", "time")}
+                      for k, s in syms.items() if s in q},
+           "signals_at": snap.get("generated_at")}
+    _live_cache.clear()
+    _live_cache[key] = (time.time(), out)
+    return out
 
 
 @router.get("/physical")

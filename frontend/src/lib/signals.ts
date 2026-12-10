@@ -387,3 +387,25 @@ export type Outlook = { generated_at: string; commodities: Commodity[]; weights:
   flows: Record<string, { label: string; date: string; last7_t: number; base90_t: number; change: number | null; yoy?: number | null }>;
   calibration_period?: string[] };
 export const getOutlook = () => fetchApi<Outlook>("/api/signals/outlook");
+
+export type RulesDaily = { hedged: [string, number, number][]; plain: [string, number, number][]; test_from: string };
+export type RulesConfig = { period?: string[]; calls?: Record<string, { tradable: boolean; test?: any; rank?: { by: string; top: number; daily?: RulesDaily } }> };
+export const getRules = () => fetchApi<RulesConfig>("/api/signals/rules");
+
+export type LivePrice = { price?: number; change_pct?: number; day_open?: number; day_high?: number; day_low?: number; time?: number };
+export type Live = { ts: string; market: { open: boolean; label: string }; prices: Record<string, LivePrice>; signals_at?: string };
+export const getLive = (tickers: string[] = []) => fetchApi<Live>(`/api/signals/live?tickers=${encodeURIComponent(tickers.join(","))}`);
+
+export type LedgerTrade = { ticker: string; name: string; action: string; side: number; net: number; rank?: number;
+  plan?: { stop_pct?: number; target_pct?: number }; status: "pending" | "live" | "closed"; entry?: number; exit?: number;
+  pnl_pct?: number; vs_nifty_pct?: number; win?: boolean; stop_touched?: boolean; target_touched?: boolean; drivers?: string[] };
+export type LedgerDay = { date: string; recorded_at: string; when: "preopen" | "late"; trades: LedgerTrade[]; day_pnl_pct?: number | null };
+export type Ledger = { days: LedgerDay[]; summary: { days: number; trades: number; storage: string; hit?: number; avg_pct?: number;
+  sum_pct?: number; preopen_only_hit?: number | null; last20_wins?: number; kill_switch?: boolean } };
+export const getLedger = () => fetchApi<Ledger>("/api/signals/ledger");
+
+export function notify(title: string, body: string) {
+  try {
+    if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") new Notification(title, { body });
+  } catch {}
+}

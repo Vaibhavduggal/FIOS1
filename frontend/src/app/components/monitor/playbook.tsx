@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { actionColor, getPlaybook, GREEN, RED, AMBER, pct, type Playbook, type PlaybookCall } from "@/lib/signals";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { actionColor, getPlaybook, notify, GREEN, RED, AMBER, pct, type Playbook, type PlaybookCall } from "@/lib/signals";
 import { Panel } from "./ui";
+import { MoneyPlan } from "./moneyplan";
+import { LiveTrades } from "./livetrades";
 
 function Pill({ a }: { a: string }) {
   const c = actionColor(a);
@@ -51,8 +53,17 @@ function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: numb
 export function PlaybookPanel({ onOpen }: { onOpen: (ticker: string, horizon: number) => void }) {
   const [pb, setPb] = useState<Playbook | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const load = useCallback(() => { getPlaybook().then((p) => { setPb(p); setErr(null); }).catch((e) => setErr(String(e))); }, []);
-  useEffect(() => { load(); const t = setInterval(load, 120_000); return () => clearInterval(t); }, [load]);
+  const seen = useRef<Set<string> | null>(null);
+  const load = useCallback(() => {
+    getPlaybook().then((p) => {
+      const keys = new Set(p.trades.map((t) => `${t.ticker}|${t.horizon_days}`));
+      if (seen.current) p.trades.filter((t) => !seen.current!.has(`${t.ticker}|${t.horizon_days}`))
+        .forEach((t) => notify(`FIOS new trade: ${t.action} ${t.ticker}`, `${t.horizon_days === 1 ? "intraday" : t.horizon_days + "-day"} · ${t.drivers[0] || ""}`));
+      seen.current = keys;
+      setPb(p); setErr(null);
+    }).catch((e) => setErr(String(e)));
+  }, []);
+  useEffect(() => { load(); const t = setInterval(load, 60_000); return () => clearInterval(t); }, [load]);
 
   const title = pb?.mode === "next_session" ? `Playbook · ${pb.session}` : "Playbook · today";
   return (
@@ -67,6 +78,8 @@ export function PlaybookPanel({ onOpen }: { onOpen: (ticker: string, horizon: nu
             {pb.context.nifty_tr5 != null && <span>Nifty 5d {pct((pb.context.nifty_tr5 || 0) * 100)}</span>}
             {pb.rules_period && <span>rules tested {pb.rules_period[0]} → {pb.rules_period[1]}</span>}
           </div>
+          <LiveTrades marketOpen={!!pb.market?.open} />
+          <MoneyPlan trades={pb.trades.filter((t) => t.horizon_days === 1).map((t) => ({ ticker: t.ticker, price: t.price }))} />
           <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-[0.12em] text-fg-muted">
             Trades that pass the tested rules ({pb.trades.length})
           </div>

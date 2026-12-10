@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { getSnapshot, refreshSignals, dirColor, pct, ago, type Snapshot } from "@/lib/signals";
+import { getSnapshot, getLive, refreshSignals, dirColor, pct, ago, type Live, type Snapshot } from "@/lib/signals";
 import type { Layers } from "@/app/components/MonitorGlobe";
 import { EventDetail, MarketsPanel, NewsFeed, SignalFeed, StockRadar } from "@/app/components/monitor/panels";
 import { AnalyzePanel, Simulator } from "@/app/components/monitor/tools";
@@ -30,6 +30,15 @@ export default function MonitorPage() {
   const [tool, setTool] = useState<"playbook" | "ideas" | "gold" | "satellite" | "whatif" | "analyze">("playbook");
   const [mc, setMc] = useState<{ t: string; h: number } | null>(null);
   const known = useRef<Set<string>>(new Set());
+  const [live, setLive] = useState<Live | null>(null);
+  const [alerts, setAlerts] = useState(false);
+  useEffect(() => { if (typeof window !== "undefined" && "Notification" in window) setAlerts(Notification.permission === "granted"); }, []);
+  const enableAlerts = async () => {
+    if (!("Notification" in window)) return;
+    const p = await Notification.requestPermission();
+    setAlerts(p === "granted");
+    if (p === "granted") new Notification("FIOS alerts on", { body: "You'll be told about new trades and stop/target hits while this tab is open." });
+  };
 
   const load = useCallback(async () => {
     try {
@@ -50,6 +59,18 @@ export default function MonitorPage() {
     }
   }, []);
 
+  // fast price feed: every 10 s while NSE is open, every minute otherwise
+  useEffect(() => {
+    let stop = false, timer: ReturnType<typeof setTimeout>;
+    const tick = async () => {
+      try { const l = await getLive((snap.board || []).slice(0, 20).map((b) => b.ticker)); if (!stop) setLive(l); } catch {}
+      if (!stop) timer = setTimeout(tick, live?.market?.open || snap.market?.open ? 10_000 : 60_000);
+    };
+    tick();
+    return () => { stop = true; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snap.generated_at]);
+
   useEffect(() => {
     load();
     const t = setInterval(load, POLL_MS);
@@ -63,10 +84,13 @@ export default function MonitorPage() {
   };
 
   const selected = snap.events.find((e) => e.id === selectedId) || null;
+  const lp = live?.prices || {};
   const tape = [
-    ...(snap.indices || []).filter((i) => i.price != null).map((i) => ({ k: i.name, p: i.price!, c: i.change_pct })),
-    ...(snap.macro || []).filter((m) => m.price != null).map((m) => ({ k: m.label, p: m.price!, c: m.change_pct })),
-  ];
+    ...(snap.indices || []).map((i) => ({ k: i.name, p: lp[i.symbol]?.price ?? i.price, c: lp[i.symbol]?.change_pct ?? i.change_pct })),
+    ...(snap.macro || []).map((m) => ({ k: m.label, p: lp[m.id]?.price ?? m.price, c: lp[m.id]?.change_pct ?? m.change_pct })),
+  ].filter((t): t is { k: string; p: number; c: number | undefined } => t.p != null);
+  const boardLive = snap.board.map((b) => (lp[b.ticker]?.price != null
+    ? { ...b, price: lp[b.ticker].price, change_pct: lp[b.ticker].change_pct ?? b.change_pct } : b));
   const bullish = snap.board.filter((b) => b.bias === "bullish").length;
   const bearish = snap.board.filter((b) => b.bias === "bearish").length;
 
@@ -96,7 +120,13 @@ export default function MonitorPage() {
           <span className="text-accent-green">▲{bullish}</span>
           <span className="text-accent-red">▼{bearish}</span>
           <span className="text-fg-dim hidden sm:inline">{snap.events.length} signals</span>
-          <span className="text-fg-dim hidden lg:inline">upd {ago(snap.generated_at)}</span>
+          <span className="text-fg-dim hidden lg:inline" title="Signals rebuild about every minute (GDELT publishes every 15 min); prices refresh every 10 s while NSE is open">
+            signals {ago(snap.generated_at)} · prices {live ? ago(live.ts) : "–"}
+          </span>
+          {live?.market?.open && <span className="text-accent-green flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-accent-green animate-pulse" />LIVE</span>}
+          <button onClick={enableAlerts} className={alerts ? "text-accent-green" : "text-fg-dim hover:text-fg"} title="Browser alerts for new trades and stop/target hits">
+            {alerts ? "🔔" : "🔕"}
+          </button>
           <button onClick={forceRefresh} disabled={refreshing} className="text-fg-dim hover:text-fg" title="Force a full sweep now">
             {refreshing ? "⟳…" : "⟳"}
           </button>
@@ -170,7 +200,7 @@ export default function MonitorPage() {
         </div>
 
         <div className="lg:col-span-4 min-h-[360px] lg:min-h-0 flex flex-col">
-          <StockRadar rows={snap.board} onPick={setSelectedId} onSimulate={(t) => setMc({ t, h: 5 })} />
+          <StockRadar rows={boardLive} onPick={setSelectedId} onSimulate={(t) => setMc({ t, h: 5 })} />
         </div>
 
         {/* Bottom row */}
