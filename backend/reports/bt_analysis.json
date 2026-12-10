@@ -1,0 +1,870 @@
+{
+ "period": [
+  "2025-12-03",
+  "2026-01-14"
+ ],
+ "days": 30,
+ "train": [
+  "2025-12-03",
+  "2026-01-01"
+ ],
+ "test": [
+  "2026-01-01",
+  "2026-01-14"
+ ],
+ "variants": [
+  "base",
+  "jevsoft"
+ ],
+ "costs": {
+  "1": 0.001,
+  "5": 0.003
+ },
+ "results": {
+  "BUY 1D": {
+   "tested_rule_sets": 0,
+   "current_rules": {
+    "train": {
+     "n": 82,
+     "days": 17,
+     "hit": 0.366,
+     "avg_pct": -0.348,
+     "t_day": -0.96,
+     "days_pos": 0.353
+    },
+    "test": {
+     "n": 41,
+     "days": 10,
+     "hit": 0.39,
+     "avg_pct": -0.12,
+     "t_day": -0.89,
+     "days_pos": 0.4
+    }
+   },
+   "best_on_train": []
+  },
+  "SELL 1D": {
+   "tested_rule_sets": 0,
+   "current_rules": {
+    "train": {
+     "n": 102,
+     "days": 18,
+     "hit": 0.569,
+     "avg_pct": -0.031,
+     "t_day": -0.3,
+     "days_pos": 0.444
+    },
+    "test": {
+     "n": 73,
+     "days": 10,
+     "hit": 0.63,
+     "avg_pct": 0.335,
+     "t_day": 1.87,
+     "days_pos": 0.8
+    }
+   },
+   "best_on_train": []
+  },
+  "BUY 5D": {
+   "tested_rule_sets": 0,
+   "current_rules": {
+    "train": {
+     "n": 28,
+     "days": 12,
+     "hit": 0.429,
+     "avg_pct": -0.064,
+     "t_day": -0.92,
+     "days_pos": 0.25
+    },
+    "test": {
+     "n": 15,
+     "days": 6,
+     "hit": 0.267,
+     "avg_pct": -0.827,
+     "t_day": -2.06,
+     "days_pos": 0.0
+    }
+   },
+   "best_on_train": []
+  },
+  "SELL 5D": {
+   "tested_rule_sets": 0,
+   "current_rules": {
+    "train": {
+     "n": 80,
+     "days": 18,
+     "hit": 0.537,
+     "avg_pct": -0.343,
+     "t_day": -1.32,
+     "days_pos": 0.444
+    },
+    "test": {
+     "n": 63,
+     "days": 10,
+     "hit": 0.825,
+     "avg_pct": 2.352,
+     "t_day": 6.96,
+     "days_pos": 1.0
+    }
+   },
+   "best_on_train": []
+  }
+ },
+ "raw_signal": {
+  "base |net| 0-0.3 bull 1D": {
+   "n": 1652,
+   "days": 30,
+   "hit": 0.479,
+   "avg_pct": 0.002,
+   "t_day": 0.26,
+   "days_pos": 0.6
+  },
+  "base |net| 0-0.3 bear 1D": {
+   "n": 1210,
+   "days": 30,
+   "hit": 0.557,
+   "avg_pct": 0.131,
+   "t_day": 1.6,
+   "days_pos": 0.667
+  },
+  "base |net| 0-0.3 bull 5D": {
+   "n": 1652,
+   "days": 30,
+   "hit": 0.518,
+   "avg_pct": 0.449,
+   "t_day": 2.91,
+   "days_pos": 0.667
+  },
+  "base |net| 0-0.3 bear 5D": {
+   "n": 1210,
+   "days": 30,
+   "hit": 0.527,
+   "avg_pct": 0.095,
+   "t_day": 0.92,
+   "days_pos": 0.567
+  },
+  "base |net| 0.3-0.8 bull 1D": {
+   "n": 468,
+   "days": 28,
+   "hit": 0.464,
+   "avg_pct": -0.069,
+   "t_day": -0.52,
+   "days_pos": 0.536
+  },
+  "base |net| 0.3-0.8 bear 1D": {
+   "n": 369,
+   "days": 30,
+   "hit": 0.569,
+   "avg_pct": 0.172,
+   "t_day": 1.8,
+   "days_pos": 0.6
+  },
+  "base |net| 0.3-0.8 bull 5D": {
+   "n": 468,
+   "days": 28,
+   "hit": 0.419,
+   "avg_pct": -0.235,
+   "t_day": -1.35,
+   "days_pos": 0.429
+  },
+  "base |net| 0.3-0.8 bear 5D": {
+   "n": 369,
+   "days": 30,
+   "hit": 0.656,
+   "avg_pct": 0.918,
+   "t_day": 3.89,
+   "days_pos": 0.733
+  },
+  "base |net| 0.8-99 bull 1D": {
+   "n": 15,
+   "days": 3,
+   "hit": 0.667,
+   "avg_pct": 0.101,
+   "t_day": 0.23,
+   "days_pos": 0.667
+  },
+  "base |net| 0.8-99 bear 1D": {
+   "n": 62,
+   "days": 23,
+   "hit": 0.613,
+   "avg_pct": 0.334,
+   "t_day": 0.01,
+   "days_pos": 0.522
+  },
+  "base |net| 0.8-99 bull 5D": {
+   "n": 15,
+   "days": 3,
+   "hit": 0.6,
+   "avg_pct": 1.112,
+   "t_day": 0.17,
+   "days_pos": 0.333
+  },
+  "base |net| 0.8-99 bear 5D": {
+   "n": 62,
+   "days": 23,
+   "hit": 0.677,
+   "avg_pct": 1.94,
+   "t_day": 1.57,
+   "days_pos": 0.565
+  },
+  "jevsoft |net| 0-0.3 bull 1D": {
+   "n": 1717,
+   "days": 30,
+   "hit": 0.481,
+   "avg_pct": -0.001,
+   "t_day": 0.23,
+   "days_pos": 0.533
+  },
+  "jevsoft |net| 0-0.3 bear 1D": {
+   "n": 1242,
+   "days": 30,
+   "hit": 0.558,
+   "avg_pct": 0.132,
+   "t_day": 1.75,
+   "days_pos": 0.667
+  },
+  "jevsoft |net| 0-0.3 bull 5D": {
+   "n": 1717,
+   "days": 30,
+   "hit": 0.511,
+   "avg_pct": 0.364,
+   "t_day": 2.48,
+   "days_pos": 0.6
+  },
+  "jevsoft |net| 0-0.3 bear 5D": {
+   "n": 1242,
+   "days": 30,
+   "hit": 0.527,
+   "avg_pct": 0.035,
+   "t_day": 0.86,
+   "days_pos": 0.5
+  },
+  "jevsoft |net| 0.3-0.8 bull 1D": {
+   "n": 422,
+   "days": 28,
+   "hit": 0.479,
+   "avg_pct": -0.065,
+   "t_day": -0.64,
+   "days_pos": 0.5
+  },
+  "jevsoft |net| 0.3-0.8 bear 1D": {
+   "n": 318,
+   "days": 30,
+   "hit": 0.597,
+   "avg_pct": 0.188,
+   "t_day": 2.38,
+   "days_pos": 0.667
+  },
+  "jevsoft |net| 0.3-0.8 bull 5D": {
+   "n": 422,
+   "days": 28,
+   "hit": 0.429,
+   "avg_pct": -0.208,
+   "t_day": -0.64,
+   "days_pos": 0.536
+  },
+  "jevsoft |net| 0.3-0.8 bear 5D": {
+   "n": 318,
+   "days": 30,
+   "hit": 0.676,
+   "avg_pct": 1.047,
+   "t_day": 3.72,
+   "days_pos": 0.733
+  },
+  "jevsoft |net| 0.8-99 bull 1D": {
+   "n": 16,
+   "days": 4,
+   "hit": 0.625,
+   "avg_pct": 0.142,
+   "t_day": -0.08,
+   "days_pos": 0.5
+  },
+  "jevsoft |net| 0.8-99 bear 1D": {
+   "n": 61,
+   "days": 20,
+   "hit": 0.623,
+   "avg_pct": 0.31,
+   "t_day": -0.07,
+   "days_pos": 0.5
+  },
+  "jevsoft |net| 0.8-99 bull 5D": {
+   "n": 16,
+   "days": 4,
+   "hit": 0.688,
+   "avg_pct": 1.215,
+   "t_day": 0.44,
+   "days_pos": 0.5
+  },
+  "jevsoft |net| 0.8-99 bear 5D": {
+   "n": 61,
+   "days": 20,
+   "hit": 0.672,
+   "avg_pct": 1.737,
+   "t_day": 1.67,
+   "days_pos": 0.65
+  }
+ },
+ "single_filters": {
+  "BUY 1D confirm=0.5 train": {
+   "n": 58,
+   "days": 17,
+   "hit": 0.328,
+   "avg_pct": -0.464,
+   "t_day": -0.9,
+   "days_pos": 0.353
+  },
+  "BUY 1D confirm=0.5 test": {
+   "n": 25,
+   "days": 9,
+   "hit": 0.32,
+   "avg_pct": -0.395,
+   "t_day": -2.0,
+   "days_pos": 0.333
+  },
+  "BUY 1D confirm=1.0 train": {
+   "n": 74,
+   "days": 17,
+   "hit": 0.338,
+   "avg_pct": -0.379,
+   "t_day": -1.07,
+   "days_pos": 0.353
+  },
+  "BUY 1D confirm=1.0 test": {
+   "n": 33,
+   "days": 10,
+   "hit": 0.333,
+   "avg_pct": -0.219,
+   "t_day": -1.17,
+   "days_pos": 0.4
+  },
+  "BUY 1D confirm=1.5 train": {
+   "n": 80,
+   "days": 17,
+   "hit": 0.362,
+   "avg_pct": -0.352,
+   "t_day": -0.9,
+   "days_pos": 0.353
+  },
+  "BUY 1D confirm=1.5 test": {
+   "n": 36,
+   "days": 10,
+   "hit": 0.389,
+   "avg_pct": -0.122,
+   "t_day": -0.93,
+   "days_pos": 0.5
+  },
+  "BUY 1D gap=0.5 train": {
+   "n": 81,
+   "days": 17,
+   "hit": 0.358,
+   "avg_pct": -0.38,
+   "t_day": -1.05,
+   "days_pos": 0.353
+  },
+  "BUY 1D gap=0.5 test": {
+   "n": 40,
+   "days": 10,
+   "hit": 0.4,
+   "avg_pct": -0.102,
+   "t_day": -0.74,
+   "days_pos": 0.4
+  },
+  "BUY 1D gap=1.0 train": {
+   "n": 82,
+   "days": 17,
+   "hit": 0.366,
+   "avg_pct": -0.348,
+   "t_day": -0.96,
+   "days_pos": 0.353
+  },
+  "BUY 1D gap=1.0 test": {
+   "n": 41,
+   "days": 10,
+   "hit": 0.39,
+   "avg_pct": -0.12,
+   "t_day": -0.89,
+   "days_pos": 0.4
+  },
+  "BUY 1D stale=0.5 train": {
+   "n": 16,
+   "days": 3,
+   "hit": 0.312,
+   "avg_pct": -0.54,
+   "t_day": -0.4,
+   "days_pos": 0.333
+  },
+  "BUY 1D stale=0.5 test": {
+   "n": 4
+  },
+  "BUY 1D stale=0.8 train": {
+   "n": 43,
+   "days": 13,
+   "hit": 0.419,
+   "avg_pct": -0.253,
+   "t_day": -0.13,
+   "days_pos": 0.615
+  },
+  "BUY 1D stale=0.8 test": {
+   "n": 12,
+   "days": 4,
+   "hit": 0.417,
+   "avg_pct": -0.119,
+   "t_day": -0.22,
+   "days_pos": 0.5
+  },
+  "BUY 1D vix=0.8 train": {
+   "n": 82,
+   "days": 17,
+   "hit": 0.366,
+   "avg_pct": -0.348,
+   "t_day": -0.96,
+   "days_pos": 0.353
+  },
+  "BUY 1D vix=0.8 test": {
+   "n": 41,
+   "days": 10,
+   "hit": 0.39,
+   "avg_pct": -0.12,
+   "t_day": -0.89,
+   "days_pos": 0.4
+  },
+  "BUY 1D trend=True train": {
+   "n": 32,
+   "days": 7,
+   "hit": 0.25,
+   "avg_pct": -0.645,
+   "t_day": -0.73,
+   "days_pos": 0.286
+  },
+  "BUY 1D trend=True test": {
+   "n": 21,
+   "days": 5,
+   "hit": 0.429,
+   "avg_pct": 0.096,
+   "t_day": 0.61,
+   "days_pos": 0.6
+  },
+  "SELL 1D confirm=0.5 train": {
+   "n": 79,
+   "days": 18,
+   "hit": 0.582,
+   "avg_pct": -0.057,
+   "t_day": -0.77,
+   "days_pos": 0.444
+  },
+  "SELL 1D confirm=0.5 test": {
+   "n": 53,
+   "days": 10,
+   "hit": 0.66,
+   "avg_pct": 0.375,
+   "t_day": 1.85,
+   "days_pos": 0.7
+  },
+  "SELL 1D confirm=1.0 train": {
+   "n": 92,
+   "days": 18,
+   "hit": 0.576,
+   "avg_pct": -0.047,
+   "t_day": -0.49,
+   "days_pos": 0.444
+  },
+  "SELL 1D confirm=1.0 test": {
+   "n": 62,
+   "days": 10,
+   "hit": 0.645,
+   "avg_pct": 0.37,
+   "t_day": 1.58,
+   "days_pos": 0.7
+  },
+  "SELL 1D confirm=1.5 train": {
+   "n": 100,
+   "days": 18,
+   "hit": 0.58,
+   "avg_pct": -0.026,
+   "t_day": -0.31,
+   "days_pos": 0.444
+  },
+  "SELL 1D confirm=1.5 test": {
+   "n": 67,
+   "days": 10,
+   "hit": 0.657,
+   "avg_pct": 0.393,
+   "t_day": 2.02,
+   "days_pos": 0.8
+  },
+  "SELL 1D gap=0.5 train": {
+   "n": 99,
+   "days": 18,
+   "hit": 0.566,
+   "avg_pct": -0.043,
+   "t_day": -0.32,
+   "days_pos": 0.444
+  },
+  "SELL 1D gap=0.5 test": {
+   "n": 69,
+   "days": 10,
+   "hit": 0.652,
+   "avg_pct": 0.459,
+   "t_day": 2.29,
+   "days_pos": 0.9
+  },
+  "SELL 1D gap=1.0 train": {
+   "n": 102,
+   "days": 18,
+   "hit": 0.569,
+   "avg_pct": -0.031,
+   "t_day": -0.3,
+   "days_pos": 0.444
+  },
+  "SELL 1D gap=1.0 test": {
+   "n": 73,
+   "days": 10,
+   "hit": 0.63,
+   "avg_pct": 0.335,
+   "t_day": 1.87,
+   "days_pos": 0.8
+  },
+  "SELL 1D stale=0.5 train": {
+   "n": 16,
+   "days": 6,
+   "hit": 0.438,
+   "avg_pct": -0.524,
+   "t_day": -2.75,
+   "days_pos": 0.167
+  },
+  "SELL 1D stale=0.5 test": {
+   "n": 18,
+   "days": 3,
+   "hit": 0.778,
+   "avg_pct": 0.289,
+   "t_day": 0.79,
+   "days_pos": 0.667
+  },
+  "SELL 1D stale=0.8 train": {
+   "n": 48,
+   "days": 12,
+   "hit": 0.583,
+   "avg_pct": -0.029,
+   "t_day": 0.14,
+   "days_pos": 0.583
+  },
+  "SELL 1D stale=0.8 test": {
+   "n": 22,
+   "days": 4,
+   "hit": 0.727,
+   "avg_pct": 0.218,
+   "t_day": 0.7,
+   "days_pos": 0.5
+  },
+  "SELL 1D vix=0.8 train": {
+   "n": 102,
+   "days": 18,
+   "hit": 0.569,
+   "avg_pct": -0.031,
+   "t_day": -0.3,
+   "days_pos": 0.444
+  },
+  "SELL 1D vix=0.8 test": {
+   "n": 73,
+   "days": 10,
+   "hit": 0.63,
+   "avg_pct": 0.335,
+   "t_day": 1.87,
+   "days_pos": 0.8
+  },
+  "SELL 1D trend=True train": {
+   "n": 66,
+   "days": 11,
+   "hit": 0.576,
+   "avg_pct": -0.034,
+   "t_day": -0.03,
+   "days_pos": 0.455
+  },
+  "SELL 1D trend=True test": {
+   "n": 36,
+   "days": 5,
+   "hit": 0.528,
+   "avg_pct": -0.009,
+   "t_day": 0.57,
+   "days_pos": 0.6
+  },
+  "BUY 5D confirm=0.5 train": {
+   "n": 22,
+   "days": 11,
+   "hit": 0.409,
+   "avg_pct": -0.203,
+   "t_day": -1.0,
+   "days_pos": 0.273
+  },
+  "BUY 5D confirm=0.5 test": {
+   "n": 3
+  },
+  "BUY 5D confirm=1.0 train": {
+   "n": 27,
+   "days": 12,
+   "hit": 0.407,
+   "avg_pct": -0.207,
+   "t_day": -1.08,
+   "days_pos": 0.25
+  },
+  "BUY 5D confirm=1.0 test": {
+   "n": 8,
+   "days": 4,
+   "hit": 0.25,
+   "avg_pct": -0.265,
+   "t_day": -1.36,
+   "days_pos": 0.25
+  },
+  "BUY 5D confirm=1.5 train": {
+   "n": 28,
+   "days": 12,
+   "hit": 0.429,
+   "avg_pct": -0.064,
+   "t_day": -0.92,
+   "days_pos": 0.25
+  },
+  "BUY 5D confirm=1.5 test": {
+   "n": 11,
+   "days": 5,
+   "hit": 0.273,
+   "avg_pct": -0.418,
+   "t_day": -1.98,
+   "days_pos": 0.2
+  },
+  "BUY 5D gap=0.5 train": {
+   "n": 28,
+   "days": 12,
+   "hit": 0.429,
+   "avg_pct": -0.064,
+   "t_day": -0.92,
+   "days_pos": 0.25
+  },
+  "BUY 5D gap=0.5 test": {
+   "n": 15,
+   "days": 6,
+   "hit": 0.267,
+   "avg_pct": -0.827,
+   "t_day": -2.06,
+   "days_pos": 0.0
+  },
+  "BUY 5D gap=1.0 train": {
+   "n": 28,
+   "days": 12,
+   "hit": 0.429,
+   "avg_pct": -0.064,
+   "t_day": -0.92,
+   "days_pos": 0.25
+  },
+  "BUY 5D gap=1.0 test": {
+   "n": 15,
+   "days": 6,
+   "hit": 0.267,
+   "avg_pct": -0.827,
+   "t_day": -2.06,
+   "days_pos": 0.0
+  },
+  "BUY 5D stale=0.5 train": {
+   "n": 5,
+   "days": 2,
+   "hit": 0.6,
+   "avg_pct": 0.228,
+   "t_day": 0.0,
+   "days_pos": 0.5
+  },
+  "BUY 5D stale=0.5 test": {
+   "n": 1
+  },
+  "BUY 5D stale=0.8 train": {
+   "n": 20,
+   "days": 9,
+   "hit": 0.45,
+   "avg_pct": 0.019,
+   "t_day": -0.74,
+   "days_pos": 0.222
+  },
+  "BUY 5D stale=0.8 test": {
+   "n": 6,
+   "days": 3,
+   "hit": 0.167,
+   "avg_pct": -1.44,
+   "t_day": -1.6,
+   "days_pos": 0.0
+  },
+  "BUY 5D vix=0.8 train": {
+   "n": 28,
+   "days": 12,
+   "hit": 0.429,
+   "avg_pct": -0.064,
+   "t_day": -0.92,
+   "days_pos": 0.25
+  },
+  "BUY 5D vix=0.8 test": {
+   "n": 15,
+   "days": 6,
+   "hit": 0.267,
+   "avg_pct": -0.827,
+   "t_day": -2.06,
+   "days_pos": 0.0
+  },
+  "BUY 5D trend=True train": {
+   "n": 11,
+   "days": 4,
+   "hit": 0.636,
+   "avg_pct": 0.239,
+   "t_day": -0.44,
+   "days_pos": 0.5
+  },
+  "BUY 5D trend=True test": {
+   "n": 9,
+   "days": 3,
+   "hit": 0.333,
+   "avg_pct": -0.326,
+   "t_day": -8.83,
+   "days_pos": 0.0
+  },
+  "SELL 5D confirm=0.5 train": {
+   "n": 62,
+   "days": 18,
+   "hit": 0.581,
+   "avg_pct": -0.104,
+   "t_day": -0.5,
+   "days_pos": 0.556
+  },
+  "SELL 5D confirm=0.5 test": {
+   "n": 47,
+   "days": 10,
+   "hit": 0.83,
+   "avg_pct": 2.379,
+   "t_day": 5.28,
+   "days_pos": 1.0
+  },
+  "SELL 5D confirm=1.0 train": {
+   "n": 71,
+   "days": 18,
+   "hit": 0.521,
+   "avg_pct": -0.407,
+   "t_day": -1.5,
+   "days_pos": 0.389
+  },
+  "SELL 5D confirm=1.0 test": {
+   "n": 57,
+   "days": 10,
+   "hit": 0.825,
+   "avg_pct": 2.387,
+   "t_day": 6.46,
+   "days_pos": 1.0
+  },
+  "SELL 5D confirm=1.5 train": {
+   "n": 79,
+   "days": 18,
+   "hit": 0.532,
+   "avg_pct": -0.377,
+   "t_day": -1.39,
+   "days_pos": 0.444
+  },
+  "SELL 5D confirm=1.5 test": {
+   "n": 60,
+   "days": 10,
+   "hit": 0.833,
+   "avg_pct": 2.421,
+   "t_day": 6.38,
+   "days_pos": 1.0
+  },
+  "SELL 5D gap=0.5 train": {
+   "n": 80,
+   "days": 18,
+   "hit": 0.537,
+   "avg_pct": -0.343,
+   "t_day": -1.32,
+   "days_pos": 0.444
+  },
+  "SELL 5D gap=0.5 test": {
+   "n": 60,
+   "days": 10,
+   "hit": 0.85,
+   "avg_pct": 2.517,
+   "t_day": 7.08,
+   "days_pos": 1.0
+  },
+  "SELL 5D gap=1.0 train": {
+   "n": 80,
+   "days": 18,
+   "hit": 0.537,
+   "avg_pct": -0.343,
+   "t_day": -1.32,
+   "days_pos": 0.444
+  },
+  "SELL 5D gap=1.0 test": {
+   "n": 63,
+   "days": 10,
+   "hit": 0.825,
+   "avg_pct": 2.352,
+   "t_day": 6.96,
+   "days_pos": 1.0
+  },
+  "SELL 5D stale=0.5 train": {
+   "n": 16,
+   "days": 7,
+   "hit": 0.438,
+   "avg_pct": -0.828,
+   "t_day": -0.76,
+   "days_pos": 0.429
+  },
+  "SELL 5D stale=0.5 test": {
+   "n": 15,
+   "days": 2,
+   "hit": 0.867,
+   "avg_pct": 2.419,
+   "t_day": 0.0,
+   "days_pos": 1.0
+  },
+  "SELL 5D stale=0.8 train": {
+   "n": 39,
+   "days": 11,
+   "hit": 0.462,
+   "avg_pct": -0.445,
+   "t_day": -0.83,
+   "days_pos": 0.545
+  },
+  "SELL 5D stale=0.8 test": {
+   "n": 19,
+   "days": 4,
+   "hit": 0.842,
+   "avg_pct": 2.341,
+   "t_day": 2.85,
+   "days_pos": 1.0
+  },
+  "SELL 5D vix=0.8 train": {
+   "n": 80,
+   "days": 18,
+   "hit": 0.537,
+   "avg_pct": -0.343,
+   "t_day": -1.32,
+   "days_pos": 0.444
+  },
+  "SELL 5D vix=0.8 test": {
+   "n": 63,
+   "days": 10,
+   "hit": 0.825,
+   "avg_pct": 2.352,
+   "t_day": 6.96,
+   "days_pos": 1.0
+  },
+  "SELL 5D trend=True train": {
+   "n": 49,
+   "days": 10,
+   "hit": 0.571,
+   "avg_pct": -0.239,
+   "t_day": -0.77,
+   "days_pos": 0.5
+  },
+  "SELL 5D trend=True test": {
+   "n": 30,
+   "days": 5,
+   "hit": 0.733,
+   "avg_pct": 1.567,
+   "t_day": 3.34,
+   "days_pos": 1.0
+  }
+ }
+}
