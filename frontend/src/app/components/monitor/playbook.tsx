@@ -38,7 +38,6 @@ function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: numb
       {c.open_condition && <div className="mt-1 text-[10px]" style={{ color: AMBER }}>⏰ 09:15 check: {c.open_condition.text}</div>}
       <div className="mt-1 flex flex-wrap gap-x-3 text-[9px] text-fg-dim">
         <Record r={c.record} />
-        {c.jev_p != null && <span title="Jev's probability that this trade beats the Nifty">Jev {Math.round(c.jev_p * 100)}%</span>}
         <span className="truncate">{c.drivers[0]}</span>
       </div>
       {c.headlines[0] && <div className="mt-0.5 text-[9px] text-fg-muted truncate">“{c.headlines[0]}”</div>}

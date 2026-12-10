@@ -1,20 +1,25 @@
 {
  "period": [
   "2025-12-03",
-  "2026-02-18"
+  "2026-12-09"
  ],
  "train": [
   "2025-12-03",
-  "2026-01-23"
+  "2026-08-07"
  ],
  "test": [
-  "2026-01-23",
-  "2026-02-18"
+  "2026-08-07",
+  "2026-12-09"
  ],
- "variant": "base",
- "jev_mode": "",
+ "variant": "jevsoft",
+ "jev_mode": "soft",
  "variant_scores": {
-  "base": 0.0
+  "base": 4.68,
+  "hl2": 4.86,
+  "hl8": 2.88,
+  "jev": 5.27,
+  "jevdir": 5.8,
+  "jevsoft": 5.96
  },
  "costs": {
   "1": 0.001,
@@ -23,48 +28,48 @@
  "calls": {
   "BUY 1D": {
    "rule": {
-    "min_net": 0.3,
+    "min_net": 0.5,
     "confirm": null,
     "gap": 0.5,
     "stale": null,
-    "vix": null,
+    "vix": 0.8,
     "trend": false,
     "jev_trade": null
    },
-   "robust_train_t": -1.07,
+   "robust_train_t": 0.62,
    "train_halves": [
     {
-     "n": 69,
-     "days": 15,
-     "hit": 0.391,
-     "avg_pct": -0.352,
-     "t_day": -0.89,
-     "days_pos": 0.333
+     "n": 78,
+     "days": 26,
+     "hit": 0.423,
+     "avg_pct": -0.108,
+     "t_day": 0.62,
+     "days_pos": 0.5
     },
     {
-     "n": 75,
-     "days": 17,
-     "hit": 0.36,
-     "avg_pct": -0.172,
-     "t_day": -1.07,
-     "days_pos": 0.353
+     "n": 117,
+     "days": 34,
+     "hit": 0.513,
+     "avg_pct": 0.178,
+     "t_day": 1.75,
+     "days_pos": 0.618
     }
    ],
    "train": {
-    "n": 144,
-    "days": 32,
-    "hit": 0.375,
-    "avg_pct": -0.259,
-    "t_day": -1.41,
-    "days_pos": 0.344
+    "n": 195,
+    "days": 60,
+    "hit": 0.477,
+    "avg_pct": 0.063,
+    "t_day": 1.74,
+    "days_pos": 0.567
    },
    "test": {
-    "n": 59,
-    "days": 16,
-    "hit": 0.475,
-    "avg_pct": 0.007,
-    "t_day": 0.96,
-    "days_pos": 0.562
+    "n": 300,
+    "days": 69,
+    "hit": 0.477,
+    "avg_pct": -0.048,
+    "t_day": 0.08,
+    "days_pos": 0.522
    },
    "tradable": false,
    "verdict": "no edge out of sample"
@@ -73,46 +78,94 @@
    "rule": {
     "min_net": 0.3,
     "confirm": null,
-    "gap": 0.5,
+    "gap": null,
     "stale": null,
     "vix": null,
-    "trend": true,
+    "trend": false,
     "jev_trade": null
    },
-   "robust_train_t": -0.37,
+   "robust_train_t": 1.35,
    "train_halves": [
     {
-     "n": 57,
-     "days": 9,
-     "hit": 0.579,
-     "avg_pct": -0.062,
-     "t_day": -0.37,
-     "days_pos": 0.444
+     "n": 521,
+     "days": 80,
+     "hit": 0.539,
+     "avg_pct": 0.119,
+     "t_day": 1.45,
+     "days_pos": 0.588
     },
     {
-     "n": 66,
-     "days": 12,
-     "hit": 0.576,
-     "avg_pct": 0.214,
-     "t_day": 1.57,
-     "days_pos": 0.583
+     "n": 458,
+     "days": 76,
+     "hit": 0.522,
+     "avg_pct": 0.068,
+     "t_day": 1.35,
+     "days_pos": 0.579
     }
    ],
    "train": {
-    "n": 123,
-    "days": 21,
-    "hit": 0.577,
-    "avg_pct": 0.086,
-    "t_day": 0.97,
-    "days_pos": 0.524
+    "n": 979,
+    "days": 156,
+    "hit": 0.531,
+    "avg_pct": 0.095,
+    "t_day": 1.98,
+    "days_pos": 0.583
    },
    "test": {
-    "n": 32,
-    "days": 6,
-    "hit": 0.688,
-    "avg_pct": 0.664,
-    "t_day": 2.17,
-    "days_pos": 0.667
+    "n": 717,
+    "days": 83,
+    "hit": 0.547,
+    "avg_pct": 0.129,
+    "t_day": 1.5,
+    "days_pos": 0.614
+   },
+   "tradable": true,
+   "verdict": "proven"
+  },
+  "BUY 5D": {
+   "rule": {
+    "min_net": 0.3,
+    "confirm": 1.5,
+    "gap": null,
+    "stale": null,
+    "vix": null,
+    "trend": false,
+    "jev_trade": null
+   },
+   "robust_train_t": 1.26,
+   "train_halves": [
+    {
+     "n": 134,
+     "days": 47,
+     "hit": 0.493,
+     "avg_pct": 0.271,
+     "t_day": 1.38,
+     "days_pos": 0.532
+    },
+    {
+     "n": 155,
+     "days": 49,
+     "hit": 0.51,
+     "avg_pct": 0.288,
+     "t_day": 1.26,
+     "days_pos": 0.51
+    }
+   ],
+   "train": {
+    "n": 289,
+    "days": 96,
+    "hit": 0.502,
+    "avg_pct": 0.28,
+    "t_day": 1.87,
+    "days_pos": 0.521
+   },
+   "test": {
+    "n": 230,
+    "days": 61,
+    "hit": 0.443,
+    "avg_pct": 0.305,
+    "t_day": 1.44,
+    "days_pos": 0.541
    },
    "tradable": false,
    "verdict": "no edge out of sample"
@@ -120,47 +173,47 @@
   "SELL 5D": {
    "rule": {
     "min_net": 0.3,
-    "confirm": null,
-    "gap": null,
+    "confirm": 0.5,
+    "gap": 0.5,
     "stale": null,
-    "vix": null,
+    "vix": 0.8,
     "trend": true,
     "jev_trade": null
    },
-   "robust_train_t": -1.0,
+   "robust_train_t": 2.73,
    "train_halves": [
     {
-     "n": 45,
-     "days": 8,
-     "hit": 0.556,
-     "avg_pct": -0.264,
-     "t_day": -1.0,
-     "days_pos": 0.5
+     "n": 139,
+     "days": 29,
+     "hit": 0.655,
+     "avg_pct": 1.02,
+     "t_day": 2.73,
+     "days_pos": 0.655
     },
     {
-     "n": 67,
-     "days": 12,
-     "hit": 0.582,
-     "avg_pct": 0.56,
-     "t_day": 1.62,
-     "days_pos": 0.667
+     "n": 90,
+     "days": 24,
+     "hit": 0.7,
+     "avg_pct": 1.016,
+     "t_day": 3.53,
+     "days_pos": 0.75
     }
    ],
    "train": {
-    "n": 112,
-    "days": 20,
-    "hit": 0.571,
-    "avg_pct": 0.229,
-    "t_day": 0.79,
-    "days_pos": 0.6
+    "n": 229,
+    "days": 53,
+    "hit": 0.672,
+    "avg_pct": 1.018,
+    "t_day": 4.39,
+    "days_pos": 0.698
    },
    "test": {
-    "n": 38,
-    "days": 5,
-    "hit": 0.5,
-    "avg_pct": -2.009,
-    "t_day": -0.43,
-    "days_pos": 0.6
+    "n": 253,
+    "days": 46,
+    "hit": 0.474,
+    "avg_pct": -0.167,
+    "t_day": 0.23,
+    "days_pos": 0.522
    },
    "tradable": false,
    "verdict": "no edge out of sample"

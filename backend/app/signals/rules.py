@@ -52,7 +52,10 @@ def check(action: str, horizon: int, f: dict) -> dict:
     """
     ct = call_type(action, horizon)
     rule = (config().get("calls") or {}).get(ct or "")
-    if not ct or not rule:
+    if not ct:
+        return {"tradable": False, "blocked_by": ["simulation sees no edge after volatility (HOLD)"],
+                "open_condition": None, "rule": None}
+    if not rule:
         return {"tradable": False, "blocked_by": ["no tested rule for this call type"], "open_condition": None,
                 "rule": None}
     side = 1 if ct.startswith("BUY") else -1

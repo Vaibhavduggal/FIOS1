@@ -30,8 +30,8 @@ function TrackStrip() {
   if (!tr?.calls) return null;
   return (
     <div className="px-3 py-1.5 border-b border-[#171a25] text-[9px] font-mono text-fg-dim flex flex-wrap gap-x-3 gap-y-0.5"
-      title={`Walk-forward backtest on real NSE prices, ${tr.period[0]} to ${tr.period[1]} (${tr.trading_days} trading days, ${tr.stock_days} stock-days). Hit = call direction matched the stock's move relative to the Nifty.`}>
-      <span className="text-fg-muted">Backtest {tr.trading_days}d:</span>
+      title={`Year-long walk-forward backtest on real NSE prices. Rules were chosen on the first 8 months; these numbers are the last 4 months (${tr.period[0]} to ${tr.period[1]}), which the rules never saw. Hit = beat the Nifty from the open, after costs.`}>
+      <span className="text-fg-muted">Backtest (unseen 4 mo):</span>
       {Object.entries(tr.calls).map(([k, v]) => (
         <span key={k} style={{ color: v.verdict === "reliable" ? GREEN : undefined }}>
           {k} {Math.round(v.hit * 100)}% <span className="text-fg-dim">({v.n})</span>

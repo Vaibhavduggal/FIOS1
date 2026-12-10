@@ -41,6 +41,21 @@ _TRACK_PATH = Path(__file__).with_name("data") / "track_record.json"
 
 
 def track_record() -> dict:
+    """Year-long walk-forward record per call type, from data/rules.json (test = unseen last third)."""
+    from app.signals import rules
+
+    cfg = rules.config()
+    if cfg.get("calls"):
+        calls = {}
+        for k, v in cfg["calls"].items():
+            t = v.get("test") or {}
+            calls[k] = {"n": t.get("n", 0), "hit": t.get("hit", 0), "avg_pct": t.get("avg_pct", 0),
+                        "t": t.get("t_day"), "days_positive": t.get("days_pos"),
+                        "verdict": "reliable" if v.get("tradable") else "unproven", "rule": v.get("rule")}
+        days = cfg.get("test", [None, None])
+        return {"period": days, "trading_days": None, "stock_days": None, "full_period": cfg.get("period"),
+                "benchmark": "Nifty 50, from the open, after costs", "variant": cfg.get("variant"),
+                "calls": calls, "note": cfg.get("note")}
     try:
         return json.loads(_TRACK_PATH.read_text())
     except Exception:  # noqa: BLE001
