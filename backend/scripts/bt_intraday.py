@@ -53,7 +53,6 @@ def main() -> None:
     nxt = {news_days[i]: news_days[i + 1] for i in range(len(news_days) - 1)}
     weighers, _ = make_jev_weigh()
     weigh = weighers["jevsoft"]
-    daily = {}
     px_cache: dict[str, dict] = {}
     vix = json.loads((ROOT / "cache/prices/_INDIAVIX.json").read_text())
     vdays = sorted(vix)
