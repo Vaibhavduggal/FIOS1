@@ -17,7 +17,7 @@ const MonitorGlobe = dynamic(() => import("@/app/components/MonitorGlobe"), { ss
 const POLL_MS = 20000;
 const EMPTY: Snapshot = { generated_at: null, status: "connecting", events: [], board: [] };
 
-const SOURCE_LABEL: Record<string, string> = { gdelt: "GDELT", news: "NEWS", x: "X", market: "MKT", ai_briefs: "AI" };
+const SOURCE_LABEL: Record<string, string> = { gdelt: "GDELT", news: "NEWS", x: "X", market: "MKT", ai_briefs: "AI", intel: "INTEL", satellite: "SAT", jev: "JEV" };
 
 export default function MonitorPage() {
   const [snap, setSnap] = useState<Snapshot>(EMPTY);

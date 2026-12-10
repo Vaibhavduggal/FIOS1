@@ -17,7 +17,7 @@ import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 
-from app.signals import jev, llm, market, outlook, physical, sources
+from app.signals import intel, jev, llm, market, outlook, physical, sources
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, detect, expand_signals, stock_board
 from app.signals.store import Store
@@ -53,11 +53,15 @@ class SignalRunner:
                           "detail": "free model via OpenRouter/Groq" if llm.enabled() else "set OPENROUTER_API_KEY (free) to enable"},
             "jev": {"ok": jev.enabled() or None, "last": None, "every": "on refresh",
                     "detail": "Jev headline checks" if jev.enabled() else "set TYPESAFE_API_KEY to enable"},
+            "intel": {"ok": None, "last": None, "every": "15 min",
+                      "detail": "Polymarket odds, USGS quakes, military flights (adsb.lol), CFTC positioning"},
             "satellite": {"ok": None, "last": None, "every": "30 min",
                           "detail": "NASA FIRMS fires, IMF PortWatch ship counts, GDACS disasters, Open-Meteo weather"},
         }
         self.physical: dict = {"layers": {}, "status": {}}
         self.outlook: dict = {}
+        self.feed_status: dict = {}
+        self.intel: dict = {"layers": {}, "status": {}}
         self._next: dict[str, float] = {}
         self._task: asyncio.Task | None = None
         self._lock = asyncio.Lock()
@@ -171,13 +175,18 @@ class SignalRunner:
     async def _poll_news(self) -> None:
         try:
             window = "1h" if self.store.get("news_backfilled") else "12h"
-            items = await sources.fetch_google_news(window=window)
+            (items, (direct, feed_status)) = await asyncio.gather(
+                sources.fetch_google_news(window=window), sources.fetch_direct_feeds())
+            items = items + direct
+            self.feed_status = feed_status
             self.store.set("news_backfilled", True)
             # de-dupe the headline buffer on re-poll
             known = {h["url"] for h in self.headlines}
             fresh = [i for i in items if i.url not in known]
             m, s = self._ingest(fresh, "news")
-            self._mark("news", True, f"{len(items)} headlines, {len(fresh)} new, {m} market-relevant")
+            live_feeds = sum(1 for v in feed_status.values() if isinstance(v, int))
+            self._mark("news", True, f"{len(items)} headlines ({live_feeds}/{len(feed_status)} direct feeds), "
+                                     f"{len(fresh)} new, {m} market-relevant")
         except Exception as e:  # noqa: BLE001
             self._mark("news", False, str(e)[:200])
 
@@ -323,6 +332,7 @@ class SignalRunner:
         items = self.store.recent_items(36)
         phys_task = asyncio.create_task(asyncio.wait_for(
             physical.fetch_all(), timeout=float(os.environ.get("SIGNALS_PHYSICAL_SEC", "25"))))
+        intel_task = asyncio.create_task(asyncio.wait_for(intel.fetch_all(), timeout=20))
         weigh = None
         try:
             weigh = await jev.weigher(items, datetime.now(timezone.utc))
@@ -340,7 +350,15 @@ class SignalRunner:
         except Exception as e:  # noqa: BLE001
             logger.warning("physical feeds failed: %s", e)
             self._mark("satellite", False, str(e)[:120])
-        items = list(items) + list(self.physical.get("items", []))
+        try:
+            self.intel = await intel_task
+            st = self.intel.get("status", {})
+            ok = [k for k, v in st.items() if v.get("ok")]
+            self._mark("intel", bool(ok), f"{len(ok)}/{len(st)} feeds live, {len(self.intel.get('items', []))} alerts")
+        except Exception as e:  # noqa: BLE001
+            logger.warning("intel feeds failed: %s", e)
+            self._mark("intel", False, str(e)[:120])
+        items = list(items) + list(self.physical.get("items", [])) + list(self.intel.get("items", []))
         # proven commodity outlooks (gold, crude, ...) feed the stocks they move
         try:
             if self.snapshot.get("events"):
@@ -376,7 +394,7 @@ class SignalRunner:
             await self._update_briefs(events)
         except Exception as e:  # noqa: BLE001
             logger.warning("brief update failed: %s", e)
-        sat_only = {e.id for e in events if e.items and all(i.get("source") in ("satellite", "outlook") for i in e.items)}
+        sat_only = {e.id for e in events if e.items and all(i.get("source") in ("satellite", "outlook", "intel") for i in e.items)}
         for row in board:
             tot = sum(abs(e["score"]) for e in row["events"]) or 1
             row["satellite_share"] = round(sum(abs(e["score"]) for e in row["events"] if e["event_id"] in sat_only) / tot, 3)
@@ -426,6 +444,8 @@ class SignalRunner:
             "conflicts": self.store.recent_conflicts(24, 500),
             "sources": self.status,
             "physical": {"layers": self.physical.get("layers", {}), "status": self.physical.get("status", {})},
+            "intel": {"layers": self.intel.get("layers", {}), "status": self.intel.get("status", {})},
+            "feeds": self.feed_status,
             "counts": {"items_36h": len(items), "events": len(events), "drivers": len(DRIVERS)},
             "status": "live",
         }

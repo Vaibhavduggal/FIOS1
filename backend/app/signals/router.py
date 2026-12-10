@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from app.signals import ledger, market, montecarlo, outlook, physical, playbook, rules
+from app.signals import intel, ledger, market, montecarlo, outlook, physical, playbook, rules
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, expand_signals, simulate
 from app.signals.geo import locate
@@ -152,6 +152,19 @@ async def outlook_route():
     momentum, dollar/yields and satellite oil flows, read together by Jev, plus the stocks each moves."""
     snap = await _live_snapshot()
     return await outlook.build(snap)
+
+
+@router.get("/intel")
+async def intel_route():
+    """Prediction markets, earthquakes, military flights, CFTC positioning, and direct news feed health."""
+    data = await intel.fetch_all()
+    feeds = (get_runner().snapshot or {}).get("feeds")
+    if not feeds:
+        from app.signals import sources
+
+        _, feeds = await sources.fetch_direct_feeds()
+    return {"layers": data.get("layers", {}), "status": data.get("status", {}), "feeds": feeds,
+            "alerts": [{"title": i.title, "hits": (i.extra or {}).get("hits")} for i in data.get("items", [])]}
 
 
 @router.get("/rules")

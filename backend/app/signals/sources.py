@@ -17,6 +17,7 @@ import csv
 import hashlib
 import html
 import io
+import asyncio
 import logging
 import os
 import re
@@ -323,7 +324,7 @@ NEWS_QUERIES = [
 ]
 
 
-def parse_rss(xml_text: str, query: str = "") -> list[Item]:
+def parse_rss(xml_text: str, query: str = "", publisher_override: str = "", cred_override: float | None = None) -> list[Item]:
     import feedparser
 
     feed = feedparser.parse(xml_text)
@@ -332,12 +333,14 @@ def parse_rss(xml_text: str, query: str = "") -> list[Item]:
         raw_title = html.unescape((e.get("title") or "").strip())
         if not raw_title:
             continue
-        publisher = ""
+        publisher = publisher_override
         src = e.get("source")
-        if src and hasattr(src, "get"):
+        if not publisher and src and hasattr(src, "get"):
             publisher = (src.get("title") or "").strip()
         title = raw_title
-        if publisher and raw_title.endswith(f" - {publisher}"):
+        if publisher_override:
+            pass
+        elif publisher and raw_title.endswith(f" - {publisher}"):
             title = raw_title[: -len(publisher) - 3].strip()
         elif " - " in raw_title and not publisher:
             title, publisher = raw_title.rsplit(" - ", 1)
@@ -353,6 +356,8 @@ def parse_rss(xml_text: str, query: str = "") -> list[Item]:
         cred = 0.9 if (pl in TRUSTED_PUBLISHERS or dom.endswith(OFFICIAL_DOMAINS)) else 0.6
         if dom.endswith(OFFICIAL_DOMAINS) or pl in ("press information bureau", "pib", "reserve bank of india", "sebi"):
             cred = 1.0
+        if cred_override is not None:
+            cred = cred_override
         geo = locate(title)
         items.append(Item(
             source="news", title=title, url=e.get("link", ""), published=pub, domain=dom,
@@ -380,6 +385,45 @@ async def fetch_google_news(queries: list[str] | None = None, window: str = "1h"
             except Exception as e:  # noqa: BLE001
                 logger.warning("Google News query failed (%s): %s", q, e)
         return out
+    finally:
+        if own:
+            await client.aclose()
+
+
+# Direct publisher feeds (World Monitor-style tiered sources): faster than waiting for Google News
+# to index them. (publisher, url, credibility tier)
+DIRECT_FEEDS = [
+    ("Economic Times Markets", "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms", 0.9),
+    ("Mint Markets", "https://www.livemint.com/rss/markets", 0.9),
+    ("Business Standard Markets", "https://www.business-standard.com/rss/markets-106.rss", 0.9),
+    ("Moneycontrol", "https://www.moneycontrol.com/rss/marketreports.xml", 0.85),
+    ("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", 0.9),
+    ("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", 0.9),
+    ("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml", 0.8),
+    ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html", 0.85),
+]
+
+
+async def fetch_direct_feeds(client: httpx.AsyncClient | None = None, max_age_h: float = 12) -> tuple[list[Item], dict]:
+    """All DIRECT_FEEDS concurrently. Returns (items, {publisher: count or error})."""
+    own = client is None
+    client = client or _client()
+    status: dict = {}
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=max_age_h)
+
+    async def one(name, url, cred):
+        try:
+            r = await client.get(url, headers={"User-Agent": "Mozilla/5.0 (FIOS market monitor)"})
+            r.raise_for_status()
+            its = [i for i in parse_rss(r.text, name, publisher_override=name, cred_override=cred) if i.published >= cutoff]
+            status[name] = len(its)
+            return its
+        except Exception as e:  # noqa: BLE001
+            status[name] = f"error: {str(e)[:60]}"
+            return []
+    try:
+        res = await asyncio.gather(*[one(*f) for f in DIRECT_FEEDS])
+        return [i for r in res for i in r], status
     finally:
         if own:
             await client.aclose()
