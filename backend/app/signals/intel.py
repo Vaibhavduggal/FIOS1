@@ -21,7 +21,7 @@ import logging
 import re
 import statistics
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 import httpx
 
@@ -172,21 +172,29 @@ def surge_signals(counts: dict[str, int], history: dict[str, list[int]]) -> tupl
     return items, rows
 
 
+_mil_hist: tuple[float, dict] | None = None
+
+
 async def military(client: httpx.AsyncClient) -> tuple[list[Item], list[dict]]:
     from app.signals import ledger  # persistent store for the hotspot baselines
 
     r = await client.get("https://api.adsb.lol/v2/mil")
     r.raise_for_status()
     counts = count_hotspots(r.json().get("ac", []))
-    try:
-        hist = await ledger._get("intel/mil_history.json") or {}
-    except Exception:  # noqa: BLE001
-        hist = {}
+    # The baseline lives in Blob storage, whose free plan allows ~2,000 writes and ~10,000 reads a
+    # month: read it once per instance (re-read every 2 h), add one sample every 2 h (14 days kept).
+    global _mil_hist
+    if _mil_hist is None or time.time() - _mil_hist[0] > 7200:
+        try:
+            _mil_hist = (time.time(), await ledger._get("intel/mil_history.json") or {})
+        except Exception:  # noqa: BLE001
+            _mil_hist = (time.time(), (_mil_hist or (0, {}))[1])
+    hist = _mil_hist[1]
     items, rows = surge_signals(counts, hist)
     last = hist.get("_last")
-    if not last or time.time() - last > 1800:  # one sample per 30 min, 14 days kept
+    if not last or time.time() - last > 7200:
         for k, n in counts.items():
-            hist[k] = (hist.get(k, []) + [n])[-672:]
+            hist[k] = (hist.get(k, []) + [n])[-168:]
         hist["_last"] = time.time()
         try:
             await ledger._put("intel/mil_history.json", hist)

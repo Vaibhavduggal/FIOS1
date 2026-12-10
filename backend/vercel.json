@@ -1,8 +1,26 @@
 {
-  "functions": { "api/index.py": { "maxDuration": 60 } },
-  "crons": [
-    { "path": "/api/signals/ledger/record", "schedule": "30 2 * * 1-5" },
-    { "path": "/api/signals/ledger/record", "schedule": "40 3 * * 1-5" }
-  ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+ "functions": {
+  "api/index.py": {
+   "maxDuration": 60
+  }
+ },
+ "crons": [
+  {
+   "path": "/api/signals/ledger/record",
+   "schedule": "30 2 * * 1-5"
+  },
+  {
+   "path": "/api/signals/ledger/record",
+   "schedule": "40 3 * * 1-5"
+  }
+ ],
+ "rewrites": [
+  {
+   "source": "/(.*)",
+   "destination": "/api/index"
+  }
+ ],
+ "regions": [
+  "bom1"
+ ]
 }

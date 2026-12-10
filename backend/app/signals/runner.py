@@ -65,6 +65,7 @@ class SignalRunner:
         self._next: dict[str, float] = {}
         self._task: asyncio.Task | None = None
         self._lock = asyncio.Lock()
+        self._refresh: asyncio.Future | None = None
         self.betas: dict = self.store.get("betas", {}) or {}
         self.macro_quotes: dict = {}
         self.index_quotes: dict = {}
@@ -119,18 +120,37 @@ class SignalRunner:
             return None
 
     async def ensure_fresh(self, max_age: float) -> dict:
-        """Serverless mode: no background loop, so refresh on request when stale."""
+        """Serverless mode: no background loop, so refresh on request when stale.
+
+        Single-flight: one refresh at a time, shared by every request that arrives meanwhile (the
+        dashboard asks for several endpoints at once; each used to start its own full refresh, which
+        hammered Google News into 429s and pushed requests past Vercel's 60 s limit). A request that
+        already has a snapshot waits a few seconds for the refresh, then gets the previous snapshot."""
         age = self.age_seconds()
         if age is not None and age < max_age:
             return self.snapshot
-        if self._lock.locked() and age is not None:
-            return self.snapshot  # someone is already refreshing; serve what we have
-        await self.cycle()
+        t = self._refresh
+        if t is None or t.done():
+            t = self._refresh = asyncio.ensure_future(self.cycle())
+        try:
+            if age is None:
+                await asyncio.shield(t)
+            else:
+                await asyncio.wait_for(asyncio.shield(t), timeout=float(os.getenv("SIGNALS_WAIT_SEC", "8")))
+        except asyncio.TimeoutError:
+            pass  # serve the previous snapshot; the refresh keeps going
+        except Exception as e:  # noqa: BLE001
+            logger.error("refresh failed: %s", e, exc_info=True)
         return self.snapshot
 
     # ── one cycle ──
     async def cycle(self, force: bool = False) -> dict:
+        """Everything independent runs at once, each with a hard time limit, so a cold refresh stays
+        well under the 60 s serverless limit (ingest ~25 s, then ~15 s of scoring)."""
         async with self._lock:
+            phys_task = asyncio.create_task(asyncio.wait_for(
+                physical.fetch_all(), timeout=float(os.environ.get("SIGNALS_PHYSICAL_SEC", "22"))))
+            intel_task = asyncio.create_task(asyncio.wait_for(intel.fetch_all(), timeout=18))
             tasks = []
             if force or self._due("news", self._news_min()):
                 tasks.append(self._poll_news())
@@ -138,13 +158,17 @@ class SignalRunner:
                 tasks.append(self._poll_gdelt())
             if sources.x_enabled() and (force or self._due("x", self._x_min())):
                 tasks.append(self._poll_x())
-            if tasks:
-                await asyncio.gather(*tasks, return_exceptions=True)
             if force or self._due("market", 2):
-                await self._poll_market()
+                tasks.append(asyncio.wait_for(self._poll_market(), timeout=12))
+            if tasks:
+                try:
+                    await asyncio.wait_for(asyncio.gather(*tasks, return_exceptions=True),
+                                           timeout=float(os.getenv("SIGNALS_INGEST_SEC", "26")))
+                except asyncio.TimeoutError:
+                    logger.warning("ingest hit its time limit; scoring with what arrived")
             if self._due("prune", 360):
                 self.store.prune()
-            await self._recompute()
+            await self._recompute(phys_task, intel_task)
             return self.snapshot
 
     def _ingest(self, items: list[sources.Item], source: str) -> tuple[int, int]:
@@ -294,13 +318,30 @@ class SignalRunner:
                         todo.append((k, st.yahoo, p))
         seen = set()
         todo = [t for t in todo if not (t[0] in seen or seen.add(t[0]))][:budget]
-        for k, sy, p in todo:
-            b = await market.compute_beta(sy, p)
+        sem = asyncio.Semaphore(6)
+
+        async def one(k, sy, p):
+            async with sem:
+                try:
+                    b = await market.compute_beta(sy, p)
+                except Exception:  # noqa: BLE001
+                    b = None
             self.betas[k] = {**(b or {}), "_ts": now} if b else {"_ts": now, "beta": 0, "t": 0, "corr": 0, "n": 0}
+        await asyncio.gather(*[one(*t) for t in todo])
         if todo:
             self.store.set("betas", self.betas)
 
     async def _update_reactions(self, board: list[dict], events_by_id: dict) -> None:
+        sem = asyncio.Semaphore(8)
+
+        async def one(row, ev, key):
+            async with sem:
+                try:
+                    mv = await market.move_since(STOCK_BY_TICKER[row["ticker"]].yahoo, ev.first_seen)
+                except Exception:  # noqa: BLE001
+                    return
+            self.reactions[key] = {"move_pct": mv, "_ts": time.time(), "since": ev.first_seen.isoformat()}
+        jobs = []
         for row in board[:20]:
             ev = events_by_id.get(row["events"][0]["event_id"])
             if not ev or not ev.first_seen:
@@ -309,8 +350,8 @@ class SignalRunner:
             cached = self.reactions.get(key)
             if cached and time.time() - cached["_ts"] < 240:
                 continue
-            mv = await market.move_since(STOCK_BY_TICKER[row["ticker"]].yahoo, ev.first_seen)
-            self.reactions[key] = {"move_pct": mv, "_ts": time.time(), "since": ev.first_seen.isoformat()}
+            jobs.append(one(row, ev, key))
+        await asyncio.gather(*jobs)
 
     async def _update_briefs(self, events) -> None:
         if not llm.enabled():
@@ -328,18 +369,21 @@ class SignalRunner:
         if changed:
             self.store.set("briefs", dict(list(self.briefs.items())[-200:]))
 
-    async def _recompute(self) -> None:
+    async def _recompute(self, phys_task: asyncio.Task | None = None, intel_task: asyncio.Task | None = None) -> None:
         items = self.store.recent_items(36)
-        phys_task = asyncio.create_task(asyncio.wait_for(
-            physical.fetch_all(), timeout=float(os.environ.get("SIGNALS_PHYSICAL_SEC", "25"))))
-        intel_task = asyncio.create_task(asyncio.wait_for(intel.fetch_all(), timeout=20))
+        if phys_task is None:
+            phys_task = asyncio.create_task(asyncio.wait_for(physical.fetch_all(), timeout=22))
+        if intel_task is None:
+            intel_task = asyncio.create_task(asyncio.wait_for(intel.fetch_all(), timeout=18))
+        outlook_task = (asyncio.create_task(asyncio.wait_for(outlook.build(self.snapshot), timeout=10))
+                        if self.snapshot.get("events") else None)
         weigh = None
         try:
-            weigh = await jev.weigher(items, datetime.now(timezone.utc))
+            weigh = await asyncio.wait_for(jev.weigher(items, datetime.now(timezone.utc)), timeout=10)
             if weigh is not None:
                 self._mark("jev", True, f"{len(jev._answers)} headlines judged")
         except Exception as e:  # noqa: BLE001
-            logger.warning("Jev layer failed: %s", e)
+            logger.warning("Jev layer failed: %s", e or type(e).__name__)
         now = datetime.now(timezone.utc)
         # physical evidence (satellites, ship counts, disasters, weather): extra items with explicit hits
         try:
@@ -348,31 +392,31 @@ class SignalRunner:
             ok = [k for k, v in st.items() if v.get("ok")]
             self._mark("satellite", bool(ok), f"{len(ok)}/{len(st)} feeds live, {len(self.physical.get('items', []))} alerts")
         except Exception as e:  # noqa: BLE001
-            logger.warning("physical feeds failed: %s", e)
-            self._mark("satellite", False, str(e)[:120])
+            logger.warning("physical feeds failed: %s", e or type(e).__name__)
+            self._mark("satellite", False, (str(e) or type(e).__name__)[:120])
         try:
             self.intel = await intel_task
             st = self.intel.get("status", {})
             ok = [k for k, v in st.items() if v.get("ok")]
             self._mark("intel", bool(ok), f"{len(ok)}/{len(st)} feeds live, {len(self.intel.get('items', []))} alerts")
         except Exception as e:  # noqa: BLE001
-            logger.warning("intel feeds failed: %s", e)
-            self._mark("intel", False, str(e)[:120])
+            logger.warning("intel feeds failed: %s", e or type(e).__name__)
+            self._mark("intel", False, (str(e) or type(e).__name__)[:120])
         items = list(items) + list(self.physical.get("items", [])) + list(self.intel.get("items", []))
         # proven commodity outlooks (gold, crude, ...) feed the stocks they move
         try:
-            if self.snapshot.get("events"):
-                self.outlook = await asyncio.wait_for(outlook.build(self.snapshot), timeout=20)
+            if outlook_task is not None:
+                self.outlook = await outlook_task
                 items += outlook.signal_items(self.outlook)
         except Exception as e:  # noqa: BLE001
-            logger.warning("commodity outlook failed: %s", e)
+            logger.warning("commodity outlook failed: %s", e or type(e).__name__)
         events = build_events(items, now=now, weigh=weigh)
         # what was already live a day ago: stories still running today are likely priced in
         yesterday = {e.id: e.intensity for e in build_events(items, now=now - timedelta(hours=24), weigh=weigh)}
         for ev in events:
             expand_signals(ev, self.betas, self.macro_quotes)
         try:
-            await self._update_betas(events)
+            await asyncio.wait_for(self._update_betas(events), timeout=8)
             for ev in events:
                 expand_signals(ev, self.betas, self.macro_quotes)
         except Exception as e:  # noqa: BLE001
@@ -380,20 +424,18 @@ class SignalRunner:
         board = stock_board(events)
         by_id = {e.id: e for e in events}
         missing = [STOCK_BY_TICKER[b["ticker"]].yahoo for b in board[:30] if b["ticker"] not in self.stock_quotes]
-        if missing:
-            try:
+
+        async def board_quotes():
+            if missing:
                 q = await market.quotes(missing)
                 self.stock_quotes.update({s.removesuffix(".NS"): v for s, v in q.items()})
-            except Exception as e:  # noqa: BLE001
-                logger.warning("board quotes failed: %s", e)
-        try:
-            await self._update_reactions(board, by_id)
-        except Exception as e:  # noqa: BLE001
-            logger.warning("reaction update failed: %s", e)
-        try:
-            await self._update_briefs(events)
-        except Exception as e:  # noqa: BLE001
-            logger.warning("brief update failed: %s", e)
+        # quotes, price reactions and AI briefs are independent: run together, bounded
+        for name, res in zip(("board quotes", "reactions", "briefs"), await asyncio.gather(
+                asyncio.wait_for(board_quotes(), timeout=8),
+                asyncio.wait_for(self._update_reactions(board, by_id), timeout=8),
+                asyncio.wait_for(self._update_briefs(events), timeout=8), return_exceptions=True)):
+            if isinstance(res, BaseException):
+                logger.warning("%s update failed: %s", name, res or type(res).__name__)
         sat_only = {e.id for e in events if e.items and all(i.get("source") in ("satellite", "outlook", "intel") for i in e.items)}
         for row in board:
             tot = sum(abs(e["score"]) for e in row["events"]) or 1

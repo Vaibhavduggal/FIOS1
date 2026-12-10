@@ -25,6 +25,8 @@ def local_store(tmp_path, monkeypatch):
     monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
     monkeypatch.setattr(ledger, "LOCAL_DIR", tmp_path)
     ledger._mem.clear()
+    ledger._last_write.clear()
+    ledger._list_cache.clear()
 
 
 def test_window():
@@ -56,7 +58,18 @@ def test_late_record_when_no_preopen_then_locked():
 def test_score_short_open_to_close():
     t = ledger._entry_from(_pb(["A"]))[0]
     s = ledger.score_trade(t, [100, 101, 96, 97], [20000, 20100, 19900, 20000])
-    assert s["pnl_pct"] == pytest.approx(3.0 - 0.10)
-    assert s["vs_nifty_pct"] == pytest.approx(2.9)
+    assert s["pnl_pct"] == pytest.approx(3.0 - ledger.COST_PCT)
+    assert s["vs_nifty_pct"] == pytest.approx(3.0 - ledger.COST_PCT)
     assert s["win"] and s["target_touched"] and not s["stop_touched"]
     assert ledger.score_trade(t, None, None)["status"] == "pending"
+
+
+def test_unchanged_plan_is_not_rewritten():
+    run = asyncio.run
+    assert run(ledger.maybe_record(_pb(["A"]), datetime(2026, 12, 15, 8, 5, tzinfo=IST)))
+    moved = _pb(["A"])
+    moved["trades"][0]["price"] = 101.0  # price drift alone is not a new plan
+    assert run(ledger.maybe_record(moved, datetime(2026, 12, 15, 8, 40, tzinfo=IST))) is None
+    # a changed plan within 15 minutes of the last write waits; later it is written
+    assert run(ledger.maybe_record(_pb(["A", "B"]), datetime(2026, 12, 15, 8, 10, tzinfo=IST))) is None
+    assert run(ledger.maybe_record(_pb(["A", "B"]), datetime(2026, 12, 15, 8, 30, tzinfo=IST)))

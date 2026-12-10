@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from app.signals import engine, market, sources
+from app.signals import market, sources
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, detect, expand_signals, simulate, stock_board
 from app.signals.sources import Item, parse_event_rows, parse_gkg_rows, parse_rss
@@ -228,6 +228,44 @@ def test_store_roundtrip():
     assert s.get("k") == {"a": 1}
 
 
+def _offline(monkeypatch):
+    """Keep runner tests off the network: no direct feeds, satellites, intel or commodity outlook."""
+    from app.signals import intel, outlook, physical
+
+    async def no_feeds(client=None, max_age_h=12):
+        return [], {}
+
+    async def empty_layers():
+        return {"layers": {}, "status": {}, "items": []}
+
+    async def no_outlook(snap):
+        return {"commodities": []}
+    monkeypatch.setattr(sources, "fetch_direct_feeds", no_feeds)
+    monkeypatch.setattr(physical, "fetch_all", empty_layers)
+    monkeypatch.setattr(intel, "fetch_all", empty_layers)
+    monkeypatch.setattr(outlook, "build", no_outlook)
+
+
+async def test_ensure_fresh_is_single_flight(monkeypatch):
+    """Concurrent requests share one refresh instead of each running a full cycle."""
+    import asyncio
+
+    from app.signals.runner import SignalRunner
+    r = SignalRunner(Store(":memory:"))
+    calls = []
+
+    async def fake_cycle(force=False):
+        calls.append(1)
+        await asyncio.sleep(0.05)
+        r.snapshot = {"generated_at": datetime.now(timezone.utc).isoformat(), "status": "live"}
+        return r.snapshot
+    monkeypatch.setattr(r, "cycle", fake_cycle)
+    snaps = await asyncio.gather(*[r.ensure_fresh(60) for _ in range(5)])
+    assert len(calls) == 1 and all(s["status"] == "live" for s in snaps)
+    await r.ensure_fresh(60)  # fresh now: no new cycle
+    assert len(calls) == 1
+
+
 async def test_runner_cycle_with_mocked_sources(monkeypatch):
     from app.signals.runner import SignalRunner
 
@@ -248,6 +286,7 @@ async def test_runner_cycle_with_mocked_sources(monkeypatch):
     monkeypatch.setattr(market, "compute_beta", fake_none)
     monkeypatch.setattr(market, "move_since", fake_none)
     monkeypatch.setattr(SignalRunner, "_poll_gdelt", fake_poll_gdelt)
+    _offline(monkeypatch)
     r = SignalRunner(Store(":memory:"))
     snap = await r.cycle(force=True)
     assert snap["status"] == "live" and snap["sources"]["news"]["ok"]
@@ -262,6 +301,19 @@ async def test_api_analyze_and_snapshot(client, monkeypatch):
 
     monkeypatch.setattr(runner_mod, "runner", runner_mod.SignalRunner(Store(":memory:")))
     monkeypatch.setattr(runner_mod, "_initialised", True)
+    _offline(monkeypatch)
+
+    async def nothing(*a, **k):
+        return []
+
+    async def no_quotes(symbols, ttl=90):
+        return {}
+
+    async def no_gdelt(self):
+        self._mark("gdelt", True, "mocked")
+    monkeypatch.setattr(sources, "fetch_google_news", nothing)
+    monkeypatch.setattr(market, "quotes", no_quotes)
+    monkeypatch.setattr(runner_mod.SignalRunner, "_poll_gdelt", no_gdelt)
     r = await client.post("/api/signals/analyze", json={"text": "Government imposes windfall tax on crude oil producers"})
     assert r.status_code == 200
     evs = r.json()["events"]

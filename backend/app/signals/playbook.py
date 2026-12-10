@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 import httpx
 
 from app.signals import jev, market, montecarlo, rules
-from app.signals.universe import STOCK_BY_TICKER
+from app.signals.universe import STOCK_BY_TICKER, intraday_block
 
 IST = timezone(timedelta(hours=5, minutes=30))
 _jev_trade_cache: dict[str, float | None] = {}
@@ -102,6 +102,10 @@ async def build(snap: dict, limit: int = 30) -> dict:
                 jkey = f"{datetime.now(IST).date()}|{st.ticker}|{h}|{side}"
                 f["jev_p"] = await _jev_trade(jkey, trow, heads)
                 chk = rules.check(res["action"], h, f)
+            why_not = intraday_block(b["ticker"], res.get("price"))
+            if why_not and h <= 2:
+                chk["tradable"] = False
+                chk["blocked_by"] = chk["blocked_by"] + [why_not]
             if (b.get("satellite_share") or 0) > 0.5:
                 chk["tradable"] = False
                 chk["blocked_by"] = chk["blocked_by"] + ["driven by satellite / commodity-outlook data, not yet backtested at stock level"]
@@ -114,7 +118,7 @@ async def build(snap: dict, limit: int = 30) -> dict:
                            "satellite_share": b.get("satellite_share")},
                 "drivers": [e["label"] for e in b["events"][:3]], "headlines": heads[:4],
                 "features": f, "jev_p": f.get("jev_p"),
-                "tradable": chk["tradable"], "blocked_by": chk["blocked_by"],
+                "tradable": chk["tradable"], "blocked_by": chk["blocked_by"], "grade": chk.get("grade", "none"),
                 "open_condition": chk["open_condition"] if not is_open else None,
                 "record": chk.get("record"), "why": res["why"],
             })
@@ -146,6 +150,12 @@ async def build(snap: dict, limit: int = 30) -> dict:
         "session": "today" if is_open else next_session(), "context": ctx,
         "rules_period": rules.config().get("period"), "rules_note": rules.config().get("note"),
         "trades": trades, "watch": watch[:25], "all_calls": rows,
+        "grade": max((t.get("grade", "none") for t in trades), key=["none", "paper", "proven"].index, default="none"),
+        "grade_note": {"proven": "Edge proven on unseen data after costs.",
+                       "paper": "PAPER TRADE ONLY: positive on unseen data but not statistically proven after "
+                                "realistic costs for a small account. The forward-test ledger records these; "
+                                "risk real money only once its live record holds up.",
+                       "none": "No call type is tradable today."},
     }
     _cache.clear()
     _cache[key] = (time.time(), out)

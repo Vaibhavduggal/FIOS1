@@ -1,7 +1,0 @@
-**/node_modules
-**/__pycache__
-**/.venv
-**/.git
-**/.next
-**/*.pyc
-**/.env

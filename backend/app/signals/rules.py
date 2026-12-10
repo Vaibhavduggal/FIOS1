@@ -87,4 +87,15 @@ def check(action: str, horizon: int, f: dict) -> dict:
         cond = {"max_gap_against_pct": round(lim, 2),
                 "text": f"Skip if it opens more than {lim:.1f}% {'below' if side > 0 else 'above'} the last close"}
     return {"tradable": not blocked, "blocked_by": blocked, "open_condition": cond, "rule": r,
-            "record": {k: rule.get(k) for k in ("test", "train", "verdict")}}
+            "grade": grade(rule), "record": {k: rule.get(k) for k in ("test", "train", "verdict")}}
+
+
+PROVEN_T = 2.0  # unseen-period day-clustered t needed before a call type is called proven for real money
+
+
+def grade(rule: dict | None) -> str:
+    """'proven' (unseen t >= 2), 'paper' (positive out of sample but not yet significant: paper-trade it
+    and let the forward ledger decide) or 'none'."""
+    if not rule or not rule.get("tradable"):
+        return "none"
+    return "proven" if ((rule.get("test") or {}).get("t_day") or 0) >= PROVEN_T else "paper"

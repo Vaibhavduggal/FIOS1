@@ -1,100 +1,45 @@
+"""Local / long-running server: the same signal API as the Vercel deployment (api/index.py), plus a
+background loop that keeps sweeping GDELT, news, satellites and prices every 30 s.
+
+    cd backend && pip install -r requirements.txt && uvicorn app.main:app --port 8000
+"""
 from __future__ import annotations
 
-import asyncio
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.health import router as health_router
-from app.config import get_settings
-from app.modules.evidence import router as evidence_router
-from app.modules.ingestion import router as ingestion_router
-from app.modules.intelligence import router as intelligence_router
-from app.modules.auth.router import router as auth_router
-from app.modules.portfolios import router as portfolios_router
-from app.modules.copilot import router as copilot_router
-from app.scheduler import start_scheduler, stop_scheduler
 from app.signals.router import router as signals_router
 from app.signals.runner import get_runner
 
-settings = get_settings()
-
-logging.basicConfig(
-    level=getattr(logging, settings.LOG_LEVEL, logging.INFO),
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-)
-logger = logging.getLogger("fios")
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"),
+                    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Running database migrations...")
-    try:
-        proc = await asyncio.create_subprocess_exec(
-            "alembic", "upgrade", "head",
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-        )
-        stdout, stderr = await proc.communicate()
-        if proc.returncode == 0:
-            logger.info("Migrations completed successfully")
-        else:
-            logger.warning("Migrations failed (exit %d): %s", proc.returncode, stderr.decode().strip())
-    except Exception as e:
-        logger.warning("Could not run migrations: %s", e)
-
-    if settings.ENABLE_SIGNALS:
-        logger.info("Starting real-time signal engine (GDELT + news + markets)...")
+    background = os.getenv("SIGNALS_SERVERLESS") != "1"
+    if background:
         get_runner().start()
-
-    if settings.ENABLE_SCHEDULER:
-        logger.info("Starting APScheduler ingestion jobs...")
-        start_scheduler()
-    else:
-        logger.info("Scheduler disabled (ENABLE_SCHEDULER=False)")
     yield
-    if settings.ENABLE_SIGNALS:
+    if background:
         await get_runner().stop()
-    if settings.ENABLE_SCHEDULER:
-        stop_scheduler()
 
 
-app = FastAPI(
-    title="FIOS — Financial Intelligence Operating System",
-    version="0.1.0",
-    description="Privacy-first, self-hostable B2B financial-intelligence platform.",
-    lifespan=lifespan,
-)
-
-allowed_origins = [o.strip() for o in settings.CORS_ORIGINS.split(",") if o.strip()]
+app = FastAPI(title="FIOS India Market Monitor API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=allowed_origins if allowed_origins else ["http://localhost:3000"],
-    allow_credentials=True,
+    allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()],
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-app.include_router(health_router, prefix="/api", tags=["health"])
-app.include_router(ingestion_router, prefix="/api", tags=["ingestion"])
-app.include_router(evidence_router, prefix="/api", tags=["evidence"])
-app.include_router(auth_router, prefix="/api", tags=["auth"])
-app.include_router(intelligence_router, prefix="/api", tags=["intelligence"])
-app.include_router(portfolios_router, prefix="/api", tags=["portfolios"])
-app.include_router(copilot_router, prefix="/api", tags=["copilot"])
 app.include_router(signals_router, prefix="/api")
 
 
 @app.get("/")
-async def root():
-    return {
-        "service": "FIOS",
-        "version": "0.1.0",
-        "mode": settings.DEPLOYMENT_MODE.value,
-        "docs": "/docs",
-    }
-
-
-
+@app.get("/health")
+async def health():
+    return {"status": "ok", "service": "fios-signals"}

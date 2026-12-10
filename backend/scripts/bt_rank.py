@@ -53,7 +53,8 @@ def main(variant: str = "jevsoft", k: int = 3) -> None:
             continue
         if "test_all" in rule:  # rerun: start from the un-ranked rule
             rule["test"] = rule.pop("test_all")
-            rule.pop("rank", None)
+        rule.pop("rank", None)
+        rule.pop("daily", None)
         key = {1: "x_oc", 5: "x_5d"}[h]
         sign = -1 if side == "SELL" else 1
         calls = ("SELL", "STRONG SELL") if side == "SELL" else ("BUY", "STRONG BUY")
@@ -87,6 +88,8 @@ def main(variant: str = "jevsoft", k: int = 3) -> None:
                             "daily": daily_series(rows, h, calls, mn, rk, k, sign, cut)}
             rule["test_all"] = rule["test"]
             rule["test"] = t
+        else:
+            rule["daily"] = daily_series(rows, h, calls, mn, lambda r: 0, 10**6, sign, cut)
         print(ct, "->", name, "robust", robust, "test", t)
     (ROOT / "app/signals/data/rules.json").write_text(json.dumps(cfg, indent=1))
     (ROOT / "reports/bt_rank.json").write_text(json.dumps(report, indent=1))

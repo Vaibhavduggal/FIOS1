@@ -18,6 +18,7 @@ import hashlib
 import html
 import io
 import asyncio
+import time
 import logging
 import os
 import re
@@ -368,22 +369,44 @@ def parse_rss(xml_text: str, query: str = "", publisher_override: str = "", cred
     return items
 
 
+_gn_backoff_until = 0.0  # Google News rate-limits bursts (HTTP 429): stay away for a while after one
+
+
 async def fetch_google_news(queries: list[str] | None = None, window: str = "1h",
                             client: httpx.AsyncClient | None = None) -> list[Item]:
+    """Google News RSS per query, 4 at a time. On a 429 the remaining queries are skipped and Google is
+    left alone for 10 minutes (the direct publisher feeds and GDELT keep the news flowing)."""
+    global _gn_backoff_until
+    if time.time() < _gn_backoff_until:
+        return []
     own = client is None
     client = client or _client()
     out: list[Item] = []
-    try:
-        for q in queries or NEWS_QUERIES:
+    sem = asyncio.Semaphore(4)
+
+    async def one(q: str) -> None:
+        global _gn_backoff_until
+        if time.time() < _gn_backoff_until:
+            return
+        async with sem:
+            if time.time() < _gn_backoff_until:
+                return
             try:
                 r = await client.get(
                     "https://news.google.com/rss/search",
                     params={"q": f"{q} when:{window}", "hl": "en-IN", "gl": "IN", "ceid": "IN:en"},
                 )
+                if r.status_code == 429:
+                    _gn_backoff_until = time.time() + 600
+                    logger.warning("Google News rate-limited us: pausing it for 10 minutes")
+                    return
                 r.raise_for_status()
                 out.extend(parse_rss(r.text, q))
             except Exception as e:  # noqa: BLE001
                 logger.warning("Google News query failed (%s): %s", q, e)
+
+    try:
+        await asyncio.gather(*[one(q) for q in (queries or NEWS_QUERIES)])
         return out
     finally:
         if own:

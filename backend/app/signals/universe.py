@@ -30,6 +30,26 @@ class Stock:
         return YAHOO_OVERRIDE.get(self.ticker, f"{self.ticker}.NS")
 
 
+# Stocks a retail account cannot trade intraday or short. BSE-only listings in the Z / trade-to-trade
+# group settle by compulsory delivery: no intraday square-off and no short selling. (SpiceJet, Dec 2026:
+# BSE group Z, 100% deliverable, 5% price band.) Backtests leave them out of tradable rules and the
+# playbook never offers them as trades - in the replayed year FIOS called SELL on SpiceJet on 232 of
+# 250 days and most of the paper profit came from it, profit nobody could have taken.
+NOT_INTRADAY = {
+    "SPICEJET": "BSE Z group, trade-to-trade (compulsory delivery): can't be traded intraday or shorted",
+}
+MIN_PRICE = 20.0  # below this one tick is >0.05% and circuits are tight: no intraday trades
+
+
+def intraday_block(ticker: str, price: float | None = None) -> str | None:
+    """Why a stock can't be an intraday trade for a retail account, or None if it can."""
+    if ticker in NOT_INTRADAY:
+        return NOT_INTRADAY[ticker]
+    if price is not None and 0 < price < MIN_PRICE:
+        return f"price below ₹{MIN_PRICE:.0f} (tick size and circuit limits make intraday fills unreliable)"
+    return None
+
+
 # Tickers whose Yahoo symbol differs from <TICKER>.NS (renames, demergers, BSE-only listings)
 YAHOO_OVERRIDE = {
     "SPICEJET": "SPICEJET.BO",  # BSE-only

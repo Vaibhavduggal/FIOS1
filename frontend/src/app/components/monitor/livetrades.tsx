@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AMBER, GREEN, RED, getLedger, notify, pct, type Ledger } from "@/lib/signals";
+import { AMBER, GREEN, RED, getLedger, getRules, notify, pct, type Ledger } from "@/lib/signals";
 
 export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
   const [lg, setLg] = useState<Ledger | null>(null);
   const [showDays, setShowDays] = useState(false);
+  const [bt, setBt] = useState<{ hit?: number; avg_pct?: number } | null>(null);
+  useEffect(() => { getRules().then((r) => setBt(r.calls?.["SELL 1D"]?.test || null)).catch(() => {}); }, []);
   const alerted = useRef<Set<string>>(new Set());
   useEffect(() => {
     const load = () => getLedger().then((l) => {
@@ -19,7 +21,7 @@ export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
       });
     }).catch(() => {});
     load();
-    const t = setInterval(load, marketOpen ? 15_000 : 300_000);
+    const t = setInterval(load, marketOpen ? 60_000 : 300_000); // live P&L via /live; ledger itself changes rarely
     return () => clearInterval(t);
   }, [marketOpen]);
   if (!lg) return null;
@@ -33,7 +35,7 @@ export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
         Forward test · real results
         <span className="ml-auto normal-case tracking-normal font-mono text-[9px] text-fg-dim">
           {s.trades ? <>{s.days}d · {s.trades} trades · <span style={{ color: (s.hit || 0) >= 0.53 ? GREEN : AMBER }}>{Math.round((s.hit || 0) * 100)}% right</span> · avg <span style={{ color: (s.avg_pct || 0) > 0 ? GREEN : RED }}>{pct(s.avg_pct || 0)}</span> · total {pct(s.sum_pct || 0)}</> : "starts with the next session's pre-open plan"}
-          {" "}(backtest: 56% · +0.26%)
+          {bt && <>{" "}(backtest: {Math.round((bt.hit || 0) * 100)}% · {pct(bt.avg_pct || 0)})</>}
         </span>
       </div>
       {s.kill_switch && <div className="px-3 pb-1 text-[10px]" style={{ color: RED }}>⚠ Kill switch: fewer than 9 of the last 20 trades worked. Stop trading the rule until it recovers.</div>}

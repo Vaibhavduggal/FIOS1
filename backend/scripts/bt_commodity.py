@@ -147,7 +147,10 @@ def analyze() -> dict:
                                  for part, sel in (("train", lambda d: d < cut), ("test", lambda d: d >= cut))}
             rep[str(h)] = res
             t = res["chosen_mix"]["test"]
-            tested_rule = bool(inputs) and (t.get("hit") or 0) >= 0.53 and (t.get("avg_pct") or 0) > 0
+            # 'proven' needs enough independent periods: a 20-day horizon over ~4 unseen months is only ~4
+            # non-overlapping calls, too few to tell skill from luck however good the hit rate looks
+            tested_rule = (bool(inputs) and (t.get("hit") or 0) >= 0.53 and (t.get("avg_pct") or 0) > 0
+                           and (t.get("n_indep") or 0) >= 8 and (t.get("t_indep") or 0) >= 1.65)
             jt = res["jev"]
             tested_jev = all((jt[p].get("hit") or 0) >= 0.53 and (jt[p].get("avg_pct") or 0) > 0 for p in ("train", "test"))
             calib[key][str(h)] = {
@@ -162,8 +165,9 @@ def analyze() -> dict:
     cfg = json.loads(rp.read_text())
     cfg["commodities"] = calib
     cfg["commodities_meta"] = {"period": report["period"], "test_from": cut,
-                               "note": "An input gets full weight only if its direction hit >=53% with positive "
-                                       "average return in both the train period and the unseen test period."}
+                               "note": "Inputs are chosen on the train period. A commodity call is 'proven' only if the chosen mix "
+                                       "hit >=53% with positive average return on the unseen period AND that rests on "
+                                       ">=8 independent (non-overlapping) periods with t >= 1.65."}
     rp.write_text(json.dumps(cfg, indent=1))
     return report
 

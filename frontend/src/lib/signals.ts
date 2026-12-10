@@ -314,7 +314,7 @@ export interface Idea {
   range_pct: { p5: number; p25: number; p75: number; p95: number };
   var95_pct: number; cvar95_pct: number | null; daily_vol_pct: number; event_move_pct: number; edge_sigma: number;
   plan: TradePlan; drivers: string[]; why: string[];
-  track?: { label: string; verdict: "reliable" | "unproven" | "untested"; n?: number; hit?: number; avg_pct?: number; days_positive?: number } | null;
+  track?: { label: string; verdict: "reliable" | "paper" | "unproven" | "untested"; n?: number; hit?: number; avg_pct?: number; days_positive?: number } | null;
   signal: { net?: number; bias?: string; confidence?: number; conflicted?: boolean; implied_move_pct?: number | null; reaction_pct?: number | null };
   fan?: { day: number; p5: number; p25: number; p50: number; p75: number; p95: number }[];
   histogram?: { x: number; n: number }[];
@@ -340,6 +340,7 @@ export type PlaybookCall = {
   edge_sigma: number; price: number; plan: TradePlan; range_pct: Record<string, number>;
   signal: { net: number; bias: string; conflicted: boolean; reaction_pct?: number | null; stale?: number | null };
   drivers: string[]; headlines: string[]; jev_p?: number | null; tradable: boolean; blocked_by: string[];
+  grade?: "proven" | "paper" | "none";
   open_condition?: { max_gap_against_pct: number; text: string } | null;
   record?: { test?: { n: number; hit: number; avg_pct: number; t_day: number }; train?: any; verdict?: string } | null;
   rank?: { by: string; position: number; of: number; top: number; value?: number | null };
@@ -354,6 +355,7 @@ export type Playbook = {
   generated_at: string; market: { label: string; open: boolean; ist: string }; mode: "live" | "next_session";
   session: string; context: { vix?: number; vix_pct?: number; nifty_tr5?: number; nifty_tr20?: number };
   rules_period?: string[]; rules_note?: string; trades: PlaybookCall[]; watch: PlaybookWatch[];
+  grade?: "proven" | "paper" | "none"; grade_note?: Record<string, string>;
 };
 export const getPlaybook = () => fetchApi<Playbook>("/api/signals/playbook");
 
@@ -389,7 +391,7 @@ export type Outlook = { generated_at: string; commodities: Commodity[]; weights:
 export const getOutlook = () => fetchApi<Outlook>("/api/signals/outlook");
 
 export type RulesDaily = { hedged: [string, number, number][]; plain: [string, number, number][]; test_from: string };
-export type RulesConfig = { period?: string[]; calls?: Record<string, { tradable: boolean; test?: any; rank?: { by: string; top: number; daily?: RulesDaily } }> };
+export type RulesConfig = { period?: string[]; calls?: Record<string, { tradable: boolean; test?: { hit?: number; avg_pct?: number; t_day?: number; n?: number }; daily?: RulesDaily; rank?: { by: string; top: number; daily?: RulesDaily } }> };
 export const getRules = () => fetchApi<RulesConfig>("/api/signals/rules");
 
 export type LivePrice = { price?: number; change_pct?: number; day_open?: number; day_high?: number; day_low?: number; time?: number };

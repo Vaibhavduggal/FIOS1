@@ -1,87 +1,52 @@
-# FIOS — Financial Intelligence Operating System
+# FIOS: India Market Monitor
 
-Privacy-first, self-hostable B2B financial-intelligence platform for Indian equities.
+A World Monitor-style live terminal for **Indian equities**. It watches world events (news, GDELT,
+satellites, ships, prediction markets, military flights, fund positioning) and shows which NSE stocks
+and indices an event is likely to push **up or down**, why, and how sure it is. A playbook turns the
+signals into intraday trades, and a forward-test ledger scores them every day.
 
-## India Market Monitor (real-time signals)
-
-A World Monitor-style live terminal for **Indian equities**: it watches the world and tells you which
-NSE stocks and indices an event is likely to push **up or down**, why, and how sure it is.
+- Dashboard: https://fios-kohl.vercel.app
+- API: https://fios-api-delta.vercel.app/api/signals/status
 
 ![India Market Monitor](docs/img/india-market-monitor.png)
 
-**Run it**
+## Run it locally
 
 ```bash
-cd backend && pip install -r requirements.txt && ENABLE_SCHEDULER=false uvicorn app.main:app --port 8000
+cd backend && pip install -r requirements.txt && uvicorn app.main:app --port 8000
 cd frontend && npm ci --legacy-peer-deps && NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
 ```
 
-No database or API key is needed. The engine starts with the API and keeps a SQLite file in `backend/data/`.
+No database is needed (SQLite in `backend/data/`). Optional keys: `TYPESAFE_API_KEY` (Jev),
+`OPENROUTER_API_KEY` (AI briefs), `X_BEARER_TOKEN`, `BLOB_READ_WRITE_TOKEN` (ledger storage).
 
-**Free data, refreshed every few minutes**
+## Sources (free)
 
-| Source | What | Cadence |
+| Layer | Sources | Cadence |
 |---|---|---|
-| GDELT 2.0 GKG | every news article worldwide, with themes, locations and tone | 15 min |
-| GDELT 2.0 Events | conflict/protest events with coordinates (map layer) | 15 min |
-| Google News RSS | India-market, RBI/SEBI/PIB, crude, rupee, geopolitics queries | 3 min |
-| Yahoo Finance | Nifty/sector indices, stocks, Brent, USD/INR, gold, US yields | 2 min |
-| X (optional, paid) | official accounts (PIB, RBI, SEBI, ministries, Trump) | 10 min |
+| News | GDELT 2.0 GKG + Events, Google News RSS, ET Markets, Mint, Business Standard, BBC, Al Jazeera, CNBC | 3-15 min |
+| Markets | Yahoo Finance: indices, stocks, Brent/WTI, gold, silver, USD/INR, US yields, India VIX | 10 s (prices), 2 min |
+| Satellite / physical | NASA FIRMS fires, IMF PortWatch chokepoints and port tanker flows, GDACS disasters, Open-Meteo | 30 min - 6 h |
+| Intel | Polymarket odds, USGS quakes, adsb.lol military flights, CFTC positioning | 15 min |
+| Judgment | Jev (TypeSafe) headline and trade checks, optional AI briefs | on refresh |
 
-**How a signal is made** (`backend/app/signals/`)
+## How honest are the signals?
 
-1. `drivers.py`: a curated map of 30 market drivers (crude, rupee, RBI, India–Pakistan, Red Sea,
-   US tariffs, monsoon, heatwave, SEBI F&O rules…) → which sectors/stocks move and why, plus
-   second-order chains (Red Sea attack → crude ↑ → OMCs ↓). The AI never invents these links.
-2. `engine.py`: detects drivers and company news in each report, clusters them into live events,
-   and scores **intensity** (recency × source quality × corroboration) and **confidence** (measured
-   factors, never an AI-made number).
-3. `market.py`: each stock's 1-year **beta** to the driver's proxy (e.g. BPCL vs Brent) confirms
-   or flags the link and gives an **implied move** from today's real proxy move. It also checks how the
-   stock actually moved since the event ("confirming ✓ / against ✗").
+Everything is chosen on the first two thirds of a replayed year and judged once on the unseen last
+third (`backend/scripts/bt_*.py`). Stocks a retail account can't trade intraday (BSE Z-group /
+trade-to-trade, e.g. SpiceJet) are excluded. Current status (Dec 2026):
 
-**API**: `GET /api/signals/snapshot` · `POST /api/signals/analyze` (paste any tweet/statement) ·
-`GET /api/signals/simulate?driver=crude_oil&move=5` · `GET /api/signals/stock/{ticker}` · `GET /api/signals/drivers`
+- **SELL 1D** (all FIOS SELL calls, vs Nifty): positive on unseen days but **not statistically proven**
+  after realistic costs, so the playbook marks it *paper trade only*.
+- BUY 1D, BUY 5D, SELL 5D and the commodity calls: no proven edge.
+- `scripts/trader_sim.py` replays the playbook as a ₹10-20k account with full Indian intraday charges;
+  `scripts/bt_surprise.py` checks whether an edge is news skill or one stock's drift.
 
-Decision support only. This is not investment advice.
-
-## Architecture
+## Layout
 
 ```
-User → FastAPI Backend → Intelligence Pipeline → Events → Portfolio Impact Engine
-                    ↓                          ↑
-             PostgreSQL (pgvector) ← Evidence from RSS/API/Scrapers
-                    ↓
-    Auth (JWT) → Tenant Isolation → Audit Log → Results
+backend/app/signals/   engine, sources, playbook, ledger, outlook, physical, intel, router
+backend/api/index.py   Vercel serverless entry (same API)
+backend/scripts/       backtests and the trader simulation
+frontend/              Next.js dashboard
 ```
-
-## Quick Start
-
-```bash
-cp .env.example .env  # Edit secrets
-docker compose up -d   # Start Postgres + Redis
-pip install -e "backend/[dev]"
-cd backend
-alembic upgrade head
-uvicorn app.main:app --reload --port 8000
-```
-
-See [QUICKSTART.md](docs/QUICKSTART.md) for full setup.
-
-## Key Features
-
-- **Portfolio Impact**: Upload CSV portfolios → get event-driven exposure classification
-- **6 Exposure Levels**: DIRECTLY_AFFECTED, INDIRECTLY_AFFECTED, POSSIBLE_BENEFICIARY, POSSIBLE_NEGATIVE_EXPOSURE, UNCERTAIN, NO_MATERIAL_EVIDENCE
-- **AI Pipeline**: Event classification + entity extraction + impact reasoning + validation
-- **Evidence Grounding**: Every claim cites sources; citations validated against DB
-- **Tenant Isolation**: All data scoped by tenant_id at query level
-- **Privacy First**: No PII collection; local embeddings; customer mode uses self-hosted LLM
-- **Audit Trail**: All portfolio operations logged to audit_logs table
-
-## Models
-
-See [docs/MODEL_STRATEGY.md](docs/MODEL_STRATEGY.md) and [docs/MODEL_EVALUATION.md](docs/MODEL_EVALUATION.md).
-
-## License
-
-FIOS is proprietary. Dependencies include Apache 2.0 (Qwen, sentence-transformers), MIT (bge-m3, GLiNER), and AGPLv3 (WorldMonitor, OpenBB — accessed via REST only, no code linkage).

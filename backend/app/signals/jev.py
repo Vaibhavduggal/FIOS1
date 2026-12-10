@@ -24,7 +24,7 @@ import time
 
 import httpx
 
-from app.signals.drivers import DRIVER_BY_ID, DRIVERS
+from app.signals.drivers import DRIVER_BY_ID
 
 logger = logging.getLogger("fios.signals.jev")
 

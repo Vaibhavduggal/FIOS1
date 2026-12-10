@@ -13,7 +13,7 @@ For each stock:
      today's driver move is known), minus whatever the stock has already moved since the
      event ("priced in"), released over the next days with a 1.5-day half-life.
   5. Paths - thousands of price paths over the horizon -> probability of a gain, expected
-     return, 5-95% range, value-at-risk, and a trade plan (target 1.5 sigma, stop 1 sigma)
+     return, 5-95% range, value-at-risk, and a trade plan (target 1.5 sigma, disaster stop 2.5 sigma)
      scored path by path on whichever level is hit first.
 
 The edge comes from the signals; the simulation turns it into odds and a risk range.
@@ -23,10 +23,8 @@ Signals are model output from news, not advice.
 from __future__ import annotations
 
 import hashlib
-import json
 import math
 import time
-from pathlib import Path
 
 import numpy as np
 
@@ -37,7 +35,6 @@ LAMBDA = 0.94
 EVENT_HALF_LIFE_D = 1.5
 TILT_SIGMAS = 0.6
 _hist_cache: dict[str, tuple[float, np.ndarray]] = {}
-_TRACK_PATH = Path(__file__).with_name("data") / "track_record.json"
 
 
 def track_record() -> dict:
@@ -51,17 +48,15 @@ def track_record() -> dict:
             t = v.get("test") or {}
             calls[k] = {"n": t.get("n", 0), "hit": t.get("hit", 0), "avg_pct": t.get("avg_pct", 0),
                         "t": t.get("t_day"), "days_positive": t.get("days_pos"),
-                        "verdict": "reliable" if v.get("tradable") else "unproven", "rule": v.get("rule"),
+                        "verdict": {"proven": "reliable", "paper": "paper"}.get(rules.grade(v), "unproven"),
+                        "rule": v.get("rule"),
                         "rank": v.get("rank"),
                         "all_calls": v.get("test_all")}
         days = cfg.get("test", [None, None])
         return {"period": days, "trading_days": None, "stock_days": None, "full_period": cfg.get("period"),
                 "benchmark": "Nifty 50, from the open, after costs", "variant": cfg.get("variant"),
                 "calls": calls, "note": cfg.get("note")}
-    try:
-        return json.loads(_TRACK_PATH.read_text())
-    except Exception:  # noqa: BLE001
-        return {}
+    return {}
 
 
 def track_for(action: str, horizon: int) -> dict | None:
@@ -172,6 +167,9 @@ def _trade(logp: np.ndarray, side: int, tgt: float, stp: float) -> dict:
 MIN_NET = 0.3  # backtest (30 days, 2,776 stock-days): signals weaker than this had no edge (50.2% hit)
 
 
+STOP_SIGMA = 2.5
+
+
 def decide(p_up: float, exp_ret: float, sig: dict | None, long_trade: dict, short_trade: dict) -> tuple[str, str]:
     if sig and sig.get("net") is not None and abs(float(sig["net"])) < MIN_NET:
         return "HOLD", "Signal too weak to trade: in the backtest, signals this weak were a coin-flip"
@@ -203,8 +201,12 @@ def evaluate(px: np.ndarray, sig: dict | None, horizon: int = 5, paths: int = 40
     spot = float(spot or px[-1])
     final = np.expm1(logp[:, -1])
     sig_h = sim["sigma_d"] * math.sqrt(horizon)
-    tgt, stp = max(1.5 * sig_h, 0.01), max(1.0 * sig_h, 0.007)
+    tgt, stp = max(1.5 * sig_h, 0.01), max(1.0 * sig_h, 0.007)  # the call logic (as backtested)
     long_t, short_t = _trade(logp, 1, tgt, stp), _trade(logp, -1, tgt, stp)
+    # The stop shown to the trader is a wide disaster stop: in the small-account simulation
+    # (scripts/trader_sim.py) a 1-sigma stop was hit by ordinary noise and lost money every way it was
+    # tried; 2-2.5 sigma was best on the earlier months and held up on the unseen ones.
+    plan_stp = max(STOP_SIGMA * sig_h, 0.01)
     p_up = float((final > 0).mean())
     exp_ret = float(final.mean())
     action, reason = decide(p_up, exp_ret, sig, long_t, short_t)
@@ -226,8 +228,9 @@ def evaluate(px: np.ndarray, sig: dict | None, horizon: int = 5, paths: int = 40
         "plan": {
             "side": "long" if side > 0 else "short",
             "entry": round(spot, 2),
-            "target": round(spot * (1 + side * tgt), 2), "stop": round(spot * (1 - side * stp), 2),
-            "target_pct": round(tgt * 100, 2), "stop_pct": round(stp * 100, 2),
+            "target": round(spot * (1 + side * tgt), 2), "stop": round(spot * (1 - side * plan_stp), 2),
+            "target_pct": round(tgt * 100, 2), "stop_pct": round(plan_stp * 100, 2),
+            "exit": "square off at the close (15:15-15:20) unless the disaster stop is hit",
             **{k: round(v, 3) for k, v in (long_t if side > 0 else short_t).items()},
         },
         "why": why,

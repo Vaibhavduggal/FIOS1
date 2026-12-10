@@ -82,7 +82,11 @@ export function PlaybookPanel({ onOpen }: { onOpen: (ticker: string, horizon: nu
           <MoneyPlan trades={pb.trades.filter((t) => t.horizon_days === 1).map((t) => ({ ticker: t.ticker, price: t.price }))} />
           <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-[0.12em] text-fg-muted">
             Trades that pass the tested rules ({pb.trades.length})
+            {pb.grade === "paper" && <span className="ml-2 normal-case tracking-normal px-1 rounded" style={{ color: AMBER, border: `1px solid ${AMBER}` }}>PAPER TRADE ONLY</span>}
           </div>
+          {pb.grade && pb.grade !== "proven" && pb.trades.length > 0 && pb.grade_note && (
+            <div className="px-3 pb-1.5 text-[10px]" style={{ color: AMBER }}>{pb.grade_note[pb.grade]}</div>
+          )}
           {pb.trades.length === 0 && (
             <div className="px-3 pb-2 text-[11px] text-fg-dim">No trade passes the rules right now. That is a valid answer: no edge, no trade.</div>
           )}

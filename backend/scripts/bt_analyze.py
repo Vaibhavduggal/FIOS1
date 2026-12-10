@@ -31,14 +31,21 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 ROOT = Path(__file__).resolve().parent.parent
 COST = {1: 0.0010, 5: 0.0030}  # round trip: brokerage + STT + slippage (intraday / futures-swing)
 OUTCOME = {1: "x_oc", 5: "x_5d"}
 RAW = {1: "r_oc", 5: "r_5d"}
 
 
-def load(path: Path) -> list[dict]:
+def load(path: Path, tradable_only: bool = True) -> list[dict]:
+    """Backtest rows. tradable_only drops stocks a retail account can't trade intraday or short
+    (universe.NOT_INTRADAY), so rules and records reflect trades that could actually be placed."""
     rows = list(csv.DictReader(open(path)))
+    if tradable_only:
+        from app.signals.universe import NOT_INTRADAY
+        rows = [r for r in rows if r.get("ticker") not in NOT_INTRADAY]
     num = ("net", "conf", "pre_sig", "gap_sig", "stale", "vix_pct", "nifty_tr5", "x_oc", "x_5d", "r_oc", "r_5d",
            "x_cc", "pup_h1", "pup_h5", "edge_h1", "edge_h5", "lead_age_h", "sigma_d", "conflicted", "hi_oc", "lo_oc")
     for r in rows:
@@ -289,6 +296,12 @@ def main(path: Path) -> None:
                 "never used for the choice. Returns vs Nifty 50 from the open, after costs.",
     }
     report["final_rules"] = rules_out
+    rp = ROOT / "app" / "signals" / "data" / "rules.json"
+    if rp.exists():  # keep sections other scripts own (commodity calibration)
+        old = json.loads(rp.read_text())
+        for k in ("commodities", "commodities_meta"):
+            if k in old:
+                rules_out[k] = old[k]
     (ROOT / "app" / "signals" / "data" / "rules.json").write_text(json.dumps(rules_out, indent=1, default=str))
     print("\nFINAL variant:", best_v, rules_out["variant_scores"])
     for k, v in rules_out["calls"].items():

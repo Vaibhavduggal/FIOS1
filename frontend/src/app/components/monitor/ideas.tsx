@@ -21,7 +21,7 @@ function TrackBadge({ t }: { t: Idea["track"] }) {
     return <span className="text-[8px] font-mono" style={{ color: GREEN }} title={`Backtest: ${t.label} calls were right ${Math.round((t.hit || 0) * 100)}% of the time (${t.n} calls), avg ${pct(t.avg_pct)} vs Nifty`}>
       backtest {Math.round((t.hit || 0) * 100)}% ✓</span>;
   return <span className="text-[8px] font-mono text-fg-dim" title={t.verdict === "untested" ? "This horizon has not been backtested yet" : `Backtest: ${t.label} calls were right only ${Math.round((t.hit || 0) * 100)}% (${t.n} calls) - no proven edge yet`}>
-    {t.verdict === "untested" ? "untested" : `unproven (${Math.round((t.hit || 0) * 100)}%)`}</span>;
+    {t.verdict === "untested" ? "untested" : t.verdict === "paper" ? `paper ${Math.round((t.hit || 0) * 100)}%` : `unproven (${Math.round((t.hit || 0) * 100)}%)`}</span>;
 }
 
 function TrackStrip() {
@@ -266,6 +266,7 @@ export function MonteCarloModal({ ticker, horizon, onClose }: { ticker: string; 
               <div className="text-[11px] rounded border px-3 py-2"
                 style={{ borderColor: d.track.verdict === "reliable" ? `${GREEN}55` : "#2e3140", background: "#10131c" }}>
                 {d.track.verdict === "reliable" && <>Track record: in a {d.track.n}-call walk-forward backtest on real NSE prices, <b>{d.track.label}</b> calls were right <b style={{ color: GREEN }}>{Math.round((d.track.hit || 0) * 100)}%</b> of the time, averaging {pct(d.track.avg_pct)} vs the Nifty.</>}
+                {d.track.verdict === "paper" && <>Paper-trade only: <b>{d.track.label}</b> calls made money on unseen days ({Math.round((d.track.hit || 0) * 100)}% right, {pct(d.track.avg_pct)} vs the Nifty after costs) but not by a statistically safe margin yet.</>}
                 {d.track.verdict === "unproven" && <>Caution: <b>{d.track.label}</b> calls have no proven edge yet. They were right {Math.round((d.track.hit || 0) * 100)}% of the time in the backtest ({d.track.n} calls), about a coin-flip.</>}
                 {d.track.verdict === "untested" && <>This horizon hasn&apos;t been backtested yet. Treat it as an estimate only.</>}
               </div>

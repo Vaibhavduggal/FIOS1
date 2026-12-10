@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -26,10 +27,16 @@ from app.signals.universe import STOCK_BY_TICKER
 
 logger = logging.getLogger(__name__)
 IST = timezone(timedelta(hours=5, minutes=30))
-COST_PCT = 0.10
+COST_PCT = 0.14  # Indian intraday charges ~0.106% + ~0.03% slippage on the exit (entry in the pre-open auction)
+# Vercel Blob on the free plan allows ~2,000 writes/lists and ~10,000 reads a month. Lists and reads are
+# cached here and writes only happen when the plan's trade list actually changes (at most every 15 min).
+LIST_TTL = 600
+WRITE_GAP = 900
 BLOB_API = os.getenv("VERCEL_BLOB_API_URL", "https://vercel.com/api/blob")
 LOCAL_DIR = Path(os.getenv("FIOS_LEDGER_DIR", "/tmp/fios_ledger"))
 _mem: dict[str, dict] = {}
+_list_cache: dict[str, tuple[float, list[str]]] = {}
+_last_write: dict[str, float] = {}
 
 
 # ───────────────────────── storage ─────────────────────────
@@ -141,10 +148,17 @@ async def maybe_record(pb: dict, now: datetime | None = None) -> dict | None:
     rec = {"date": day, "recorded_at": now.astimezone(IST).strftime("%H:%M"), "when": win,
            "locked": win == "late", "trades": _entry_from(pb),
            "watch": [w["ticker"] for w in pb.get("watch", [])[:10]]}
-    if existing and existing.get("trades") == rec["trades"]:
-        return None  # nothing changed since the last pre-open write
+    if existing:
+        same = {(t["ticker"], t["action"]) for t in existing.get("trades", [])} == \
+               {(t["ticker"], t["action"]) for t in rec["trades"]}
+        if same:
+            return None  # same trades (prices and scores drift; the plan didn't change)
+        if now.timestamp() - _last_write.get(day, 0) < WRITE_GAP and win == "preopen":
+            return None  # changed, but we wrote recently: pick it up on a later look
     await _put(path, rec)
     _mem[day] = rec
+    _last_write[day] = now.timestamp()
+    _list_cache.clear()
     return rec
 
 
@@ -176,16 +190,37 @@ def score_trade(t: dict, bar: list[float] | None, nifty: list[float] | None, liv
     return res
 
 
-async def history(days: int = 60) -> dict:
-    paths = (await _list("ledger/"))[-days:]
+async def _records(days: int) -> list[dict]:
+    """Ledger records, oldest first. The listing is cached for LIST_TTL; a past day's record never
+    changes so it is read once per instance; today's is re-read with the listing."""
+    today = datetime.now(IST).strftime("%Y-%m-%d")
+    hit = _list_cache.get("ledger/")
+    if hit and time.time() - hit[0] < LIST_TTL:
+        paths = hit[1]
+        fresh_today = False
+    else:
+        paths = await _list("ledger/")
+        _list_cache["ledger/"] = (time.time(), paths)
+        fresh_today = True
     recs = []
-    for p in paths:
-        try:
-            r = await _get(p)
+    for p in paths[-days:]:
+        day = p.rsplit("/", 1)[-1].removesuffix(".json")
+        r = _mem.get(day)
+        if r is None or (day == today and fresh_today and day not in _last_write):
+            try:
+                r = await _get(p)
+            except Exception as e:  # noqa: BLE001
+                logger.warning("ledger read %s failed: %s", p, e)
+                r = None
             if r:
-                recs.append(r)
-        except Exception as e:  # noqa: BLE001
-            logger.warning("ledger read %s failed: %s", p, e)
+                _mem[day] = r
+        if r:
+            recs.append(r)
+    return recs
+
+
+async def history(days: int = 60) -> dict:
+    recs = await _records(days)
     today = datetime.now(IST).strftime("%Y-%m-%d")
     tickers = sorted({t["ticker"] for r in recs for t in r.get("trades", [])})
     syms = {tk: STOCK_BY_TICKER[tk].yahoo for tk in tickers if tk in STOCK_BY_TICKER}
