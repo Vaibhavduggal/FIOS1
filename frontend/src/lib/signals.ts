@@ -370,3 +370,20 @@ export type Physical = {
   note: string;
 };
 export const getPhysical = () => fetchApi<Physical>("/api/signals/physical");
+
+export type CommodityHorizon = { p_up: number; p_rule: number; p_jev?: number | null; call: "UP" | "DOWN" | "FLAT";
+  proven?: boolean; inputs?: string[] | null; tested?: { rule: boolean; jev: boolean } | null;
+  record?: Record<string, { n?: number; hit?: number; avg_pct?: number; t_indep?: number }> | null };
+export type Commodity = {
+  id: string; name: string; price: number;
+  features: { news: number; news_raw: number; momentum: number; macro: number; physical: number; score: number;
+    ret5?: number | null; ret20?: number | null; macro_parts: Record<string, number>; physical_change?: number;
+    why: { label: string; push: number; headlines: string[] }[] };
+  jev?: { up5?: number | null; up20?: number | null } | null;
+  outlook: Record<"5" | "20", CommodityHorizon>;
+  stocks: { ticker: string; name: string; sign: number; weight: number; why: string; index?: boolean }[];
+};
+export type Outlook = { generated_at: string; commodities: Commodity[]; weights: Record<string, number>;
+  flows: Record<string, { label: string; date: string; last7_t: number; base90_t: number; change: number | null; yoy?: number | null }>;
+  calibration_period?: string[] };
+export const getOutlook = () => fetchApi<Outlook>("/api/signals/outlook");

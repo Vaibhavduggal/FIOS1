@@ -17,7 +17,7 @@ import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 
-from app.signals import jev, llm, market, physical, sources
+from app.signals import jev, llm, market, outlook, physical, sources
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, detect, expand_signals, stock_board
 from app.signals.store import Store
@@ -57,6 +57,7 @@ class SignalRunner:
                           "detail": "NASA FIRMS fires, IMF PortWatch ship counts, GDACS disasters, Open-Meteo weather"},
         }
         self.physical: dict = {"layers": {}, "status": {}}
+        self.outlook: dict = {}
         self._next: dict[str, float] = {}
         self._task: asyncio.Task | None = None
         self._lock = asyncio.Lock()
@@ -340,6 +341,13 @@ class SignalRunner:
             logger.warning("physical feeds failed: %s", e)
             self._mark("satellite", False, str(e)[:120])
         items = list(items) + list(self.physical.get("items", []))
+        # proven commodity outlooks (gold, crude, ...) feed the stocks they move
+        try:
+            if self.snapshot.get("events"):
+                self.outlook = await asyncio.wait_for(outlook.build(self.snapshot), timeout=20)
+                items += outlook.signal_items(self.outlook)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("commodity outlook failed: %s", e)
         events = build_events(items, now=now, weigh=weigh)
         # what was already live a day ago: stories still running today are likely priced in
         yesterday = {e.id: e.intensity for e in build_events(items, now=now - timedelta(hours=24), weigh=weigh)}
@@ -368,7 +376,7 @@ class SignalRunner:
             await self._update_briefs(events)
         except Exception as e:  # noqa: BLE001
             logger.warning("brief update failed: %s", e)
-        sat_only = {e.id for e in events if e.items and all(i.get("source") == "satellite" for i in e.items)}
+        sat_only = {e.id for e in events if e.items and all(i.get("source") in ("satellite", "outlook") for i in e.items)}
         for row in board:
             tot = sum(abs(e["score"]) for e in row["events"]) or 1
             row["satellite_share"] = round(sum(abs(e["score"]) for e in row["events"] if e["event_id"] in sat_only) / tot, 3)

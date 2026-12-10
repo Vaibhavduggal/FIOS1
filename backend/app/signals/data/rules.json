@@ -241,5 +241,585 @@
    "verdict": "no edge out of sample"
   }
  },
- "note": "Rules chosen on the first 2/3 of the year (must work in both halves); 'test' is the last 1/3, never used for the choice. Returns vs Nifty 50 from the open, after costs."
+ "note": "Rules chosen on the first 2/3 of the year (must work in both halves); 'test' is the last 1/3, never used for the choice. Returns vs Nifty 50 from the open, after costs.",
+ "commodities": {
+  "GOLD": {
+   "5": {
+    "inputs": [
+     "news",
+     "momentum"
+    ],
+    "rule_slope": 0.04,
+    "jev_weight": 0.15,
+    "tested": {
+     "rule": false,
+     "jev": false
+    },
+    "record": {
+     "model": {
+      "n": 81,
+      "hit": 0.494,
+      "avg_pct": -0.15,
+      "ic": 0.042,
+      "t_indep": -0.16,
+      "n_indep": 17
+     },
+     "jev": {
+      "n": 73,
+      "hit": 0.466,
+      "avg_pct": 0.28,
+      "ic": 0.107,
+      "t_indep": 0.67,
+      "n_indep": 15
+     },
+     "news": {
+      "n": 81,
+      "hit": 0.395,
+      "avg_pct": -0.68,
+      "ic": -0.202,
+      "t_indep": -0.73,
+      "n_indep": 17
+     },
+     "momentum": {
+      "n": 81,
+      "hit": 0.568,
+      "avg_pct": 0.56,
+      "ic": 0.077,
+      "t_indep": 1.13,
+      "n_indep": 17
+     },
+     "macro": {
+      "n": 81,
+      "hit": 0.568,
+      "avg_pct": 0.56,
+      "ic": 0.214,
+      "t_indep": 2.19,
+      "n_indep": 17
+     },
+     "physical": {
+      "n": 0
+     }
+    }
+   },
+   "20": {
+    "inputs": [
+     "momentum"
+    ],
+    "rule_slope": 0.15,
+    "jev_weight": 0.15,
+    "tested": {
+     "rule": true,
+     "jev": false
+    },
+    "record": {
+     "model": {
+      "n": 66,
+      "hit": 0.682,
+      "avg_pct": 2.21,
+      "ic": 0.275,
+      "t_indep": 0.6,
+      "n_indep": 4
+     },
+     "jev": {
+      "n": 62,
+      "hit": 0.435,
+      "avg_pct": -0.84,
+      "ic": 0.148,
+      "t_indep": -0.25,
+      "n_indep": 4
+     },
+     "news": {
+      "n": 66,
+      "hit": 0.061,
+      "avg_pct": -5.29,
+      "ic": -0.166,
+      "t_indep": -1.11,
+      "n_indep": 4
+     },
+     "momentum": {
+      "n": 66,
+      "hit": 0.682,
+      "avg_pct": 2.21,
+      "ic": 0.275,
+      "t_indep": 0.6,
+      "n_indep": 4
+     },
+     "macro": {
+      "n": 66,
+      "hit": 0.545,
+      "avg_pct": -0.21,
+      "ic": -0.25,
+      "t_indep": 0.04,
+      "n_indep": 4
+     },
+     "physical": {
+      "n": 0
+     }
+    }
+   }
+  },
+  "BRENT": {
+   "5": {
+    "inputs": [
+     "momentum",
+     "macro",
+     "physical"
+    ],
+    "rule_slope": 0.15,
+    "jev_weight": 0.15,
+    "tested": {
+     "rule": true,
+     "jev": false
+    },
+    "record": {
+     "model": {
+      "n": 81,
+      "hit": 0.642,
+      "avg_pct": 1.01,
+      "ic": 0.177,
+      "t_indep": 0.43,
+      "n_indep": 17
+     },
+     "jev": {
+      "n": 78,
+      "hit": 0.513,
+      "avg_pct": -0.14,
+      "ic": -0.072,
+      "t_indep": -0.73,
+      "n_indep": 16
+     },
+     "news": {
+      "n": 81,
+      "hit": 0.494,
+      "avg_pct": 0.31,
+      "ic": -0.108,
+      "t_indep": -0.09,
+      "n_indep": 17
+     },
+     "momentum": {
+      "n": 81,
+      "hit": 0.654,
+      "avg_pct": 0.87,
+      "ic": 0.025,
+      "t_indep": 1.07,
+      "n_indep": 17
+     },
+     "macro": {
+      "n": 81,
+      "hit": 0.506,
+      "avg_pct": 0.62,
+      "ic": 0.111,
+      "t_indep": 0.13,
+      "n_indep": 17
+     },
+     "physical": {
+      "n": 81,
+      "hit": 0.568,
+      "avg_pct": 0.49,
+      "ic": 0.463,
+      "t_indep": 0.45,
+      "n_indep": 17
+     }
+    }
+   },
+   "20": {
+    "inputs": [
+     "macro"
+    ],
+    "rule_slope": 0.04,
+    "jev_weight": 0.15,
+    "tested": {
+     "rule": false,
+     "jev": false
+    },
+    "record": {
+     "model": {
+      "n": 66,
+      "hit": 0.455,
+      "avg_pct": -0.65,
+      "ic": -0.065,
+      "t_indep": 0.48,
+      "n_indep": 4
+     },
+     "jev": {
+      "n": 62,
+      "hit": 0.645,
+      "avg_pct": 1.3,
+      "ic": -0.054,
+      "t_indep": 2.25,
+      "n_indep": 4
+     },
+     "news": {
+      "n": 66,
+      "hit": 0.682,
+      "avg_pct": 4.78,
+      "ic": 0.062,
+      "t_indep": 0.98,
+      "n_indep": 4
+     },
+     "momentum": {
+      "n": 66,
+      "hit": 0.636,
+      "avg_pct": 1.19,
+      "ic": -0.145,
+      "t_indep": 0.98,
+      "n_indep": 4
+     },
+     "macro": {
+      "n": 66,
+      "hit": 0.455,
+      "avg_pct": -0.65,
+      "ic": -0.065,
+      "t_indep": 0.48,
+      "n_indep": 4
+     },
+     "physical": {
+      "n": 66,
+      "hit": 0.606,
+      "avg_pct": 2.17,
+      "ic": 0.404,
+      "t_indep": 0.98,
+      "n_indep": 4
+     }
+    }
+   }
+  },
+  "SILVER": {
+   "5": {
+    "inputs": [],
+    "rule_slope": 0.04,
+    "jev_weight": 0.15,
+    "tested": {
+     "rule": false,
+     "jev": false
+    },
+    "record": {
+     "model": {
+      "n": 0
+     },
+     "jev": {
+      "n": 77,
+      "hit": 0.468,
+      "avg_pct": -0.44,
+      "ic": -0.049,
+      "t_indep": 0.64,
+      "n_indep": 16
+     },
+     "news": {
+      "n": 81,
+      "hit": 0.395,
+      "avg_pct": -1.59,
+      "ic": -0.116,
+      "t_indep": -1.08,
+      "n_indep": 17
+     },
+     "momentum": {
+      "n": 81,
+      "hit": 0.605,
+      "avg_pct": 1.56,
+      "ic": 0.168,
+      "t_indep": 1.51,
+      "n_indep": 17
+     },
+     "macro": {
+      "n": 81,
+      "hit": 0.605,
+      "avg_pct": 1.99,
+      "ic": 0.258,
+      "t_indep": 3.67,
+      "n_indep": 17
+     },
+     "physical": {
+      "n": 0
+     }
+    }
+   },
+   "20": {
+    "inputs": [
+     "macro"
+    ],
+    "rule_slope": 0.15,
+    "jev_weight": 0.15,
+    "tested": {
+     "rule": true,
+     "jev": false
+    },
+    "record": {
+     "model": {
+      "n": 66,
+      "hit": 0.606,
+      "avg_pct": 2.22,
+      "ic": 0.058,
+      "t_indep": 1.07,
+      "n_indep": 4
+     },
+     "jev": {
+      "n": 65,
+      "hit": 0.662,
+      "avg_pct": 6.16,
+      "ic": 0.648,
+      "t_indep": 1.11,
+      "n_indep": 4
+     },
+     "news": {
+      "n": 66,
+      "hit": 0.136,
+      "avg_pct": -8.62,
+      "ic": -0.028,
+      "t_indep": -1.29,
+      "n_indep": 4
+     },
+     "momentum": {
+      "n": 66,
+      "hit": 0.682,
+      "avg_pct": 6.95,
+      "ic": 0.728,
+      "t_indep": 1.11,
+      "n_indep": 4
+     },
+     "macro": {
+      "n": 66,
+      "hit": 0.606,
+      "avg_pct": 2.22,
+      "ic": 0.058,
+      "t_indep": 1.07,
+      "n_indep": 4
+     },
+     "physical": {
+      "n": 0
+     }
+    }
+   }
+  },
+  "NATGAS": {
+   "5": {
+    "inputs": [],
+    "rule_slope": 0.04,
+    "jev_weight": 0.15,
+    "tested": {
+     "rule": false,
+     "jev": false
+    },
+    "record": {
+     "model": {
+      "n": 0
+     },
+     "jev": {
+      "n": 78,
+      "hit": 0.564,
+      "avg_pct": 0.76,
+      "ic": -0.237,
+      "t_indep": 0.81,
+      "n_indep": 16
+     },
+     "news": {
+      "n": 81,
+      "hit": 0.691,
+      "avg_pct": 1.99,
+      "ic": -0.02,
+      "t_indep": 1.53,
+      "n_indep": 17
+     },
+     "momentum": {
+      "n": 81,
+      "hit": 0.469,
+      "avg_pct": -0.69,
+      "ic": -0.356,
+      "t_indep": -0.18,
+      "n_indep": 17
+     },
+     "macro": {
+      "n": 0
+     },
+     "physical": {
+      "n": 81,
+      "hit": 0.519,
+      "avg_pct": 0.76,
+      "ic": 0.218,
+      "t_indep": -0.52,
+      "n_indep": 17
+     }
+    }
+   },
+   "20": {
+    "inputs": [
+     "physical"
+    ],
+    "rule_slope": 0.04,
+    "jev_weight": 0.15,
+    "tested": {
+     "rule": false,
+     "jev": false
+    },
+    "record": {
+     "model": {
+      "n": 66,
+      "hit": 0.394,
+      "avg_pct": 1.21,
+      "ic": 0.115,
+      "t_indep": 0.33,
+      "n_indep": 4
+     },
+     "jev": {
+      "n": 63,
+      "hit": 0.508,
+      "avg_pct": -1.06,
+      "ic": -0.539,
+      "t_indep": 0.25,
+      "n_indep": 4
+     },
+     "news": {
+      "n": 66,
+      "hit": 0.803,
+      "avg_pct": 6.33,
+      "ic": 0.098,
+      "t_indep": 1.23,
+      "n_indep": 4
+     },
+     "momentum": {
+      "n": 66,
+      "hit": 0.409,
+      "avg_pct": -4.03,
+      "ic": -0.599,
+      "t_indep": -1.61,
+      "n_indep": 4
+     },
+     "macro": {
+      "n": 0
+     },
+     "physical": {
+      "n": 66,
+      "hit": 0.394,
+      "avg_pct": 1.21,
+      "ic": 0.115,
+      "t_indep": 0.33,
+      "n_indep": 4
+     }
+    }
+   }
+  },
+  "COPPER": {
+   "5": {
+    "inputs": [
+     "news"
+    ],
+    "rule_slope": 0.04,
+    "jev_weight": 0.15,
+    "tested": {
+     "rule": false,
+     "jev": false
+    },
+    "record": {
+     "model": {
+      "n": 79,
+      "hit": 0.367,
+      "avg_pct": -0.93,
+      "ic": 0.013,
+      "t_indep": 0.04,
+      "n_indep": 16
+     },
+     "jev": {
+      "n": 76,
+      "hit": 0.382,
+      "avg_pct": -0.56,
+      "ic": -0.151,
+      "t_indep": -0.92,
+      "n_indep": 16
+     },
+     "news": {
+      "n": 79,
+      "hit": 0.367,
+      "avg_pct": -0.93,
+      "ic": 0.013,
+      "t_indep": 0.04,
+      "n_indep": 16
+     },
+     "momentum": {
+      "n": 81,
+      "hit": 0.407,
+      "avg_pct": -0.33,
+      "ic": -0.047,
+      "t_indep": 0.0,
+      "n_indep": 17
+     },
+     "macro": {
+      "n": 81,
+      "hit": 0.531,
+      "avg_pct": 0.56,
+      "ic": 0.197,
+      "t_indep": 1.73,
+      "n_indep": 17
+     },
+     "physical": {
+      "n": 0
+     }
+    }
+   },
+   "20": {
+    "inputs": [
+     "news",
+     "macro"
+    ],
+    "rule_slope": 0.04,
+    "jev_weight": 0.15,
+    "tested": {
+     "rule": false,
+     "jev": false
+    },
+    "record": {
+     "model": {
+      "n": 66,
+      "hit": 0.515,
+      "avg_pct": -0.43,
+      "ic": -0.034,
+      "t_indep": -1.25,
+      "n_indep": 4
+     },
+     "jev": {
+      "n": 62,
+      "hit": 0.452,
+      "avg_pct": 0.3,
+      "ic": 0.212,
+      "t_indep": 1.3,
+      "n_indep": 4
+     },
+     "news": {
+      "n": 64,
+      "hit": 0.359,
+      "avg_pct": -2.9,
+      "ic": 0.09,
+      "t_indep": 0.48,
+      "n_indep": 4
+     },
+     "momentum": {
+      "n": 66,
+      "hit": 0.515,
+      "avg_pct": 1.03,
+      "ic": 0.335,
+      "t_indep": 1.01,
+      "n_indep": 4
+     },
+     "macro": {
+      "n": 66,
+      "hit": 0.545,
+      "avg_pct": 0.25,
+      "ic": -0.062,
+      "t_indep": -1.25,
+      "n_indep": 4
+     },
+     "physical": {
+      "n": 0
+     }
+    }
+   }
+  }
+ },
+ "commodities_meta": {
+  "period": [
+   "2025-12-03",
+   "2026-12-09"
+  ],
+  "test_from": "2026-08-07",
+  "note": "An input gets full weight only if its direction hit >=53% with positive average return in both the train period and the unseen test period."
+ }
 }

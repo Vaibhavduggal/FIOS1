@@ -104,7 +104,7 @@ async def build(snap: dict, limit: int = 30) -> dict:
                 chk = rules.check(res["action"], h, f)
             if (b.get("satellite_share") or 0) > 0.5:
                 chk["tradable"] = False
-                chk["blocked_by"] = chk["blocked_by"] + ["driven by satellite/physical data, which is not backtested yet"]
+                chk["blocked_by"] = chk["blocked_by"] + ["driven by satellite / commodity-outlook data, not yet backtested at stock level"]
             out.append({
                 "ticker": b["ticker"], "name": res["name"], "sector": res["sector"], "horizon_days": h,
                 "action": res["action"], "p_up": res["p_up"], "edge_sigma": res["edge_sigma"],

@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from app.signals import market, montecarlo, physical, playbook, rules
+from app.signals import market, montecarlo, outlook, physical, playbook, rules
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, expand_signals, simulate
 from app.signals.geo import locate
@@ -87,6 +87,14 @@ async def physical_route():
             "note": "Satellites measure physical supply (ships, fires, floods, heat). Prices come from markets; "
                     "these readings tell you which way supply pressure is pushing them. Not yet backtested, "
                     "so physical-only signals are shown but never marked tradable."}
+
+
+@router.get("/outlook")
+async def outlook_route():
+    """Commodity outlook (gold, crude, silver, gas, copper) for the next week and month: news pressure,
+    momentum, dollar/yields and satellite oil flows, read together by Jev, plus the stocks each moves."""
+    snap = await _live_snapshot()
+    return await outlook.build(snap)
 
 
 @router.get("/rules")

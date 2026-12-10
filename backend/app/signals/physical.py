@@ -294,3 +294,98 @@ async def fetch_all() -> dict:
         out["status"][name] = {"ok": True, "detail": f"{len(rows)} readings, {len(its)} alerts"}
     _cache["all"] = (time.time(), out)
     return out
+
+
+# ───────────────────────── oil flows by port (PortWatch, satellite AIS) ─────────────────────────
+# Daily tanker export / import volumes (metric tonnes) estimated by IMF PortWatch from satellite
+# ship tracking. This is the free stand-in for "counting oil from space": it measures barrels
+# actually leaving the big export terminals and arriving at Indian refineries.
+
+PORTS_URL = ("https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Ports_Data/"
+             "FeatureServer/0/query")
+OIL_PORTS: dict[str, tuple[str, str, list[str]]] = {
+    # group: (label, field, [portid, ...])
+    "gulf_inside": ("Gulf exports inside Hormuz (Ras Tanura, Juaymah, Basra, Kharg, Ahmadi, Jebel Dhanna)",
+                    "export_tanker", ["port1091", "port526", "port20", "port2479", "port2164", "port743", "port2236"]),
+    "gulf_bypass": ("Gulf exports bypassing Hormuz (Yanbu, Fujairah)", "export_tanker", ["port1408", "port570", "port362"]),
+    "qatar_lng": ("Qatar LNG exports (Ras Laffan)", "export_tanker", ["port1090"]),
+    "russia": ("Russian exports (Novorossiysk, Primorsk, Ust-Luga)", "export_tanker", ["port833", "port1020", "port1095"]),
+    "us": ("US Gulf Coast exports (Houston, Corpus Christi)", "export_tanker", ["port481", "port264"]),
+    "india_imports": ("Indian tanker imports (Sikka, Paradip, Mumbai, Kochi, Mangalore, Vizag, Chennai)",
+                      "import_tanker", ["port1199", "port883", "port776", "port583", "port811", "port1367", "port235"]),
+}
+SUPPLY_GROUPS = ("gulf_inside", "gulf_bypass", "russia", "us")
+
+
+async def oil_flow_series(client: httpx.AsyncClient, since: str) -> dict[str, dict[str, float]]:
+    """{group: {date: tonnes}} summed over the group's ports, from `since` (YYYY-MM-DD)."""
+    sem = asyncio.Semaphore(6)
+
+    async def one(pid: str, field: str):
+        async with sem:
+            rows, offset = [], 0
+            while True:
+                r = await client.get(PORTS_URL, params={
+                    "where": f"portid='{pid}' AND date >= DATE '{since}'", "outFields": f"date,{field}",
+                    "orderByFields": "date ASC", "resultOffset": offset, "resultRecordCount": 2000, "f": "json"})
+                r.raise_for_status()
+                feats = r.json().get("features", [])
+                rows += [(f["attributes"]["date"], float(f["attributes"][field] or 0)) for f in feats]
+                if len(feats) < 2000:
+                    return rows
+                offset += 2000
+
+    out: dict[str, dict[str, float]] = {}
+    for g, (_, field, pids) in OIL_PORTS.items():
+        res = await asyncio.gather(*[one(p, field) for p in pids], return_exceptions=True)
+        s: dict[str, float] = {}
+        for rs in res:
+            if isinstance(rs, Exception):
+                logger.warning("PortWatch port %s failed: %s", g, rs)
+                continue
+            for d, v in rs:
+                d = d if isinstance(d, str) else datetime.fromtimestamp(d / 1000, timezone.utc).strftime("%Y-%m-%d")
+                s[d] = s.get(d, 0.0) + v
+        out[g] = s
+    return out
+
+
+def flow_index(series: dict[str, dict[str, float]], asof: str | None = None) -> dict:
+    """Per group, using data up to `asof`: 7-day average vs the prior 90-day average (fresh change)
+    and vs the same fortnight a year earlier. Plus a combined world supply index."""
+    out: dict = {}
+    tot: dict[str, float] = {}
+    for g, s in series.items():
+        days = sorted(d for d in s if asof is None or d <= asof)
+        if len(days) < 100:
+            continue
+        v = [s[d] for d in days]
+        last7, base = statistics.mean(v[-7:]), statistics.mean(v[-97:-7])
+        row = {"label": OIL_PORTS[g][0], "date": days[-1], "last7_t": round(last7), "base90_t": round(base),
+               "change": round(last7 / base - 1, 3) if base > 1000 else None}
+        if len(v) >= 372:
+            ya = statistics.mean(v[-372:-358])
+            row["year_ago_t"] = round(ya)
+            row["yoy"] = round(last7 / ya - 1, 3) if ya > 1000 else None
+        out[g] = row
+        if g in SUPPLY_GROUPS:
+            for d in days:
+                tot[d] = tot.get(d, 0.0) + s[d]
+    if len(tot) >= 100:
+        days = sorted(tot)
+        v = [tot[d] for d in days]
+        last7, base = statistics.mean(v[-7:]), statistics.mean(v[-97:-7])
+        out["world_supply"] = {"label": "Tracked crude/product exports (Gulf + Russia + US)", "date": days[-1],
+                               "last7_t": round(last7), "base90_t": round(base), "change": round(last7 / base - 1, 3)}
+    return out
+
+
+async def oil_flows() -> dict:
+    hit = _cached("oil_flows", 6 * 3600)
+    if hit:
+        return hit  # type: ignore[return-value]
+    since = (datetime.now(timezone.utc) - timedelta(days=420)).strftime("%Y-%m-%d")
+    async with httpx.AsyncClient(timeout=40, headers=UA, follow_redirects=True) as c:
+        idx = flow_index(await oil_flow_series(c, since))
+    _cache["oil_flows"] = (time.time(), idx)
+    return idx
