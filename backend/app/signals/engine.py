@@ -173,13 +173,22 @@ def _age_h(ts: datetime, now: datetime) -> float:
     return max(0.0, (now - ts).total_seconds() / 3600)
 
 
-def build_events(items: list[Item], now: datetime | None = None) -> list[Event]:
+def build_events(items: list[Item], now: datetime | None = None, weigh=None,
+                 half_life_h: float | None = None) -> list[Event]:
+    """weigh(item, hit) -> multiplier (e.g. from Jev); 0 drops the hit."""
     now = now or datetime.now(timezone.utc)
+    hl = half_life_h or HALF_LIFE_H
     groups: dict[tuple[str, int], list[tuple[Item, Hit]]] = defaultdict(list)
     for it in items:
         if _age_h(it.published, now) > EVENT_WINDOW_H:
             continue
         for h in detect(it):
+            if weigh is not None:
+                w = weigh(it, h)
+                if w <= 0.05:
+                    continue
+                if w != 1.0:
+                    h = Hit(h.driver, h.direction, min(1.0, h.strength * w), h.clarity, h.evidence)
             groups[(h.driver, h.direction)].append((it, h))
 
     events: list[Event] = []
@@ -197,7 +206,7 @@ def build_events(items: list[Item], now: datetime | None = None) -> list[Event]:
 
         mass = 0.0
         for it, h in uniq:
-            rec = 0.5 ** (_age_h(it.published, now) / HALF_LIFE_H)
+            rec = 0.5 ** (_age_h(it.published, now) / hl)
             mass += h.strength * it.credibility * rec * (1 + 0.15 * math.log1p(it.mentions - 1))
         intensity = 1 - math.exp(-mass / 1.5)
 

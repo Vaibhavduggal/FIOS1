@@ -20,7 +20,12 @@ def test_parse_shapes():
 def test_questions_include_direction_for_driver():
     q = jev.questions("crude_oil")
     assert q["direction"]["criteria"]["up"] == "crude up"
-    assert "crude_oil" in q["driver"]["criteria"] and "none" in q["driver"]["criteria"]
+    assert q["on_topic"]["type"] == "noul" and "driver" not in q  # no long driver list: keeps tokens low
+
+
+def test_off_topic_is_downweighted():
+    m, notes = jev.verdict({"moves_india": 0.8, "on_topic": 0.1}, "crude_oil", 1)
+    assert m < 1 and any("not really about" in n for n in notes)
 
 
 @pytest.mark.parametrize("ans,expect_lt1", [

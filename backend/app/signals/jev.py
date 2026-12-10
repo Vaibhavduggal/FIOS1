@@ -30,7 +30,8 @@ logger = logging.getLogger("fios.signals.jev")
 
 GATEWAY_URL = "https://ai-gateway.vercel.sh/typesafe/v1/systemone"
 DIRECT_URL = "https://api.typesafe.ai/v1/systemone"
-MODEL = os.getenv("JEV_MODEL", "typesafe-ai/jev")
+GATEWAY_MODEL = "typesafe-ai/jev"
+DIRECT_MODEL = "jev-latest"
 _cache: dict[str, tuple[float, dict]] = {}
 _sem = asyncio.Semaphore(8)
 
@@ -39,13 +40,16 @@ def enabled() -> bool:
     return bool(os.getenv("AI_GATEWAY_API_KEY") or os.getenv("TYPESAFE_API_KEY"))
 
 
-def _endpoint() -> tuple[str, str]:
-    if os.getenv("AI_GATEWAY_API_KEY"):
-        return GATEWAY_URL, os.environ["AI_GATEWAY_API_KEY"]
-    return os.getenv("TYPESAFE_URL", DIRECT_URL), os.environ["TYPESAFE_API_KEY"]
+def _endpoint() -> tuple[str, str, str]:
+    """(url, key, model). The direct TypeSafe key wins: it is the one FIOS pays for."""
+    if os.getenv("TYPESAFE_API_KEY"):
+        return (os.getenv("TYPESAFE_URL", DIRECT_URL), os.environ["TYPESAFE_API_KEY"],
+                os.getenv("JEV_MODEL", DIRECT_MODEL))
+    return GATEWAY_URL, os.environ["AI_GATEWAY_API_KEY"], os.getenv("JEV_MODEL", GATEWAY_MODEL)
 
 
 def questions(driver_hint: str | None = None) -> dict:
+    """Small question set (~350 input tokens per headline) to keep cost near zero."""
     q = {
         "moves_india": {
             "type": "noul",
@@ -57,20 +61,19 @@ def questions(driver_hint: str | None = None) -> dict:
             "instructions": "Does this headline mainly report a stock or market price move that has already "
                             "happened (e.g. 'shares fell 5%', 'Sensex ends higher') rather than new information?",
         },
-        "driver": {
-            "type": "choice",
-            "instructions": "Which market driver is this news mainly about?",
-            "criteria": {**{d.id: d.name for d in DRIVERS}, "company": "News about one specific company",
-                         "none": "None of these / not market news"},
-        },
     }
     d = DRIVER_BY_ID.get(driver_hint or "")
-    if d and d.down_label:
-        q["direction"] = {
-            "type": "choice",
-            "instructions": f"For '{d.name}', which way does this news push it?",
-            "criteria": {"up": d.up_label, "down": d.down_label, "neither": "Neither / unclear"},
+    if d:
+        q["on_topic"] = {
+            "type": "noul",
+            "instructions": f"Is this headline genuinely about '{d.name}' (not a passing mention or a different topic)?",
         }
+        if d.down_label:
+            q["direction"] = {
+                "type": "choice",
+                "instructions": f"For '{d.name}', which way does this news push it?",
+                "criteria": {"up": d.up_label, "down": d.down_label, "neither": "Neither / unclear"},
+            }
     return q
 
 
@@ -82,8 +85,8 @@ async def judge(text: str, driver_hint: str | None = None, client: httpx.AsyncCl
     hit = _cache.get(key)
     if hit and time.time() - hit[0] < 48 * 3600:
         return hit[1]
-    url, api_key = _endpoint()
-    body = {"model": MODEL, "state": text[:1500], "questions": questions(driver_hint)}
+    url, api_key, model = _endpoint()
+    body = {"model": model, "state": text[:1500], "questions": questions(driver_hint)}
     own = client is None
     client = client or httpx.AsyncClient(timeout=10)
     try:
@@ -132,6 +135,10 @@ def verdict(ans: dict | None, driver_id: str, direction: int) -> tuple[float, li
     if (ans.get("already_moved") or 0) > 0.7:
         m *= 0.4
         notes.append("Jev: reports a move that already happened")
+    on = ans.get("on_topic")
+    if on is not None and on < 0.3:
+        m *= 0.4
+        notes.append(f"Jev: not really about this driver ({on:.0%})")
     drv = ans.get("driver")
     if drv and drv not in (driver_id, "company") and (ans.get("driver_confidence") or 0) > 0.6:
         m *= 0.5
@@ -144,3 +151,19 @@ def verdict(ans: dict | None, driver_id: str, direction: int) -> tuple[float, li
         m = 1.15
         notes.append(f"Jev confirms market-moving ({moves:.0%})")
     return m, notes
+
+
+def soft_weight(ans: dict | None, direction: int) -> float:
+    """Continuous multiplier (0.1..~1.6) from Jev's probabilities, no hard thresholds."""
+    if not ans:
+        return 1.0
+    w = 0.4 + 1.2 * float(ans.get("moves_india", 0.5))
+    w *= 1 - 0.6 * float(ans.get("already_moved", 0))
+    if ans.get("on_topic") is not None:
+        w *= 0.5 + 0.5 * float(ans["on_topic"])
+    probs = ans.get("direction_probabilities") or {}
+    if probs:
+        agree = float(probs.get("up" if direction > 0 else "down", 0))
+        against = float(probs.get("down" if direction > 0 else "up", 0))
+        w *= max(0.1, 1 + agree - 2 * against) / 1.5
+    return max(0.0, w)

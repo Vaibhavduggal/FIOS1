@@ -43,3 +43,4 @@ htmlcov/
 
 # signal engine local store
 backend/data/
+backend/cache/
