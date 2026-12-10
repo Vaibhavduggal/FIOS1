@@ -64,13 +64,16 @@ def pick(rows, side: str, k: int, min_net: float, rank: str = "velocity", calls=
 
 def simulate(days: dict[str, list[dict]], capital: float, lev: float, slip: float, stop: bool,
              flat: float | None = None, sign: int = -1, stop_mult: float = 1.0, target: bool = False,
-             hedge: bool = False, entry_slip: float | None = None) -> list[dict]:
+             hedge: bool = False, entry_slip: float | None = None, compound: bool = False) -> list[dict]:
     """One record per trade, in rupees. hedge=True pairs every short with an equal long in a Nifty ETF
     (NIFTYBEES, ~₹280 a unit), which turns the outright short into the 'vs Nifty' trade that was tested;
     it uses half the buying power for the stock leg."""
     out = []
+    equity = capital
     for d, lst in days.items():
-        alloc = capital * lev / max(len(lst), 1) / (2 if hedge else 1)
+        base = equity if compound else capital  # compound: size each day from starting capital + P&L so far
+        alloc = base * lev / max(len(lst), 1) / (2 if hedge else 1)
+        day_start = len(out)
         for r in lst:
             bar = price_on(r["ticker"], d)
             if not bar:
@@ -112,6 +115,7 @@ def simulate(days: dict[str, list[dict]], capital: float, lev: float, slip: floa
                 ch += charges(b2, s2, flat)
             out.append({"day": d, "ticker": r["ticker"], "qty": qty, "entry": round(o, 2), "exit": exit_how,
                         "gross": gross, "charges": ch, "pnl": gross - ch, "exposure": qty * o})
+        equity += sum(t.get("pnl", 0) for t in out[day_start:])
     return out
 
 

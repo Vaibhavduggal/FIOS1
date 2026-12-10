@@ -256,25 +256,92 @@ def select_headlines(items: list, now, per_event: int = 4) -> dict[str, tuple[st
 
 
 _answers: dict[str, dict] = {}
+_store = {"loaded": False, "saved_at": 0.0, "saved_n": 0}
+STORE_PATH = "jev/answers.json"
+SAVE_EVERY = 7200  # Blob free plan: ~2,000 writes a month, so save Jev's answers at most every 2 h
 
 
-async def weigher(items: list, now, mode: str | None = None):
+async def _load_answers() -> None:
+    """Jev's answers survive serverless restarts (Blob storage), so the same headline is never paid
+    for twice and a cold instance scores with the same Jev weights as a warm one."""
+    if _store["loaded"]:
+        return
+    _store["loaded"] = True
+    try:
+        from app.signals import ledger
+        saved = await ledger._get(STORE_PATH) or {}
+        for k, v in saved.items():
+            _answers.setdefault(k, v)
+        _store["saved_n"] = len(_answers)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("Jev answer store unavailable: %s", e)
+
+
+async def _save_answers() -> None:
+    import time as _t
+    if len(_answers) <= _store["saved_n"] or _t.time() - _store["saved_at"] < SAVE_EVERY:
+        return
+    try:
+        from app.signals import ledger
+        keep = dict(list(_answers.items())[-3000:])
+        await ledger._put(STORE_PATH, keep)
+        _store["saved_at"], _store["saved_n"] = _t.time(), len(_answers)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("Jev answer save failed: %s", e)
+
+
+def _mode(mode: str | None) -> str:
+    """Explicit argument, then JEV_MODE, then the mode the backtest chose (rules.json jev_mode)."""
+    if mode:
+        return mode
+    env = os.getenv("JEV_MODE")
+    if env:
+        return env
+    try:
+        from app.signals import rules
+        return rules.config().get("jev_mode", "") or ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+async def judge_pending(items: list, now) -> int:
+    """Ask Jev about the key headlines it hasn't judged yet. Each answer is kept the moment it
+    arrives, so a refresh that runs out of time still keeps what Jev already said."""
+    await _load_answers()
+    want = select_headlines(items, now)
+    todo = [(k, v) for k, v in want.items() if k not in _answers][:400]  # cap per refresh
+    if not todo:
+        return 0
+    got = 0
+    sem = asyncio.Semaphore(16)
+    async with httpx.AsyncClient(timeout=10) as client:
+        async def one(k, t, d):
+            nonlocal got
+            async with sem:
+                a = await judge(t, d, client)
+            if a:
+                _answers[k] = a
+                got += 1
+        try:
+            await asyncio.gather(*[one(k, t, d) for k, (t, d, _) in todo])
+        finally:
+            await _save_answers()
+    return got
+
+
+async def weigher(items: list, now, mode: str | None = None, budget_s: float = 9.0):
     """Judge the key headlines (cached) and return a weigh(item, hit) function for build_events.
 
     mode: 'filter' (hard thresholds), 'soft' (continuous), 'dir' (soft + flips misread directions).
-    Returns None when Jev is off.
+    Returns None when Jev is off. Headlines Jev hasn't answered yet weigh 1.0.
     """
-    mode = mode or os.getenv("JEV_MODE", "")
+    mode = _mode(mode)
     if not enabled() or mode not in ("filter", "soft", "dir"):
         return None
-    want = select_headlines(items, now)
-    todo = [(k, v) for k, v in want.items() if k not in _answers][:400]  # cap per refresh
-    if todo:
-        async with httpx.AsyncClient(timeout=10) as client:
-            res = await asyncio.gather(*[judge(t, d, client) for _, (t, d, _) in todo])
-        for (k, _), a in zip(todo, res):
-            if a:
-                _answers[k] = a
+    try:
+        await asyncio.wait_for(judge_pending(items, now), timeout=budget_s)
+    except asyncio.TimeoutError:
+        logger.info("Jev: time budget used; %d headlines judged so far", len(_answers))
 
     def weigh(it, h):
         ans = _answers.get(_key(it.title, h.driver, h.direction))

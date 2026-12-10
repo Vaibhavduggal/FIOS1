@@ -83,7 +83,8 @@ async def build(snap: dict, limit: int = 30) -> dict:
             s = 1 if b["net"] > 0 else -1
             f = {"net": b["net"], "stale": b.get("stale"), "sigma_d": sigma_d,
                  "velocity": ev_vel.get(b["events"][0]["event_id"]) if b.get("events") else None,
-                 "vix_pct": ctx.get("vix_pct"), "nifty_tr5": ctx.get("nifty_tr5")}
+                 "vix_pct": ctx.get("vix_pct"), "nifty_tr5": ctx.get("nifty_tr5"),
+                 "nifty_gap": ctx.get("nifty_gap") if is_open else None}
             if b.get("reaction_pct") is not None and sigma_d:
                 f["pre_sig"] = round(s * b["reaction_pct"] / 100 / sigma_d, 2)
             if is_open and b.get("day_open") and b.get("prev_close") and sigma_d:
@@ -129,6 +130,15 @@ async def build(snap: dict, limit: int = 30) -> dict:
     _apply_rank(rows)
     trades = [r for r in rows if r["tradable"]]
     trades.sort(key=lambda r: ((r.get("rank") or {}).get("position", 99), -abs(r["edge_sigma"])))
+    acct = None
+    try:
+        from app.signals import ledger
+        acct = await asyncio.wait_for(ledger.equity(), timeout=8)
+    except Exception:  # noqa: BLE001
+        pass
+    plan = capital_plan(trades, (acct or {}).get("equity"))
+    if acct:
+        plan["account"] = acct
     # watch list: most affected stocks (strongest news exposure), one row per stock
     seen, watch = set(), []
     for b in board:
@@ -149,7 +159,9 @@ async def build(snap: dict, limit: int = 30) -> dict:
         "generated_at": snap.get("generated_at"), "market": mkt, "mode": "live" if is_open else "next_session",
         "session": "today" if is_open else next_session(), "context": ctx,
         "rules_period": rules.config().get("period"), "rules_note": rules.config().get("note"),
-        "trades": trades, "watch": watch[:25], "all_calls": rows,
+        "trades": trades, "watch": watch[:25], "all_calls": rows, "capital_plan": plan,
+        "market_condition": next((t["open_condition"] for t in trades if t.get("open_condition")
+                                  and "nifty_max_gap_pct" in t["open_condition"]), None),
         "grade": max((t.get("grade", "none") for t in trades), key=["none", "paper", "proven"].index, default="none"),
         "grade_note": {"proven": "Edge proven on unseen data after costs.",
                        "paper": "PAPER TRADE ONLY: positive on unseen data but not statistically proven after "
@@ -160,6 +172,41 @@ async def build(snap: dict, limit: int = 30) -> dict:
     _cache.clear()
     _cache[key] = (time.time(), out)
     return out
+
+
+def capital_plan(trades: list[dict], equity: float | None = None) -> dict:
+    """Exact orders for the account at 3x intraday margin (FIOS_LEVERAGE). Capital = the account's current
+    equity (₹15,000 start + closed-trade P&L from the ledger), so position size grows as it earns.
+    The day's intraday trades split the buying power equally, whole shares only. A stock whose one
+    share costs more than its slice is skipped, exactly as in the backtest simulation (not replaced)."""
+    import os
+    capital = float(equity) if equity else float(os.getenv("FIOS_CAPITAL", "15000"))
+    lev = float(os.getenv("FIOS_LEVERAGE", "3"))
+    day = [t for t in trades if t["horizon_days"] == 1]
+    if not day:
+        return {"capital": capital, "leverage": lev, "orders": [], "note": "no intraday trade today"}
+    alloc = capital * lev / len(day)
+    orders = []
+    for t in day:
+        px = t.get("price") or 0
+        qty = int(alloc // px) if px else 0
+        side = "SELL" if "SELL" in t["action"] else "BUY"
+        o = {"ticker": t["ticker"], "side": side, "qty": qty, "price": px,
+             "value": round(qty * px), "stop_pct": t["plan"].get("stop_pct")}
+        if qty < 1:
+            o["skip"] = f"one share (₹{px:,.0f}) costs more than this trade's ₹{alloc:,.0f} slice"
+        else:
+            sp = (t["plan"].get("stop_pct") or 0) / 100
+            o["stop_price"] = round(px * (1 + sp) if side == "SELL" else px * (1 - sp), 2)
+            o["max_loss_rs"] = round(qty * px * sp)
+        t["order"] = o
+        orders.append(o)
+    live = [o for o in orders if not o.get("skip")]
+    return {"capital": capital, "leverage": lev, "buying_power": capital * lev, "per_trade": round(alloc),
+            "orders": orders, "exposure": sum(o["value"] for o in live),
+            "worst_case_rs": sum(o.get("max_loss_rs", 0) for o in live),
+            "how": "Place MIS (intraday) market orders in the 09:00-09:08 pre-open auction so you fill at the "
+                   "official open; put the disaster stop as an SL-M order; square off by 15:15."}
 
 
 def _apply_rank(rows: list[dict]) -> None:

@@ -1,0 +1,188 @@
+{
+ "process": {
+  "days": 190,
+  "traded_days": 61,
+  "avg_day_pct": 0.076,
+  "t": 2.01,
+  "months_positive": "5/10"
+ },
+ "baseline_all_calls": {
+  "avg_day_pct": 0.056,
+  "t": 0.64
+ },
+ "monthly": {
+  "2026-03": {
+   "process_pct": 0.0,
+   "baseline_pct": 0.5
+  },
+  "2026-04": {
+   "process_pct": 0.0,
+   "baseline_pct": -2.45
+  },
+  "2026-05": {
+   "process_pct": 0.0,
+   "baseline_pct": 0.86
+  },
+  "2026-06": {
+   "process_pct": 4.96,
+   "baseline_pct": 3.89
+  },
+  "2026-07": {
+   "process_pct": 2.19,
+   "baseline_pct": 1.72
+  },
+  "2026-08": {
+   "process_pct": 6.21,
+   "baseline_pct": 5.57
+  },
+  "2026-09": {
+   "process_pct": 1.12,
+   "baseline_pct": 4.9
+  },
+  "2026-10": {
+   "process_pct": 0.0,
+   "baseline_pct": 2.77
+  },
+  "2026-11": {
+   "process_pct": 0.0,
+   "baseline_pct": -7.84
+  },
+  "2026-12": {
+   "process_pct": 0.01,
+   "baseline_pct": 0.76
+  }
+ },
+ "picks": [
+  {
+   "month": "2026-03",
+   "rule": {
+    "variant": "jevsoft",
+    "min_net": 0.3,
+    "k": 3,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.12
+  },
+  {
+   "month": "2026-04",
+   "rule": {
+    "variant": "jevsoft",
+    "min_net": 0.3,
+    "k": 3,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.06
+  },
+  {
+   "month": "2026-05",
+   "rule": {
+    "variant": "jevsoft",
+    "min_net": 0.3,
+    "k": 3,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.03
+  },
+  {
+   "month": "2026-06",
+   "rule": {
+    "variant": "jevsoft",
+    "min_net": 0.3,
+    "k": 3,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.01
+  },
+  {
+   "month": "2026-07",
+   "rule": {
+    "variant": "jevsoft",
+    "min_net": 0.3,
+    "k": 3,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.34
+  },
+  {
+   "month": "2026-08",
+   "rule": {
+    "variant": "jevsoft",
+    "min_net": 0.3,
+    "k": 99,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.27
+  },
+  {
+   "month": "2026-09",
+   "rule": {
+    "variant": "jevsoft",
+    "min_net": 0.3,
+    "k": 99,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.81
+  },
+  {
+   "month": "2026-10",
+   "rule": {
+    "variant": "jevsoft",
+    "min_net": 0.3,
+    "k": 99,
+    "vix": 0.5,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.86
+  },
+  {
+   "month": "2026-11",
+   "rule": {
+    "variant": "jevsoft",
+    "min_net": 0.3,
+    "k": 99,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.93
+  },
+  {
+   "month": "2026-12",
+   "rule": {
+    "variant": "jevsoft",
+    "min_net": 0.3,
+    "k": 99,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.92
+  }
+ ],
+ "live_rule": {
+  "rule": {
+   "variant": "jevsoft",
+   "min_net": 0.3,
+   "k": 99,
+   "vix": 0.66,
+   "ngap": 0.003,
+   "trend": null
+  },
+  "full_t": 3.88
+ }
+}

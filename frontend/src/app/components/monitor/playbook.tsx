@@ -17,7 +17,7 @@ function Record({ r }: { r: PlaybookCall["record"] }) {
   if (!t || !t.n) return null;
   const good = t.hit >= 0.55 && t.avg_pct > 0;
   return <span className="text-[9px] font-mono" style={{ color: good ? GREEN : AMBER }}
-    title={`On the last 4 months of the backtest (never used to choose the rules): ${t.n} calls, ${Math.round(t.hit * 100)}% beat the Nifty, avg ${pct(t.avg_pct)} after costs`}>
+    title={`Walk-forward (each month traded with rules picked on earlier months only): ${t.n} trades, ${Math.round(t.hit * 100)}% made money, avg ${pct(t.avg_pct)} per trade after costs`}>
     tested {Math.round(t.hit * 100)}% · {pct(t.avg_pct)} avg ({t.n})</span>;
 }
 
@@ -37,7 +37,14 @@ function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: numb
         <div><div className="text-fg-dim text-[8px]">TARGET</div><span style={{ color: GREEN }}>{long ? "+" : "−"}{c.plan.target_pct}%</span></div>
         <div><div className="text-fg-dim text-[8px]">ODDS UP</div>{Math.round(c.p_up * 100)}%</div>
       </div>
-      {c.open_condition && <div className="mt-1 text-[10px]" style={{ color: AMBER }}>⏰ 09:15 check: {c.open_condition.text}</div>}
+      {c.order && (c.order.skip
+        ? <div className="mt-1 text-[10px] text-fg-dim">₹15k plan: skip ({c.order.skip})</div>
+        : <div className="mt-1 text-[10px] font-mono">
+            <span className="text-fg">{c.order.side} {c.order.qty} sh</span>
+            <span className="text-fg-dim"> ≈ ₹{c.order.value.toLocaleString("en-IN")} · MIS · SL-M </span>
+            <span style={{ color: RED }}>₹{c.order.stop_price}</span>
+            <span className="text-fg-dim"> (max loss ₹{c.order.max_loss_rs})</span>
+          </div>)}
       <div className="mt-1 flex flex-wrap gap-x-3 text-[9px] text-fg-dim">
         <Record r={c.record} />
         {c.rank && <span className="font-mono" style={{ color: GREEN }}
@@ -84,6 +91,21 @@ export function PlaybookPanel({ onOpen }: { onOpen: (ticker: string, horizon: nu
             Trades that pass the tested rules ({pb.trades.length})
             {pb.grade === "paper" && <span className="ml-2 normal-case tracking-normal px-1 rounded" style={{ color: AMBER, border: `1px solid ${AMBER}` }}>PAPER TRADE ONLY</span>}
           </div>
+          {pb.market_condition && pb.trades.length > 0 && (
+            <div className="mx-3 mb-1.5 px-2 py-1 rounded text-[10px]" style={{ color: AMBER, border: `1px solid ${AMBER}66` }}>
+              ⏰ 09:07 check (pre-open): {pb.market_condition.text}. Shorts lost money on gap-up days in testing.
+            </div>
+          )}
+          {pb.capital_plan && pb.capital_plan.orders.length > 0 && (
+            <div className="px-3 pb-1.5 text-[10px] font-mono text-fg-dim">
+              {pb.capital_plan.account && <div>Account <span className="text-fg">₹{Math.round(pb.capital_plan.account.equity).toLocaleString("en-IN")}</span>
+                {" "}= start ₹{pb.capital_plan.account.start.toLocaleString("en-IN")} <span style={{ color: pb.capital_plan.account.realised_pnl >= 0 ? GREEN : RED }}>
+                {pb.capital_plan.account.realised_pnl >= 0 ? "+" : "−"}₹{Math.abs(Math.round(pb.capital_plan.account.realised_pnl)).toLocaleString("en-IN")}</span> from closed trades (size grows as it earns)</div>}
+              ₹{Math.round(pb.capital_plan.capital).toLocaleString("en-IN")} × {pb.capital_plan.leverage} = ₹{(pb.capital_plan.buying_power || 0).toLocaleString("en-IN")} buying power ·
+              {" "}₹{(pb.capital_plan.per_trade || 0).toLocaleString("en-IN")} a trade · worst case if every stop hits <span style={{ color: RED }}>₹{(pb.capital_plan.worst_case_rs || 0).toLocaleString("en-IN")}</span>
+              <div className="text-fg-muted font-sans">{pb.capital_plan.how}</div>
+            </div>
+          )}
           {pb.grade && pb.grade !== "proven" && pb.trades.length > 0 && pb.grade_note && (
             <div className="px-3 pb-1.5 text-[10px]" style={{ color: AMBER }}>{pb.grade_note[pb.grade]}</div>
           )}

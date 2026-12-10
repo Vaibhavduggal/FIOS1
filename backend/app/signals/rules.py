@@ -11,6 +11,7 @@ using only information available before the trade, exactly as tested:
              before the open it becomes a condition on the plan)
   stale x    skip if more than x of the signal comes from stories already live a day earlier
   vix p      skip when India VIX is above its p-th percentile of the past year
+  ngap g     shorts: skip when Nifty opens more than g above yesterday's close (longs: below -g)
   trend      BUY only in a rising Nifty (5-day), SELL only in a falling one
   jev_trade  skip if Jev's probability that the trade works is below this
 
@@ -74,6 +75,9 @@ def check(action: str, horizon: int, f: dict) -> dict:
         blocked.append(f"{f['stale']:.0%} of the signal is old news (already live yesterday)")
     if r.get("vix") is not None and f.get("vix_pct") is not None and f["vix_pct"] > r["vix"]:
         blocked.append(f"India VIX high ({f['vix_pct']:.0%} percentile)")
+    if r.get("ngap") is not None and f.get("nifty_gap") is not None and side * f["nifty_gap"] < -r["ngap"]:
+        blocked.append(f"Nifty opened {f['nifty_gap'] * 100:+.2f}% (shorts lost on gap-up days; limit "
+                       f"{r['ngap'] * 100:+.1f}%)" if side < 0 else f"Nifty opened {f['nifty_gap'] * 100:+.2f}% against the trade")
     if r.get("trend") and f.get("nifty_tr5") is not None and (f["nifty_tr5"] > 0) != (side > 0):
         blocked.append("against the Nifty's 5-day trend")
     if r.get("jev_trade") is not None:
@@ -81,6 +85,11 @@ def check(action: str, horizon: int, f: dict) -> dict:
         if p is None or p < r["jev_trade"]:
             blocked.append(f"Jev gives this trade {p:.0%}" if p is not None else "no Jev check available")
     cond = None
+    if r.get("ngap") is not None and f.get("nifty_gap") is None:
+        lim = r["ngap"] * 100
+        cond = {"nifty_max_gap_pct": lim,
+                "text": f"Skip ALL shorts if Nifty's pre-open price (09:07) is more than {lim:.1f}% above "
+                        f"yesterday's close" if side < 0 else f"Skip if Nifty opens more than {lim:.1f}% below yesterday's close"}
     if r.get("gap") is not None and f.get("gap_sig") is None and f.get("sigma_d"):
         # before the open: the gap rule becomes a price condition for 09:15
         lim = r["gap"] * f["sigma_d"] * 100

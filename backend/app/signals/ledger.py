@@ -123,7 +123,8 @@ def _entry_from(pb: dict) -> list[dict]:
                     "horizon_days": t["horizon_days"], "net": t["signal"]["net"],
                     "rank": (t.get("rank") or {}).get("position"), "velocity": (t.get("features") or {}).get("velocity"),
                     "plan": {k: t["plan"].get(k) for k in ("stop_pct", "target_pct")},
-                    "ref_price": t["price"], "drivers": t["drivers"][:2], "headline": (t.get("headlines") or [""])[0]})
+                    "ref_price": t["price"], "drivers": t["drivers"][:2], "headline": (t.get("headlines") or [""])[0],
+                    "qty": (t.get("order") or {}).get("qty")})
     return out
 
 
@@ -179,6 +180,8 @@ def score_trade(t: dict, bar: list[float] | None, nifty: list[float] | None, liv
     pnl = side * (c / o - 1) * 100 - COST_PCT
     res = {**t, "entry": round(o, 2), "exit": round(c, 2), "pnl_pct": round(pnl, 3), "win": pnl > 0,
            "status": "live" if live else "closed"}
+    if t.get("qty"):
+        res["pnl_rs"] = round(t["qty"] * o * pnl / 100, 1)
     if nifty and nifty[0] and nifty[3]:
         res["vs_nifty_pct"] = round(side * ((c / o - 1) - (nifty[3] / nifty[0] - 1)) * 100 - COST_PCT, 3)
     sp, tp = (t.get("plan") or {}).get("stop_pct"), (t.get("plan") or {}).get("target_pct")
@@ -234,15 +237,33 @@ async def history(days: int = 60) -> dict:
     live_q = {}
     from app.signals.runner import market_status
 
+    live_nifty = None
     if any(r["date"] == today for r in recs) and market_status().get("open"):
+        try:
+            ctx = await market.context()
+            if ctx.get("nifty_gap") is not None:
+                live_nifty = {"gap": ctx["nifty_gap"]}
+        except Exception:  # noqa: BLE001
+            pass
         todays = [syms[t["ticker"]] for r in recs if r["date"] == today for t in r["trades"] if t["ticker"] in syms]
         if todays:
             live_q = await market.quotes(todays, ttl=10)
     out_days, all_trades = [], []
+    from app.signals import rules
+    lim = (((rules.config().get("calls") or {}).get("SELL 1D") or {}).get("rule") or {}).get("ngap")
+    nd = sorted(nifty)
     for r in recs:
         scored = []
+        gap = None
+        if r["date"] in nifty and nd.index(r["date"]) > 0:
+            gap = nifty[r["date"]][0] / nifty[nd[nd.index(r["date"]) - 1]][3] - 1
+        if gap is None and r["date"] == today:
+            gap = (live_nifty or {}).get("gap")
         for t in r.get("trades", []):
             if t.get("horizon_days", 1) != 1:
+                continue
+            if lim is not None and gap is not None and t["side"] < 0 and gap > lim:
+                scored.append({**t, "status": "skipped", "why": f"Nifty opened {gap * 100:+.2f}% (rule: skip shorts above +{lim * 100:.1f}%)"})
                 continue
             live = live_q.get(syms.get(t["ticker"], "")) if r["date"] == today else None
             bar = None if live else bars.get(t["ticker"], {}).get(r["date"])
@@ -256,6 +277,7 @@ async def history(days: int = 60) -> dict:
     n = len(all_trades)
     summary = {"days": len([d for d in out_days if d["trades"]]), "trades": n, "storage": storage()}
     if n:
+        summary["pnl_rs"] = round(sum(t.get("pnl_rs") or 0 for t in all_trades), 1)
         summary.update({"hit": round(sum(t["win"] for t in all_trades) / n, 3),
                         "avg_pct": round(sum(t["pnl_pct"] for t in all_trades) / n, 3),
                         "sum_pct": round(sum(t["pnl_pct"] for t in all_trades), 2),
@@ -267,6 +289,26 @@ async def history(days: int = 60) -> dict:
         summary["last20_wins"] = sum(t["win"] for t in last20)
         summary["kill_switch"] = len(last20) >= 20 and summary["last20_wins"] < 9
     return {"days": list(reversed(out_days)), "summary": summary}
+
+
+_equity_cache: tuple[float, dict] | None = None
+
+
+async def equity(start: float | None = None) -> dict:
+    """The account grows with its results: starting capital (FIOS_CAPITAL, default ₹15,000) plus the
+    rupee P&L of every closed trade in the ledger. Cached 10 minutes."""
+    global _equity_cache
+    start = float(start if start is not None else os.getenv("FIOS_CAPITAL", "15000"))
+    if _equity_cache and time.time() - _equity_cache[0] < 600 and _equity_cache[1]["start"] == start:
+        return _equity_cache[1]
+    pnl = 0.0
+    try:
+        pnl = (await history(250))["summary"].get("pnl_rs") or 0.0
+    except Exception as e:  # noqa: BLE001
+        logger.warning("equity: ledger unavailable (%s); using starting capital", e)
+    out = {"start": start, "realised_pnl": round(pnl, 1), "equity": round(max(start + pnl, 0.0), 1)}
+    _equity_cache = (time.time(), out)
+    return out
 
 
 async def selftest() -> dict:

@@ -177,24 +177,63 @@ async def compute_beta(stock_symbol: str, proxy_symbol: str) -> dict | None:
     return stats
 
 
-async def context() -> dict:
-    """Market regime used by the trade rules: India VIX vs its past year, Nifty 5/20-day trend.
-    Uses daily closes up to the latest session (same definitions as the backtest)."""
+def _session_cutoff(now=None) -> str:
+    """Date (IST) of the session being planned/traded: bars on or after it are not 'known before the
+    open'. Before 15:30 on a weekday that is today; after the close it is the next session."""
+    from datetime import datetime, timedelta, timezone as _tz
+    ist = _tz(timedelta(hours=5, minutes=30))
+    t = (now or datetime.now(_tz.utc)).astimezone(ist)
+    if t.weekday() < 5 and (t.hour, t.minute) < (15, 30):
+        return t.strftime("%Y-%m-%d")
+    return (t + timedelta(days=1)).strftime("%Y-%m-%d")
+
+
+def _dated_closes(res: dict) -> list[tuple[str, float]]:
+    from datetime import datetime, timedelta, timezone as _tz
+    ist = _tz(timedelta(hours=5, minutes=30))
+    q = ((res.get("indicators") or {}).get("quote") or [{}])[0]
+    out = []
+    for i, ts in enumerate(res.get("timestamp") or []):
+        try:
+            c = q["close"][i]
+        except (KeyError, IndexError):
+            continue
+        if c:
+            out.append((datetime.fromtimestamp(ts, ist).strftime("%Y-%m-%d"), float(c)))
+    return out
+
+
+async def context(now=None) -> dict:
+    """Market regime used by the trade rules, defined exactly as in the backtest: India VIX's last
+    close before the session vs the 250 closes before it, Nifty 5/20-day trend to the last close
+    before the session, and (once the session has opened) Nifty's opening gap."""
     async with _client() as client:
-        vix_res, nifty_res = await asyncio.gather(_chart(client, "^INDIAVIX", "1y", "1d", 3600),
-                                                  _chart(client, "^NSEI", "3mo", "1d", 3600))
-    out: dict = {}
+        vix_res, nifty_res = await asyncio.gather(_chart(client, "^INDIAVIX", "2y", "1d", 3600),
+                                                  _chart(client, "^NSEI", "3mo", "1d", 300))
+    cut = _session_cutoff(now)
+    out: dict = {"session": cut}
     if vix_res:
-        v = [c for _, c in _series(vix_res)]
+        v = [c for d, c in _dated_closes(vix_res) if d < cut][-250:]
         if v:
             out["vix"] = round(v[-1], 2)
             out["vix_pct"] = round(sum(1 for x in v if x <= v[-1]) / len(v), 3)
     if nifty_res:
-        n = [c for _, c in _series(nifty_res)]
+        n = [c for d, c in _dated_closes(nifty_res) if d < cut]
         if len(n) >= 6:
             out["nifty_tr5"] = round(n[-1] / n[-6] - 1, 4)
         if len(n) >= 21:
             out["nifty_tr20"] = round(n[-1] / n[-21] - 1, 4)
+        meta = nifty_res.get("meta") or {}
+        q = ((nifty_res.get("indicators") or {}).get("quote") or [{}])[0]
+        stamps = nifty_res.get("timestamp") or []
+        if stamps and n:
+            from datetime import datetime, timedelta, timezone as _tz
+            last_day = datetime.fromtimestamp(stamps[-1], _tz(timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
+            o = (q.get("open") or [None])[-1]
+            if last_day == cut and o:
+                out["nifty_open"] = round(o, 2)
+                out["nifty_gap"] = round(o / n[-1] - 1, 4)
+        out["nifty_prev_close"] = round(n[-1], 2) if n else meta.get("chartPreviousClose")
     return out
 
 

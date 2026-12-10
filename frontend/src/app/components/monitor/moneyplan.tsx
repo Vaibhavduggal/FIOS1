@@ -28,32 +28,32 @@ function simulate(daily: number[], edgeScale: number, nDays: number, nSims: numb
 export function MoneyPlan({ trades }: { trades: { ticker: string; price: number }[] }) {
   const [daily, setDaily] = useState<RulesDaily | null>(null);
   const [tUnseen, setTUnseen] = useState<number | null>(null);
-  const [capital, setCapital] = useState(500000);
-  const [maxLoss, setMaxLoss] = useState(50000);
+  const [capital, setCapital] = useState(15000);
+  const [maxLoss, setMaxLoss] = useState(3000);
   const [conservative, setConservative] = useState(true);
   useEffect(() => {
-    try { const c = JSON.parse(localStorage.getItem("fios_money") || "{}"); if (c.capital) setCapital(c.capital); if (c.maxLoss) setMaxLoss(c.maxLoss); } catch {}
+    try { const c = JSON.parse(localStorage.getItem("fios_money_v2") || "{}"); if (c.capital) setCapital(c.capital); if (c.maxLoss) setMaxLoss(c.maxLoss); } catch {}
     getRules().then((r) => {
       const c = r.calls?.["SELL 1D"];
       setDaily(c?.tradable ? (c.daily || c.rank?.daily || null) : null);
       setTUnseen(c?.test?.t_day ?? null);
     }).catch(() => {});
   }, []);
-  useEffect(() => { localStorage.setItem("fios_money", JSON.stringify({ capital, maxLoss })); }, [capital, maxLoss]);
+  useEffect(() => { localStorage.setItem("fios_money_v2", JSON.stringify({ capital, maxLoss })); }, [capital, maxLoss]);
 
   const plan = useMemo(() => {
     if (!daily) return null;
-    const unseen = daily.plain.filter(([d]) => d >= daily.test_from).map(([, x]) => x);
+    const unseen = daily.plain.filter(([d]) => d >= daily.test_from).map(([, x]) => x); // includes no-trade days (0)
     const scale = conservative ? 0.5 : 1;
     const month = simulate(unseen, scale, 21, 3000);
     const year = simulate(unseen, scale, 250, 1500);
     // daily exposure (₹, split across the day's trades) so that a bad year's drawdown (90th pct) fits the max loss
     const byLoss = maxLoss / (year.dd90 / 100);
-    const exposure = Math.min(byLoss, capital * 2); // never more than 2x capital, even though intraday margin allows ~5x
+    const exposure = Math.min(byLoss, capital * 3); // never more than 3x capital, even though intraday margin allows ~5x
     const k = (x: number) => (x / 100) * exposure;
-    const perDay = daily.plain.filter(([d]) => d >= daily.test_from).map(([, , n]) => n);
+    const perDay = daily.plain.filter(([d, , n]) => d >= daily.test_from && n > 0).map(([, , n]) => n);
     const avgN = Math.max(1, Math.round(perDay.reduce((a, b) => a + b, 0) / Math.max(perDay.length, 1)));
-    return { exposure, perTrade: exposure / avgN, avgN, month, year, k, cappedByCapital: byLoss > capital * 2, n: unseen.length };
+    return { exposure, perTrade: exposure / avgN, avgN, month, year, k, cappedByCapital: byLoss > capital * 3, n: unseen.length };
   }, [daily, capital, maxLoss, conservative]);
 
   if (!daily || !plan) return null;
@@ -61,7 +61,7 @@ export function MoneyPlan({ trades }: { trades: { ticker: string; price: number 
   return (
     <div className="px-3 py-2 border-b border-[#171a25] bg-[#0f1220] text-[10px]">
       <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-fg-muted">
-        Money plan · SELL intraday (stocks you can actually short)
+        Money plan · SELL intraday, calm markets only (walk-forward record)
         <label className="ml-auto normal-case tracking-normal flex items-center gap-1 text-fg-dim">
           <input type="checkbox" checked={conservative} onChange={(e) => setConservative(e.target.checked)} /> assume half the backtest edge
         </label>
@@ -78,7 +78,7 @@ export function MoneyPlan({ trades }: { trades: { ticker: string; price: number 
       </div>
       <div className="mt-1.5 grid grid-cols-3 gap-2 font-mono">
         <div><div className="text-[8px] text-fg-dim">PER TRADE</div><span className="text-fg text-[12px]">{inr(plan.perTrade)}</span>
-          <div className="text-[8px] text-fg-dim">{inr(plan.exposure)}/day across ~{plan.avgN}{plan.cappedByCapital ? " (capped at 2× capital)" : ""}</div></div>
+          <div className="text-[8px] text-fg-dim">{inr(plan.exposure)}/day across ~{plan.avgN}{plan.cappedByCapital ? " (capped at 3× capital)" : ""}</div></div>
         <div><div className="text-[8px] text-fg-dim">A MONTH (10 / 50 / 90%)</div>
           <span style={{ color: k(month.p10) < 0 ? RED : GREEN }}>{inr(k(month.p10))}</span> / <span className="text-fg">{inr(k(month.p50))}</span> / <span style={{ color: GREEN }}>{inr(k(month.p90))}</span></div>
         <div><div className="text-[8px] text-fg-dim">RISK</div>

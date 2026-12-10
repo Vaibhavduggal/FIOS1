@@ -30,17 +30,18 @@ No database is needed (SQLite in `backend/data/`). Optional keys: `TYPESAFE_API_
 | Intel | Polymarket odds, USGS quakes, adsb.lol military flights, CFTC positioning | 15 min |
 | Judgment | Jev (TypeSafe) headline and trade checks, optional AI briefs | on refresh |
 
-## How honest are the signals?
+## The trading rule (walk-forward tested)
 
-Everything is chosen on the first two thirds of a replayed year and judged once on the unseen last
-third (`backend/scripts/bt_*.py`). Stocks a retail account can't trade intraday (BSE Z-group /
-trade-to-trade, e.g. SpiceJet) are excluded. Current status (Dec 2026):
+**SELL 1D**: FIOS's news SELL calls (headlines weighted by Jev), the 5 with the fastest-spreading news,
+shorted intraday at the open and squared off by 15:15 with a 2.5-sigma disaster stop, **only in calm
+markets**: India VIX at or below its 66th percentile of the past year, and not when Nifty opens more than
+0.3% up. Stocks a retail account can't short intraday (BSE Z-group, e.g. SpiceJet) are never traded.
 
-- **SELL 1D** (all FIOS SELL calls, vs Nifty): positive on unseen days but **not statistically proven**
-  after realistic costs, so the playbook marks it *paper trade only*.
-- BUY 1D, BUY 5D, SELL 5D and the commodity calls: no proven edge.
-- `scripts/trader_sim.py` replays the playbook as a ₹10-20k account with full Indian intraday charges;
-  `scripts/bt_surprise.py` checks whether an edge is news skill or one stock's drift.
+Record from a monthly walk-forward (Mar-Dec 2026; each month traded with the rule picked on earlier
+months only), plain shorts after full Indian intraday charges: 246 trades, 57% winners, +0.24% a trade,
+t = 2.27, traded 61 of 190 days, no losing month. A ₹15,000 account at 3x, compounding, went to about
+₹21,400 (`scripts/bt_walkforward.py`, `scripts/trader_sim.py`). The playbook sizes orders from the
+account's current equity (₹15,000 + closed-trade P&L in the forward-test ledger).
 
 ## Layout
 

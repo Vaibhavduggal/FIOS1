@@ -34,7 +34,7 @@ export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
         {marketOpen && <span className="w-1.5 h-1.5 rounded-full bg-accent-green animate-pulse" />}
         Forward test · real results
         <span className="ml-auto normal-case tracking-normal font-mono text-[9px] text-fg-dim">
-          {s.trades ? <>{s.days}d · {s.trades} trades · <span style={{ color: (s.hit || 0) >= 0.53 ? GREEN : AMBER }}>{Math.round((s.hit || 0) * 100)}% right</span> · avg <span style={{ color: (s.avg_pct || 0) > 0 ? GREEN : RED }}>{pct(s.avg_pct || 0)}</span> · total {pct(s.sum_pct || 0)}</> : "starts with the next session's pre-open plan"}
+          {s.trades ? <>{s.days}d · {s.trades} trades · <span style={{ color: (s.hit || 0) >= 0.53 ? GREEN : AMBER }}>{Math.round((s.hit || 0) * 100)}% right</span> · avg <span style={{ color: (s.avg_pct || 0) > 0 ? GREEN : RED }}>{pct(s.avg_pct || 0)}</span> · total {pct(s.sum_pct || 0)}{s.pnl_rs != null && <> · <span style={{ color: s.pnl_rs >= 0 ? GREEN : RED }}>₹{Math.round(s.pnl_rs).toLocaleString("en-IN")}</span></>}</> : "starts with the next session's pre-open plan"}
           {bt && <>{" "}(backtest: {Math.round((bt.hit || 0) * 100)}% · {pct(bt.avg_pct || 0)})</>}
         </span>
       </div>
@@ -48,7 +48,7 @@ export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
               <span className="text-fg-dim">{t.action}</span>
               {t.entry != null ? <>
                 <span className="text-fg-dim">{t.entry} → {t.exit}</span>
-                <span className="ml-auto" style={{ color: (t.pnl_pct || 0) >= 0 ? GREEN : RED }}>{pct(t.pnl_pct || 0)}</span>
+                <span className="ml-auto" style={{ color: (t.pnl_pct || 0) >= 0 ? GREEN : RED }}>{pct(t.pnl_pct || 0)}{t.pnl_rs != null && ` · ₹${Math.round(t.pnl_rs)}`}</span>
                 {t.stop_touched && <span style={{ color: RED }}>STOP</span>}
                 {t.target_touched && <span style={{ color: GREEN }}>TARGET</span>}
                 <span className="text-[8px] text-fg-dim">{t.status}</span>

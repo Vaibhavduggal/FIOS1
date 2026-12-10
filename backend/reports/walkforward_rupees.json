@@ -1,0 +1,282 @@
+{
+ "lev3_fixed": {
+  "in_sample": {},
+  "unseen": {
+   "trades": 228,
+   "days": 61,
+   "win_rate": 0.57,
+   "net_rs": 5703,
+   "charges_rs": 2515,
+   "avg_trade_rs": 25.0,
+   "per_month_rs": 1141,
+   "return_on_capital_pct": 38.0,
+   "worst_day_rs": -562,
+   "best_day_rs": 1546,
+   "months_positive": "5/5",
+   "stops_hit": 5
+  },
+  "all": {
+   "trades": 228,
+   "days": 61,
+   "win_rate": 0.57,
+   "net_rs": 5703,
+   "charges_rs": 2515,
+   "avg_trade_rs": 25.0,
+   "per_month_rs": 1141,
+   "return_on_capital_pct": 38.0,
+   "worst_day_rs": -562,
+   "best_day_rs": 1546,
+   "months_positive": "5/5",
+   "stops_hit": 5
+  },
+  "max_drawdown_rs": 1246,
+  "skipped": 18,
+  "monthly": {
+   "2026-06": {
+    "pnl": 1486,
+    "trades": 10,
+    "wins": 7,
+    "charges": 214,
+    "unseen": true
+   },
+   "2026-07": {
+    "pnl": 1038,
+    "trades": 45,
+    "wins": 24,
+    "charges": 690,
+    "unseen": true
+   },
+   "2026-08": {
+    "pnl": 1791,
+    "trades": 86,
+    "wins": 47,
+    "charges": 773,
+    "unseen": true
+   },
+   "2026-09": {
+    "pnl": 1104,
+    "trades": 69,
+    "wins": 40,
+    "charges": 676,
+    "unseen": true
+   },
+   "2026-12": {
+    "pnl": 284,
+    "trades": 18,
+    "wins": 12,
+    "charges": 162,
+    "unseen": true
+   }
+  }
+ },
+ "lev3_compound": {
+  "in_sample": {},
+  "unseen": {
+   "trades": 228,
+   "days": 61,
+   "win_rate": 0.57,
+   "net_rs": 6427,
+   "charges_rs": 3169,
+   "avg_trade_rs": 28.2,
+   "per_month_rs": 1285,
+   "return_on_capital_pct": 42.8,
+   "worst_day_rs": -656,
+   "best_day_rs": 1642,
+   "months_positive": "5/5",
+   "stops_hit": 5
+  },
+  "all": {
+   "trades": 228,
+   "days": 61,
+   "win_rate": 0.57,
+   "net_rs": 6427,
+   "charges_rs": 3169,
+   "avg_trade_rs": 28.2,
+   "per_month_rs": 1285,
+   "return_on_capital_pct": 42.8,
+   "worst_day_rs": -656,
+   "best_day_rs": 1642,
+   "months_positive": "5/5",
+   "stops_hit": 5
+  },
+  "max_drawdown_rs": 1521,
+  "skipped": 18,
+  "monthly": {
+   "2026-06": {
+    "pnl": 1510,
+    "trades": 10,
+    "wins": 7,
+    "charges": 216,
+    "unseen": true
+   },
+   "2026-07": {
+    "pnl": 918,
+    "trades": 45,
+    "wins": 24,
+    "charges": 790,
+    "unseen": true
+   },
+   "2026-08": {
+    "pnl": 2228,
+    "trades": 86,
+    "wins": 47,
+    "charges": 972,
+    "unseen": true
+   },
+   "2026-09": {
+    "pnl": 1427,
+    "trades": 69,
+    "wins": 40,
+    "charges": 951,
+    "unseen": true
+   },
+   "2026-12": {
+    "pnl": 345,
+    "trades": 18,
+    "wins": 12,
+    "charges": 241,
+    "unseen": true
+   }
+  }
+ },
+ "lev5_fixed": {
+  "in_sample": {},
+  "unseen": {
+   "trades": 229,
+   "days": 61,
+   "win_rate": 0.568,
+   "net_rs": 9525,
+   "charges_rs": 4363,
+   "avg_trade_rs": 41.6,
+   "per_month_rs": 1905,
+   "return_on_capital_pct": 63.5,
+   "worst_day_rs": -969,
+   "best_day_rs": 2577,
+   "months_positive": "5/5",
+   "stops_hit": 5
+  },
+  "all": {
+   "trades": 229,
+   "days": 61,
+   "win_rate": 0.568,
+   "net_rs": 9525,
+   "charges_rs": 4363,
+   "avg_trade_rs": 41.6,
+   "per_month_rs": 1905,
+   "return_on_capital_pct": 63.5,
+   "worst_day_rs": -969,
+   "best_day_rs": 2577,
+   "months_positive": "5/5",
+   "stops_hit": 5
+  },
+  "max_drawdown_rs": 2193,
+  "skipped": 17,
+  "monthly": {
+   "2026-06": {
+    "pnl": 2605,
+    "trades": 10,
+    "wins": 7,
+    "charges": 361,
+    "unseen": true
+   },
+   "2026-07": {
+    "pnl": 1516,
+    "trades": 45,
+    "wins": 24,
+    "charges": 1185,
+    "unseen": true
+   },
+   "2026-08": {
+    "pnl": 3151,
+    "trades": 86,
+    "wins": 47,
+    "charges": 1335,
+    "unseen": true
+   },
+   "2026-09": {
+    "pnl": 1839,
+    "trades": 69,
+    "wins": 40,
+    "charges": 1183,
+    "unseen": true
+   },
+   "2026-12": {
+    "pnl": 414,
+    "trades": 19,
+    "wins": 12,
+    "charges": 298,
+    "unseen": true
+   }
+  }
+ },
+ "lev5_compound": {
+  "in_sample": {},
+  "unseen": {
+   "trades": 229,
+   "days": 61,
+   "win_rate": 0.568,
+   "net_rs": 12163,
+   "charges_rs": 6236,
+   "avg_trade_rs": 53.1,
+   "per_month_rs": 2433,
+   "return_on_capital_pct": 81.1,
+   "worst_day_rs": -1375,
+   "best_day_rs": 2853,
+   "months_positive": "5/5",
+   "stops_hit": 5
+  },
+  "all": {
+   "trades": 229,
+   "days": 61,
+   "win_rate": 0.568,
+   "net_rs": 12163,
+   "charges_rs": 6236,
+   "avg_trade_rs": 53.1,
+   "per_month_rs": 2433,
+   "return_on_capital_pct": 81.1,
+   "worst_day_rs": -1375,
+   "best_day_rs": 2853,
+   "months_positive": "5/5",
+   "stops_hit": 5
+  },
+  "max_drawdown_rs": 2802,
+  "skipped": 17,
+  "monthly": {
+   "2026-06": {
+    "pnl": 2631,
+    "trades": 10,
+    "wins": 7,
+    "charges": 365,
+    "unseen": true
+   },
+   "2026-07": {
+    "pnl": 1349,
+    "trades": 45,
+    "wins": 24,
+    "charges": 1421,
+    "unseen": true
+   },
+   "2026-08": {
+    "pnl": 4494,
+    "trades": 86,
+    "wins": 47,
+    "charges": 1919,
+    "unseen": true
+   },
+   "2026-09": {
+    "pnl": 3015,
+    "trades": 69,
+    "wins": 40,
+    "charges": 1976,
+    "unseen": true
+   },
+   "2026-12": {
+    "pnl": 674,
+    "trades": 19,
+    "wins": 12,
+    "charges": 554,
+    "unseen": true
+   }
+  }
+ }
+}

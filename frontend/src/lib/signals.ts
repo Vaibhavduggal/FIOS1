@@ -341,6 +341,7 @@ export type PlaybookCall = {
   signal: { net: number; bias: string; conflicted: boolean; reaction_pct?: number | null; stale?: number | null };
   drivers: string[]; headlines: string[]; jev_p?: number | null; tradable: boolean; blocked_by: string[];
   grade?: "proven" | "paper" | "none";
+  order?: Order;
   open_condition?: { max_gap_against_pct: number; text: string } | null;
   record?: { test?: { n: number; hit: number; avg_pct: number; t_day: number }; train?: any; verdict?: string } | null;
   rank?: { by: string; position: number; of: number; top: number; value?: number | null };
@@ -356,7 +357,13 @@ export type Playbook = {
   session: string; context: { vix?: number; vix_pct?: number; nifty_tr5?: number; nifty_tr20?: number };
   rules_period?: string[]; rules_note?: string; trades: PlaybookCall[]; watch: PlaybookWatch[];
   grade?: "proven" | "paper" | "none"; grade_note?: Record<string, string>;
+  capital_plan?: { capital: number; leverage: number; buying_power?: number; per_trade?: number; orders: Order[];
+    exposure?: number; worst_case_rs?: number; how?: string; note?: string;
+    account?: { start: number; realised_pnl: number; equity: number } };
+  market_condition?: { text: string; nifty_max_gap_pct?: number } | null;
 };
+export type Order = { ticker: string; side: string; qty: number; price: number; value: number; stop_pct?: number;
+  stop_price?: number; max_loss_rs?: number; skip?: string };
 export const getPlaybook = () => fetchApi<Playbook>("/api/signals/playbook");
 
 export type Physical = {
@@ -400,10 +407,11 @@ export const getLive = (tickers: string[] = []) => fetchApi<Live>(`/api/signals/
 
 export type LedgerTrade = { ticker: string; name: string; action: string; side: number; net: number; rank?: number;
   plan?: { stop_pct?: number; target_pct?: number }; status: "pending" | "live" | "closed"; entry?: number; exit?: number;
-  pnl_pct?: number; vs_nifty_pct?: number; win?: boolean; stop_touched?: boolean; target_touched?: boolean; drivers?: string[] };
+  pnl_pct?: number; vs_nifty_pct?: number; win?: boolean; stop_touched?: boolean; target_touched?: boolean; drivers?: string[];
+  qty?: number | null; pnl_rs?: number };
 export type LedgerDay = { date: string; recorded_at: string; when: "preopen" | "late"; trades: LedgerTrade[]; day_pnl_pct?: number | null };
 export type Ledger = { days: LedgerDay[]; summary: { days: number; trades: number; storage: string; hit?: number; avg_pct?: number;
-  sum_pct?: number; preopen_only_hit?: number | null; last20_wins?: number; kill_switch?: boolean } };
+  sum_pct?: number; preopen_only_hit?: number | null; last20_wins?: number; kill_switch?: boolean; pnl_rs?: number } };
 export const getLedger = () => fetchApi<Ledger>("/api/signals/ledger");
 
 export function notify(title: string, body: string) {

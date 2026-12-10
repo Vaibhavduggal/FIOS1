@@ -73,3 +73,18 @@ def test_unchanged_plan_is_not_rewritten():
     # a changed plan within 15 minutes of the last write waits; later it is written
     assert run(ledger.maybe_record(_pb(["A", "B"]), datetime(2026, 12, 15, 8, 10, tzinfo=IST))) is None
     assert run(ledger.maybe_record(_pb(["A", "B"]), datetime(2026, 12, 15, 8, 30, tzinfo=IST)))
+
+
+def test_equity_grows_with_closed_trades(monkeypatch):
+    async def fake_history(days=60):
+        return {"summary": {"pnl_rs": 1234.5}}
+    monkeypatch.setattr(ledger, "history", fake_history)
+    monkeypatch.setattr(ledger, "_equity_cache", None)
+    e = asyncio.run(ledger.equity(15000))
+    assert e == {"start": 15000.0, "realised_pnl": 1234.5, "equity": 16234.5}
+
+
+def test_rupee_pnl_uses_recorded_quantity():
+    t = {**ledger._entry_from(_pb(["A"]))[0], "qty": 30}
+    s = ledger.score_trade(t, [100, 101, 96, 97], None)
+    assert s["pnl_rs"] == round(30 * 100 * (3.0 - ledger.COST_PCT) / 100, 1)
