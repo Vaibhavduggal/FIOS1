@@ -1,0 +1,31 @@
+1771 fresh signals over 47 sessions (2026-09-15 .. 2026-12-08)
+
+all fresh signals                          ALL n=1771 days=47 avg=-0.164% hit=41% t=-4.11 | H1 n= 834 days=23 avg=-0.198% hit=41% t=-3.71 | H2 n= 937 days=24 avg=-0.133% hit=41% t=-2.25
+  longs (BUY)                              ALL n= 838 days=47 avg=-0.147% hit=41% t=-1.49 | H1 n= 357 days=23 avg=-0.312% hit=33% t=-1.62 | H2 n= 481 days=24 avg=-0.025% hit=47% t=-0.30
+  shorts (SELL)                            ALL n= 933 days=43 avg=-0.179% hit=41% t=-3.27 | H1 n= 477 days=22 avg=-0.113% hit=47% t=-1.69 | H2 n= 456 days=21 avg=-0.248% hit=35% t=-2.95
+  |net| 0.3-0.5                            ALL n=1727 days=47 avg=-0.163% hit=41% t=-4.14 | H1 n= 802 days=23 avg=-0.195% hit=42% t=-3.70 | H2 n= 925 days=24 avg=-0.135% hit=41% t=-2.28
+  |net| 0.5-1.0                            ALL n=  40 days=10 avg=-0.291% hit=30% t=-1.36 | H1 n=  32 days= 4 avg=-0.282% hit=25% t=-2.97 | H2 n=   8 days= 6 avg=-0.326% hit=50% t=-1.01
+  |net| 1.0-9                              ALL n=   4 days= 1 avg=+0.533% hit=75% t=+0.00 | H1 n=0 | H2 n=   4 days= 1 avg=+0.533% hit=75% t=+0.00
+  price NOT yet moved its way (30m <= 0)   ALL n= 870 days=46 avg=-0.151% hit=42% t=-2.58 | H1 n= 397 days=22 avg=-0.235% hit=41% t=-2.29 | H2 n= 473 days=24 avg=-0.081% hit=42% t=-1.35
+  price already moved its way (30m > 0)    ALL n= 901 days=47 avg=-0.176% hit=40% t=-3.43 | H1 n= 437 days=23 avg=-0.166% hit=41% t=-2.24 | H2 n= 464 days=24 avg=-0.186% hit=39% t=-2.77
+  moved its way >0.5% in 30m (momentum)    ALL n= 206 days=39 avg=-0.215% hit=42% t=-2.12 | H1 n=  83 days=20 avg=-0.294% hit=40% t=-2.56 | H2 n= 123 days=19 avg=-0.162% hit=43% t=-0.51
+  since open: against (<-0.5%)             ALL n= 601 days=44 avg=-0.208% hit=39% t=-3.09 | H1 n= 263 days=22 avg=-0.281% hit=36% t=-3.04 | H2 n= 338 days=22 avg=-0.152% hit=41% t=-1.67
+  since open: with (>+0.5%)                ALL n= 579 days=46 avg=-0.148% hit=42% t=-2.56 | H1 n= 266 days=22 avg=-0.159% hit=45% t=-1.57 | H2 n= 313 days=24 avg=-0.139% hit=40% t=-2.00
+  news < 60 min old                        ALL n=  89 days=23 avg=-0.102% hit=40% t=-0.60 | H1 n=  28 days= 9 avg=+0.170% hit=54% t=+0.03 | H2 n=  61 days=14 avg=-0.226% hit=34% t=-1.01
+  news >= 60 min old                       ALL n=1682 days=47 avg=-0.167% hit=41% t=-4.16 | H1 n= 806 days=23 avg=-0.211% hit=41% t=-4.04 | H2 n= 876 days=24 avg=-0.127% hit=41% t=-2.14
+  before 11:30                             ALL n= 705 days=45 avg=-0.148% hit=46% t=-2.06 | H1 n= 321 days=22 avg=-0.211% hit=47% t=-2.36 | H2 n= 384 days=23 avg=-0.096% hit=45% t=-0.52
+  11:30 and later                          ALL n=1066 days=46 avg=-0.174% hit=38% t=-3.09 | H1 n= 513 days=22 avg=-0.191% hit=37% t=-1.65 | H2 n= 553 days=24 avg=-0.159% hit=38% t=-2.75
+  calm VIX (<=0.66)                        ALL n= 522 days=14 avg=-0.157% hit=44% t=-1.64 | H1 n= 398 days=11 avg=-0.192% hit=41% t=-2.68 | H2 n= 124 days= 3 avg=-0.044% hit=52% t=+0.19
+  high VIX (>0.66)                         ALL n=1249 days=33 avg=-0.167% hit=40% t=-3.78 | H1 n= 436 days=12 avg=-0.204% hit=41% t=-2.66 | H2 n= 813 days=21 avg=-0.147% hit=39% t=-2.67
+  kind=direct                              ALL n=1484 days=42 avg=-0.209% hit=38% t=-6.00 | H1 n= 741 days=21 avg=-0.187% hit=41% t=-3.78 | H2 n= 743 days=21 avg=-0.230% hit=35% t=-4.64
+  kind=indirect                            ALL n= 287 days=32 avg=+0.067% hit=56% t=-0.33 | H1 n=  93 days=14 avg=-0.289% hit=41% t=-1.21 | H2 n= 194 days=18 avg=+0.238% hit=64% t=+0.82
+  driver=Middle East conflict / shippin    ALL n= 248 days=32 avg=+0.049% hit=56% t=-0.98 | H1 n=  60 days=11 avg=+0.054% hit=62% t=-0.76 | H2 n= 188 days=21 avg=+0.047% hit=54% t=-0.62
+  driver=Monsoon / rainfall                ALL n= 239 days=33 avg=-0.119% hit=45% t=-1.53 | H1 n= 148 days=18 avg=+0.023% hit=59% t=-0.15 | H2 n=  91 days=15 avg=-0.351% hit=22% t=-2.47
+  driver=US Fed / US yields                ALL n= 205 days=23 avg=-0.269% hit=40% t=-2.22 | H1 n= 135 days=16 avg=-0.401% hit=33% t=-3.06 | H2 n=  70 days= 7 avg=-0.014% hit=54% t=+0.22
+  driver=Russia–Ukraine war / Russia sa    ALL n= 157 days=24 avg=-0.442% hit=31% t=-2.09 | H1 n=  81 days=12 avg=-0.508% hit=25% t=-1.12 | H2 n=  76 days=12 avg=-0.372% hit=37% t=-1.88
+  driver=RBI policy rate                   ALL n= 150 days=13 avg=-0.079% hit=45% t=-0.32 | H1 n=  74 days= 7 avg=-0.035% hit=43% t=-0.03 | H2 n=  76 days= 6 avg=-0.122% hit=47% t=-0.40
+  driver=India–Pakistan tensions           ALL n= 129 days=18 avg=-0.490% hit=20% t=-3.83 | H1 n=  50 days= 9 avg=-0.415% hit=24% t=-2.05 | H2 n=  79 days= 9 avg=-0.537% hit=18% t=-3.97
+  driver=Disease outbreak                  ALL n= 127 days=17 avg=-0.102% hit=43% t=-0.59 | H1 n=  51 days= 7 avg=+0.151% hit=55% t=+0.82 | H2 n=  76 days=10 avg=-0.271% hit=34% t=-1.01
+  driver=Crude oil price                   ALL n= 109 days=23 avg=-0.097% hit=39% t=-2.43 | H1 n=  44 days=14 avg=-0.388% hit=27% t=-3.29 | H2 n=  65 days= 9 avg=+0.100% hit=48% t=+0.39
+  driver=US tariffs / trade measures on    ALL n=  66 days=19 avg=-0.134% hit=38% t=-1.17 | H1 n=  32 days=10 avg=-0.449% hit=38% t=-1.15 | H2 n=  34 days= 9 avg=+0.163% hit=38% t=-0.37
+  driver=Natural disaster in India         ALL n=  62 days=14 avg=-0.114% hit=35% t=-1.04 | H1 n=  37 days= 8 avg=-0.066% hit=43% t=-0.71 | H2 n=  25 days= 6 avg=-0.186% hit=24% t=-0.77
