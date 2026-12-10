@@ -56,3 +56,22 @@ def test_jev_mode_defaults_to_tested_mode(monkeypatch):
     assert jev._mode(None) == rules.config().get("jev_mode")
     monkeypatch.setenv("JEV_MODE", "filter")
     assert jev._mode(None) == "filter"
+
+
+def test_monte_carlo_display_odds_are_calibrated():
+    import numpy as np
+    from app.signals import montecarlo
+    rng = np.random.default_rng(1)
+    px = 100 * np.exp(np.cumsum(rng.normal(0, 0.015, 400)))
+    res = montecarlo.evaluate(px, None, 1, 4000, seed=3)
+    plan = res["plan"]
+    # a 2.5-sigma intraday stop is touched ~2% of days, not the ~10% of the old 1-sigma internal plan
+    assert 0.005 < plan["p_stop"] < 0.05
+    assert plan["stop_pct"] >= 2.5 * res["daily_vol_pct"] - 0.01
+    assert -0.3 < plan["expectancy_pct"] < 0  # no signal: expectancy is roughly minus the costs
+    # bullish odds are pulled toward what actually happened; bearish odds were already right
+    assert montecarlo.calibrated_p_up(0.56, 1) < 0.50
+    assert abs(montecarlo.calibrated_p_up(0.43, 1) - 0.43) < 0.01
+    assert montecarlo.calibrated_p_up(0.56, 5) == 0.56
+    wide = montecarlo.evaluate(px, None, 5, 4000, seed=3)["range_pct"]
+    assert wide["p95"] - wide["p5"] > 0

@@ -34,8 +34,8 @@ function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: numb
       <div className="mt-1 grid grid-cols-4 gap-2 text-[10px] font-mono">
         <div><div className="text-fg-dim text-[8px]">ENTRY</div>{c.horizon_days === 1 ? "at open" : `~${c.plan.entry}`}</div>
         <div><div className="text-fg-dim text-[8px]">STOP</div><span style={{ color: RED }}>{long ? "−" : "+"}{c.plan.stop_pct}%</span></div>
-        <div><div className="text-fg-dim text-[8px]">TARGET</div><span style={{ color: GREEN }}>{long ? "+" : "−"}{c.plan.target_pct}%</span></div>
-        <div><div className="text-fg-dim text-[8px]">ODDS UP</div>{Math.round(c.p_up * 100)}%</div>
+        <div title="Chance the disaster stop is touched during the day (calibrated on the past year)"><div className="text-fg-dim text-[8px]">STOP ODDS</div>{Math.max(1, Math.round((c.plan.p_stop || 0) * 100))}%</div>
+        <div title="Calibrated chance the stock closes in the trade's direction"><div className="text-fg-dim text-[8px]">{long ? "ODDS UP" : "ODDS DOWN"}</div>{Math.round((long ? c.p_up : 1 - c.p_up) * 100)}%</div>
       </div>
       {c.order && (c.order.skip
         ? <div className="mt-1 text-[10px] text-fg-dim">₹15k plan: skip ({c.order.skip})</div>

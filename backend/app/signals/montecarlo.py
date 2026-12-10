@@ -164,6 +164,46 @@ def _trade(logp: np.ndarray, side: int, tgt: float, stp: float) -> dict:
             "expectancy_pct": float(out.mean() * 100), "win_rate": float((out > 0).mean())}
 
 
+def _plan_stats(logp: np.ndarray, side: int, stp: float, var_step: float, cost_pct: float) -> dict:
+    """Odds for the plan the trader actually follows: enter now, disaster stop at stp, no take-profit,
+    exit at the end of the horizon. Simulated paths are daily steps, so a stop touched INSIDE a day and
+    then recovered would be missed (a 1-day trade has only one step): the chance of touching the stop
+    within each step is added with the Brownian-bridge formula. Audit (scripts/audit_models.py): the
+    real chance of touching a 2.5-sigma stop intraday is ~2.2x the chance of closing beyond it."""
+    b = math.log(1 + stp)
+    adverse = -side * logp  # cumulative adverse log move per path and step
+    start = np.concatenate([np.zeros((len(adverse), 1)), adverse[:, :-1]], axis=1)
+    gap_a, gap_b = np.maximum(b - start, 0), np.maximum(b - adverse, 0)
+    p_step = np.where((gap_a <= 0) | (gap_b <= 0), 1.0, np.exp(-2 * gap_a * gap_b / max(var_step, 1e-8)))
+    p_touch = 1 - np.prod(1 - p_step, axis=1)
+    final = side * np.expm1(logp[:, -1])
+    out = p_touch * -stp + (1 - p_touch) * final
+    return {"p_stop": float(p_touch.mean()), "expectancy_pct": float(out.mean() * 100 - cost_pct),
+            "win_rate": float(((1 - p_touch) * (final > cost_pct / 100)).mean())}
+
+
+# Display calibration of the chance of a gain over 1 day (scripts/audit_models.py on the year's 15,162
+# signal days): bearish odds were accurate (SELL calls: model 57.1% down, actual 57.4%), bullish odds
+# were too high (model 52-56% up -> actual 47-49%). The call logic keeps the raw model value (as tested).
+_P_UP_MODEL = [0.20, 0.377, 0.439, 0.481, 0.516, 0.558, 0.607, 0.80]
+_P_UP_ACTUAL = [0.18, 0.338, 0.436, 0.471, 0.471, 0.488, 0.512, 0.60]
+# Multi-day 5-95% ranges held the real move 87% of the time; widened 8% they hold ~90% (1-day ranges,
+# used for the open->close trade, were already right: 90.2% / 50.1%).
+RANGE_SCALE = 1.08
+COST_PCT = 0.136  # Indian intraday round trip incl. exit slippage (see ledger.COST_PCT)
+
+
+def calibrated_p_up(p: float, horizon: int) -> float:
+    return float(np.interp(p, _P_UP_MODEL, _P_UP_ACTUAL)) if horizon <= 2 else p
+
+
+def _widen(final: np.ndarray, horizon: int) -> np.ndarray:
+    if horizon < 2:
+        return final
+    m = float(np.median(final))
+    return m + RANGE_SCALE * (final - m)
+
+
 MIN_NET = 0.3  # backtest (30 days, 2,776 stock-days): signals weaker than this had no edge (50.2% hit)
 
 
@@ -211,12 +251,16 @@ def evaluate(px: np.ndarray, sig: dict | None, horizon: int = 5, paths: int = 40
     exp_ret = float(final.mean())
     action, reason = decide(p_up, exp_ret, sig, long_t, short_t)
     side = -1 if "SELL" in action else 1
-    q = np.percentile(final, [5, 25, 50, 75, 95])
-    tail = final[final <= q[0]]
+    shown = _widen(final, horizon)
+    q = np.percentile(shown, [5, 25, 50, 75, 95])
+    tail = shown[shown <= q[0]]
+    plan_odds = _plan_stats(logp, side, plan_stp, sim["sigma_d"] ** 2, COST_PCT)
+    plan_odds["p_target"] = float((np.expm1(logp) * side >= tgt).any(1).mean())  # reached the target at some close
     return {
         "price": round(spot, 2), "horizon_days": horizon, "paths": paths,
         "action": action, "reason": reason,
-        "p_up": round(p_up, 3), "expected_return_pct": round(exp_ret * 100, 2),
+        "p_up": round(calibrated_p_up(p_up, horizon), 3), "p_up_model": round(p_up, 3),
+        "expected_return_pct": round(exp_ret * 100, 2),
         "median_return_pct": round(float(q[2]) * 100, 2),
         "range_pct": {"p5": round(float(q[0]) * 100, 2), "p25": round(float(q[1]) * 100, 2),
                       "p75": round(float(q[3]) * 100, 2), "p95": round(float(q[4]) * 100, 2)},
@@ -231,7 +275,9 @@ def evaluate(px: np.ndarray, sig: dict | None, horizon: int = 5, paths: int = 40
             "target": round(spot * (1 + side * tgt), 2), "stop": round(spot * (1 - side * plan_stp), 2),
             "target_pct": round(tgt * 100, 2), "stop_pct": round(plan_stp * 100, 2),
             "exit": "square off at the close (15:15-15:20) unless the disaster stop is hit",
-            **{k: round(v, 3) for k, v in (long_t if side > 0 else short_t).items()},
+            **{k: round(v, 3) for k, v in plan_odds.items()},
+            "odds_basis": "this plan: disaster stop, no take-profit, exit at the close; intraday stop touches "
+                          "included; expectancy and win rate after ~0.14% costs",
         },
         "why": why,
         "track": track_for(action, horizon),
@@ -262,7 +308,11 @@ async def run(target: str, sig: dict | None, horizon: int = 5, paths: int = 4000
     }
     if detail:
         h = res["horizon_days"]
-        fan = np.percentile(np.expm1(logp), [5, 25, 50, 75, 95], axis=0)
+        paths_r = np.expm1(logp)
+        if h >= 2:
+            med = np.median(paths_r, axis=0)
+            paths_r = med + RANGE_SCALE * (paths_r - med)
+        fan = np.percentile(paths_r, [5, 25, 50, 75, 95], axis=0)
         out["fan"] = [{"day": d + 1, **{f"p{p}": round(spot * (1 + float(fan[i, d])), 2)
                                        for i, p in enumerate((5, 25, 50, 75, 95))}} for d in range(h)]
         final = np.expm1(logp[:, -1])

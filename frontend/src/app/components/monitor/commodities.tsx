@@ -28,7 +28,8 @@ function Horizon({ h, o }: { h: string; o: CommodityHorizon }) {
     <div className="flex-1 rounded border border-[#1f2230] px-2 py-1">
       <div className="text-[8px] text-fg-dim">{h === "5" ? "NEXT WEEK (5 days)" : "NEXT MONTH (20 days)"}</div>
       <div className="flex items-baseline gap-2">
-        <span className="text-[15px] font-bold font-mono" style={{ color: callColor(o.call) }}>{o.call}</span>
+        <span className="text-[15px] font-bold font-mono" style={{ color: tested ? callColor(o.call) : "#6b7085" }}
+          title={tested ? "" : "Not proven in the backtest: a lean, not a signal"}>{o.call}{!tested && <span className="text-[9px] font-normal"> (lean)</span>}</span>
         <span className="text-[10px] font-mono">{Math.round(o.p_up * 100)}% up</span>
       </div>
       <div className="text-[9px] text-fg-dim font-mono">

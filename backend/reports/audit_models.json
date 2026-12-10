@@ -1,0 +1,71 @@
+{
+ "monte_carlo": {
+  "n": 4000,
+  "close_to_close_1d": {
+   "in_5_95": 0.875,
+   "in_25_75": 0.46125,
+   "below_p5": 0.06275
+  },
+  "open_to_close": {
+   "in_5_95": 0.90225,
+   "in_25_75": 0.50125
+  },
+  "close_to_close_5d": {
+   "in_5_95": 0.89275,
+   "in_25_75": 0.51775
+  },
+  "plan_p_stop_model": 0.018707000000000005,
+  "plan_p_stop_actual": 0.02225,
+  "stop_2p5sigma_touched_per_side": 0.02125,
+  "oc_move_vs_cc_move": 0.9104351366297951
+ },
+ "signal_probabilities": {
+  "n": 15162,
+  "calibration": [
+   {
+    "model_p_up": "0.00-0.40",
+    "n": 237,
+    "mean_model": 0.377,
+    "actual_up": 0.338
+   },
+   {
+    "model_p_up": "0.40-0.46",
+    "n": 2700,
+    "mean_model": 0.439,
+    "actual_up": 0.436
+   },
+   {
+    "model_p_up": "0.46-0.50",
+    "n": 5991,
+    "mean_model": 0.481,
+    "actual_up": 0.471
+   },
+   {
+    "model_p_up": "0.50-0.54",
+    "n": 4684,
+    "mean_model": 0.516,
+    "actual_up": 0.471
+   },
+   {
+    "model_p_up": "0.54-0.60",
+    "n": 1509,
+    "mean_model": 0.558,
+    "actual_up": 0.488
+   },
+   {
+    "model_p_up": "0.60-1.00",
+    "n": 41,
+    "mean_model": 0.607,
+    "actual_up": 0.512
+   }
+  ],
+  "brier": 0.2493,
+  "brier_calibrated": 0.2481,
+  "brier_climatology": 0.2487,
+  "sell_calls": {
+   "n": 1930,
+   "model_p_down": 0.571,
+   "actual_down": 0.574
+  }
+ }
+}

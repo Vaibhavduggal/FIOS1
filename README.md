@@ -43,6 +43,21 @@ t = 2.27, traded 61 of 190 days, no losing month. A ₹15,000 account at 3x, com
 ₹21,400 (`scripts/bt_walkforward.py`, `scripts/trader_sim.py`). The playbook sizes orders from the
 account's current equity (₹15,000 + closed-trade P&L in the forward-test ledger).
 
+## Are the forecasts honest? (`scripts/audit_models.py`, `reports/audit_models.json`)
+
+Checked against what really happened over the past year:
+
+| Forecast | Claims | Actually happened |
+|---|---|---|
+| 1-day price range (open to close) | 90% / 50% of moves inside | 90.2% / 50.1% |
+| 5-day price range | 90% / 50% | 89.3% / 51.8% (after widening 8%) |
+| Disaster stop (2.5 sigma) touched | ~1.9% a day | ~2.2% |
+| SELL calls: chance the stock falls | 57.1% | 57.4% |
+| Bullish odds | shown calibrated | raw 52-56% only came true 47-49% of the time |
+
+News that breaks during market hours has no tradable edge after costs (`scripts/bt_intraday.py`: 1,771
+fresh signals, gross ~0%, -0.16% a trade net): FIOS trades the overnight/pre-open news only.
+
 ## Layout
 
 ```

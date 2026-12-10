@@ -273,7 +273,7 @@ export function MonteCarloModal({ ticker, horizon, onClose }: { ticker: string; 
             )}
             <FanChart d={d} />
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-              {stat("Chance of gain", `${Math.round(d.p_up * 100)}%`, d.p_up >= 0.5 ? GREEN : RED, "Share of simulated paths ending above today's price")}
+              {stat("Chance of gain", `${Math.round(d.p_up * 100)}%`, d.p_up >= 0.5 ? GREEN : RED, "Calibrated chance of finishing higher (1-day odds matched to the past year's outcomes)")}
               {stat("Expected return", pct(d.expected_return_pct), d.expected_return_pct >= 0 ? GREEN : RED)}
               {stat("Likely range (50%)", `${pct(d.range_pct.p25, 1)} … ${pct(d.range_pct.p75, 1)}`)}
               {stat("Wide range (90%)", `${pct(d.range_pct.p5, 1)} … ${pct(d.range_pct.p95, 1)}`)}
@@ -290,10 +290,10 @@ export function MonteCarloModal({ ticker, horizon, onClose }: { ticker: string; 
                 <div>Entry <span className="text-fg">₹{d.plan.entry}</span></div>
                 <div>Target <span style={{ color: GREEN }}>₹{d.plan.target}</span> <span className="text-fg-dim">({d.plan.side === "long" ? "+" : "-"}{d.plan.target_pct}%)</span></div>
                 <div>Stop <span style={{ color: RED }}>₹{d.plan.stop}</span> <span className="text-fg-dim">({d.plan.side === "long" ? "-" : "+"}{d.plan.stop_pct}%)</span></div>
-                <div>Expectancy <span style={{ color: d.plan.expectancy_pct >= 0 ? GREEN : RED }}>{pct(d.plan.expectancy_pct)}</span></div>
-                <div className="text-fg-dim">Target first: <span className="text-fg">{Math.round(d.plan.p_target * 100)}%</span></div>
-                <div className="text-fg-dim">Stop first: <span className="text-fg">{Math.round(d.plan.p_stop * 100)}%</span></div>
-                <div className="text-fg-dim">Win rate: <span className="text-fg">{Math.round(d.plan.win_rate * 100)}%</span></div>
+                <div title="Average result of this plan per trade after ~0.14% charges">Expectancy (after costs) <span style={{ color: d.plan.expectancy_pct >= 0 ? GREEN : RED }}>{pct(d.plan.expectancy_pct)}</span></div>
+                <div className="text-fg-dim">Reaches target: <span className="text-fg">{Math.round(d.plan.p_target * 100)}%</span></div>
+                <div className="text-fg-dim">Stop hit: <span className="text-fg">{Math.round(d.plan.p_stop * 100)}%</span></div>
+                <div className="text-fg-dim">Win rate (after costs): <span className="text-fg">{Math.round(d.plan.win_rate * 100)}%</span></div>
                 <div className="text-fg-dim">Paths: <span className="text-fg">{d.paths.toLocaleString()}</span></div>
               </div>
             </div>

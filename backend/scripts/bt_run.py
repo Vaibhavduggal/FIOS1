@@ -211,7 +211,7 @@ def main(variants: list[str]) -> None:
                         seed = int(hashlib.sha1(f"{day}{b['ticker']}{h}".encode()).hexdigest()[:8], 16)
                         res = montecarlo.evaluate(px, sig, h, 3000, seed, spot=o)
                         row[f"call_h{h}"] = res["action"]
-                        row[f"pup_h{h}"] = res["p_up"]
+                        row[f"pup_h{h}"] = res["p_up_model"]  # raw model odds (display calibration is fit on these)
                         row[f"edge_h{h}"] = res["edge_sigma"]
                     if var == "base" and any("BUY" in row[f"call_h{h}"] or "SELL" in row[f"call_h{h}"] for h in (1, 5)):
                         heads = []
