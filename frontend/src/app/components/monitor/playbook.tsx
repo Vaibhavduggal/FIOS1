@@ -165,6 +165,7 @@ function DecisionBanner({ d }: { d: NonNullable<Playbook["decision"]> }) {
     <div className="mx-3 my-2 px-3 py-2 rounded" style={{ border: `2px solid ${c}`, background: `${c}14` }}>
       <div className="text-[14px] font-semibold" style={{ color: c }}>{d.headline}</div>
       <div className="text-[11px] text-fg mt-0.5">{d.detail}</div>
+      {d.idle_tip && <div className="text-[10px] text-fg-muted mt-1">{d.idle_tip}</div>}
       {showOrders && (
         <div className={`mt-1.5 text-[11px] font-mono ${d.state === "too_late" || d.state === "closed" ? "opacity-60" : ""}`}>
           {d.orders.map((o) => (

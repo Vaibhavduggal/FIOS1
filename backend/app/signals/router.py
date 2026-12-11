@@ -116,6 +116,12 @@ async def ledger_route(days: int = 60):
     return await ledger.history(max(1, min(days, 250)))
 
 
+@router.get("/ledger/fear")
+async def ledger_fear_route(days: int = 250):
+    """Paper test (no orders): FIOS's BUY 5D calls on high-VIX days, held 5 sessions, delivery charges."""
+    return await ledger.fear_history(max(1, min(days, 250)))
+
+
 @router.get("/ledger/selftest")
 async def ledger_selftest_route():
     return await ledger.selftest()

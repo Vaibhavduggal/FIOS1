@@ -178,6 +178,7 @@ async def build(snap: dict, limit: int = 30) -> dict:
         "session": "today" if is_open else next_session(), "context": ctx, "jev": jh,
         "rules_period": rules.config().get("period"), "rules_note": rules.config().get("note"),
         "trades": trades, "watch": watch[:25], "all_calls": rows, "capital_plan": plan,
+        "fear_paper": fear_paper(rows, ctx, jh["ok"]),
         "learning": {k: v for k, v in (learn or {}).items() if not k.startswith("_") and k != "memory"} or None,
         "market_condition": next((t["open_condition"] for t in trades if t.get("open_condition")
                                   and "nifty_max_gap_pct" in t["open_condition"]), None),
@@ -207,6 +208,55 @@ def charges(value: float) -> float:
 
 
 COST_BUDGET_PCT = 0.186  # backtest charges 0.136%; FIOS's edge still held with 0.05% more (scripts/bt_final.py)
+
+
+def delivery_charges(value: float) -> float:
+    """Rupee charges for one delivery (CNC) round trip of `value` in a stock: buy, hold, sell. STT 0.1% on
+    both sides, stamp 0.015% on the buy, depository (DP) charge ~Rs 15.93 per stock sold, brokerage as
+    charges(). Used to score the fear-day paper test as it would really be traded."""
+    import os
+    pct = float(os.getenv("FIOS_BROKERAGE_PCT", "0.03")) / 100
+    cap = float(os.getenv("FIOS_BROKERAGE_CAP", "20"))
+    brk = 2 * min(cap, pct * value)
+    txn, sebi = 0.0000297 * 2 * value, 0.000001 * 2 * value
+    return brk + 0.002 * value + txn + sebi + 0.00015 * value + 15.93 + 0.18 * (brk + txn + sebi)
+
+
+# ── High-VIX days (the SELL 1D rule sits out) ──
+# scripts/bt_fear_regime.py + bt_fear_buys.py (11 Dec 2026): no idea for these days passed the bar. Gold
+# lost ~14% in both 2026 fear stretches; overnight Nifty and shorting lost after costs. FIOS's BUY 5D
+# calls (top 5 by news velocity, delivery, 5 sessions) made +0.28% a basket after charges, t 0.54: not
+# proven, so they are PAPER-recorded by the ledger (no orders) to build a live record before any money.
+FEAR_PICKS = 5
+FEAR_BACKTEST = {"baskets": 25, "net_avg_pct": 0.275, "t": 0.54, "win_rate": 0.52,
+                 "note": "Dec 2025 - Dec 2026 replay, delivery charges at Rs 3,000 a stock; first half lost, second half won"}
+IDLE_TIP = ("Idle-money tip: cash not needed for trading can sit in a liquid ETF (e.g. LIQUIDBEES, about 6% a "
+            "year, near-zero risk; many brokers let you pledge it as margin). Tested for high-fear days and "
+            "rejected: gold (-14% in both 2026 fear stretches), Nifty overnight, shorting.")
+
+
+def fear_vix_limit() -> float | None:
+    return ((((rules.config().get("calls") or {}).get("SELL 1D") or {}).get("rule") or {}).get("vix"))
+
+
+def fear_paper(rows: list[dict], ctx: dict, jev_ok: bool) -> dict:
+    """The fear-day paper basket: on a session the VIX filter blocks, FIOS's BUY 5D calls ranked by news
+    velocity (as in scripts/bt_fear_buys.py). Paper only: never orders, never part of the capital plan."""
+    lim, vp = fear_vix_limit(), ctx.get("vix_pct")
+    active = lim is not None and vp is not None and vp > lim
+    out = {"active": active, "vix_pct": vp, "vix_limit": lim, "backtest": FEAR_BACKTEST, "picks": []}
+    if not active:
+        return out
+    if not jev_ok:
+        out["why_none"] = "Jev unavailable: the backtest rows were built with Jev's headline weights"
+        return out
+    buys = [r for r in rows if r.get("horizon_days") == 5 and r.get("action") in ("BUY", "STRONG BUY")
+            and (r.get("signal") or {}).get("satellite_share", 0) <= 0.5]
+    buys.sort(key=lambda r: -((r.get("features") or {}).get("velocity") or 0))
+    out["picks"] = [{"ticker": r["ticker"], "name": r["name"], "action": r["action"], "net": r["signal"]["net"],
+                     "velocity": (r.get("features") or {}).get("velocity"), "ref_price": r.get("price"),
+                     "drivers": r.get("drivers", [])[:1]} for r in buys[:FEAR_PICKS]]
+    return out
 
 
 def capital_plan(trades: list[dict], equity: float | None = None) -> dict:
@@ -325,6 +375,13 @@ def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -
                         f"Jev has judged only {jh.get('judged')} of {jh.get('wanted')} key headlines") + \
                        " and FIOS has no edge without Jev's headline check"
     out = {"orders": orders, "count": len(orders), "final": final, "locked_at": status.get("locked_at")}
+    vlim, vp = fear_vix_limit(), ctx.get("vix_pct")
+    if not orders and vlim is not None and vp is not None and vp > vlim:
+        out["idle_tip"] = IDLE_TIP
+        fp = pb.get("fear_paper") or {}
+        if fp.get("picks"):
+            out["idle_tip"] += (f" Paper test running: FIOS records today's {len(fp['picks'])} BUY 5-day calls and "
+                                "scores them after 5 sessions with delivery charges. No orders: it is not proven yet.")
     weekday = tradingdays.is_trading_day(t)
     if not weekday or hm >= (15, 30) or hm < (8, 0):
         when = pb.get("session") or "the next session"

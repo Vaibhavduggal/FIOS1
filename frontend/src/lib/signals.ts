@@ -372,7 +372,7 @@ export type Playbook = {
 };
 export type Decision = { state: "trade" | "late_ok" | "late_small" | "too_late" | "no_trade" | "provisional" | "closed";
   headline: string; detail: string; orders: Order[]; count: number; final: boolean; locked_at?: string;
-  skip_if_nifty_above?: number | null };
+  skip_if_nifty_above?: number | null; idle_tip?: string };
 export type Order = { ticker: string; side: string; qty: number; price: number; value: number; stop_pct?: number;
   stop_price?: number; max_loss_rs?: number; charges_rs?: number; skip?: string };
 export const getPlaybook = () => fetchApi<Playbook>("/api/signals/playbook");
@@ -441,6 +441,13 @@ export type LedgerDay = { date: string; recorded_at: string; when: "preopen" | "
 export type Ledger = { days: LedgerDay[]; summary: { days: number; trades: number; storage: string; hit?: number; avg_pct?: number;
   sum_pct?: number; preopen_only_hit?: number | null; last20_wins?: number; kill_switch?: boolean; pnl_rs?: number } };
 export const getLedger = () => fetchApi<Ledger>("/api/signals/ledger");
+
+export type FearPick = { ticker: string; name: string; action: string; entry?: number; exit?: number; net_pct?: number; to?: string; status?: string };
+export type FearBasket = { date: string; status: "pending" | "open" | "closed" | "none"; exit_day?: string | null; net_pct?: number; pnl_rs?: number; picks: FearPick[] };
+export type FearLedger = { baskets: FearBasket[]; summary: { fear_days: number; baskets: number; closed: number; avg_net_pct?: number;
+  win_rate?: number; as_traded_rs?: number; as_traded_baskets?: number; paper_only: boolean;
+  backtest: { baskets: number; net_avg_pct: number; t: number; win_rate: number; note: string } } };
+export const getFearLedger = () => fetchApi<FearLedger>("/api/signals/ledger/fear");
 
 export function notify(title: string, body: string) {
   try {

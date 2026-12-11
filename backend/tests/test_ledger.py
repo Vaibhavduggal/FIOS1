@@ -180,3 +180,14 @@ def test_past_days_are_read_from_one_bundle(tmp_path, monkeypatch):
     monkeypatch.setattr(ledger, "_get", counting_get)
     assert [r["date"] for r in run(ledger._records(60))] == ["2026-12-02"]  # 12-01 no longer listed
     assert reads == ["ledger/_bundle.json"]
+
+
+def test_locked_record_keeps_the_fear_day_paper_basket():
+    ledger._mem.clear()
+    fp = {"active": True, "vix_pct": 0.9, "picks": [{"ticker": "B", "ref_price": 10.0}]}
+    pb = {**_pb([]), "fear_paper": fp}
+    r = asyncio.run(ledger.maybe_record(pb, datetime(2026, 12, 16, 8, 50, tzinfo=IST)))
+    assert r["locked"] and r["trades"] == [] and r["fear_buys"] == fp["picks"] and r["fear_vix_pct"] == 0.9
+    calm = asyncio.run(ledger.maybe_record({**_pb(["A"]), "fear_paper": {"active": False, "picks": []}},
+                                   datetime(2026, 12, 17, 8, 50, tzinfo=IST)))
+    assert "fear_buys" not in calm

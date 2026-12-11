@@ -232,6 +232,10 @@ async def maybe_record(pb: dict, now: datetime | None = None, rebuilt: bool = Fa
         rec = {"date": day, "recorded_at": stamp, "when": when, "locked": locked,
                "trades": _entry_from(pb), "orders": _orders_from(pb),
                "watch": [w["ticker"] for w in pb.get("watch", [])[:10]]}
+        fp = pb.get("fear_paper") or {}
+        if fp.get("active"):  # paper only: the high-VIX BUY 5D basket (playbook.fear_paper)
+            rec["fear_buys"] = fp.get("picks", [])
+            rec["fear_vix_pct"] = fp.get("vix_pct")
         if locked:
             rec["locked_at"] = stamp
         if rebuilt:
@@ -422,6 +426,92 @@ async def history(days: int = 60) -> dict:
         summary["last20_wins"] = sum(t["win"] for t in last20)
         summary["kill_switch"] = len(last20) >= 20 and summary["last20_wins"] < 9
     return {"days": list(reversed(out_days)), "summary": summary}
+
+
+# ───────────────────────── fear-day paper test ─────────────────────────
+
+FEAR_HOLD = 5  # sessions, entry day included: buy at the day's open, sell at the 5th session's close
+FEAR_CAPITAL = 15000.0
+
+
+def score_basket(rec: dict, bars: dict[str, dict], sessions: list[str]) -> dict:
+    """One fear day's paper basket, scored like scripts/bt_fear_buys.py: equal rupees per stock, entry at
+    the open of the record day (the recorded price for a late record), exit at the close of the 5th session,
+    exact delivery charges. Until the 5th close it is marked to the latest close ("open")."""
+    from app.signals.playbook import delivery_charges
+    picks = rec.get("fear_buys") or []
+    d = rec["date"]
+    out = {"date": d, "picks": [], "status": "pending"}
+    if not picks:
+        out["status"] = "none"
+        return out
+    after = [x for x in sessions if x >= d]
+    exit_day = after[FEAR_HOLD - 1] if len(after) >= FEAR_HOLD else None
+    out["exit_day"] = exit_day
+    per = FEAR_CAPITAL / len(picks)
+    rets, done = [], True
+    for p in picks:
+        b = bars.get(p["ticker"], {})
+        o = (b.get(d) or [None])[0]
+        if rec.get("when") == "late" and p.get("ref_price"):
+            o = p["ref_price"]
+        if exit_day:  # sold at the 5th close (or the last close before it, if the stock did not trade that day)
+            last = max((x for x in b if d <= x <= exit_day), default=None)
+        else:  # still held: marked to the latest close
+            last = max((x for x in b if x >= d), default=None)
+        if not o or not last:
+            out["picks"].append({**p, "status": "pending"})
+            done = False
+            continue
+        c = b[last][3]
+        if not exit_day:
+            done = False
+        r = c / o - 1 - delivery_charges(per) / per
+        rets.append(r)
+        out["picks"].append({**p, "entry": round(o, 2), "exit": round(c, 2), "net_pct": round(r * 100, 2), "to": last})
+    if rets:
+        out["net_pct"] = round(sum(rets) / len(rets) * 100, 3)
+        out["status"] = "closed" if done and len(rets) == len(picks) else "open"
+        out["pnl_rs"] = round(FEAR_CAPITAL * sum(rets) / len(rets))
+    return out
+
+
+async def fear_history(days: int = 250) -> dict:
+    """The fear-day paper test: every high-VIX day's BUY 5D basket, scored, plus the record as you would
+    have traded it (₹15k, a new basket only after the previous one is sold)."""
+    from app.signals.playbook import FEAR_BACKTEST
+    recs = [r for r in await _records(days) if r.get("fear_buys") is not None]
+    today = datetime.now(IST).strftime("%Y-%m-%d")
+    tickers = sorted({p["ticker"] for r in recs for p in r.get("fear_buys", [])})
+    oldest = min((r["date"] for r in recs), default=today)
+    age = (datetime.fromisoformat(today) - datetime.fromisoformat(oldest)).days
+    rng = "3mo" if age < 80 else "1y" if age < 350 else "2y"
+    bars = {}
+    for tk in tickers:
+        if tk in STOCK_BY_TICKER:
+            try:
+                bars[tk] = await market.daily_ohlc(STOCK_BY_TICKER[tk].yahoo, rng)
+            except Exception:  # noqa: BLE001
+                bars[tk] = {}
+    sessions = sorted(await market.daily_ohlc("^NSEI", rng))
+    if today not in sessions and tradingdays.is_trading_day(datetime.now(IST)):
+        sessions.append(today)
+    baskets = [score_basket(r, bars, sessions) for r in recs]
+    closed = [b for b in baskets if b["status"] == "closed"]
+    traded, free_from = [], ""
+    for b in baskets:  # as traded with one pot of money: skip baskets bought while the last is still held
+        if b["status"] in ("closed", "open") and b["date"] > free_from:
+            traded.append(b)
+            free_from = b.get("exit_day") or "9999"
+    summ = {"fear_days": len(recs), "baskets": len([b for b in baskets if b["status"] != "none"]), "closed": len(closed),
+            "backtest": FEAR_BACKTEST, "paper_only": True}
+    if closed:
+        summ["avg_net_pct"] = round(sum(b["net_pct"] for b in closed) / len(closed), 3)
+        summ["win_rate"] = round(sum(b["net_pct"] > 0 for b in closed) / len(closed), 3)
+    if traded:
+        summ["as_traded_rs"] = sum(b.get("pnl_rs") or 0 for b in traded)
+        summ["as_traded_baskets"] = len(traded)
+    return {"baskets": list(reversed(baskets)), "summary": summ}
 
 
 _equity_cache: tuple[float, dict] | None = None

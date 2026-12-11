@@ -1,7 +1,38 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AMBER, GREEN, RED, getLedger, getRules, notify, pct, type Ledger } from "@/lib/signals";
+import { AMBER, GREEN, RED, getFearLedger, getLedger, getRules, notify, pct, type FearLedger, type Ledger } from "@/lib/signals";
+
+// High-VIX days: FIOS's BUY 5-day calls, paper-recorded only (no orders) until a live record proves them.
+function FearPaper() {
+  const [f, setF] = useState<FearLedger | null>(null);
+  useEffect(() => {
+    const load = () => getFearLedger().then(setF).catch(() => {});
+    load();
+    const t = setInterval(load, 600_000);
+    return () => clearInterval(t);
+  }, []);
+  if (!f || !f.summary.fear_days) return null;
+  const s = f.summary;
+  const last = f.baskets.find((b) => b.status !== "none");
+  return (
+    <div className="px-3 pb-1.5 border-t border-[#171a25] pt-1">
+      <div className="text-[10px] uppercase tracking-[0.12em] text-fg-muted flex gap-2">
+        High-VIX paper test · BUY 5D · no orders
+        <span className="ml-auto normal-case tracking-normal font-mono text-[9px] text-fg-dim">
+          {s.closed ? <>{s.closed} closed · avg <span style={{ color: (s.avg_net_pct || 0) > 0 ? GREEN : RED }}>{pct(s.avg_net_pct || 0)}</span> · {Math.round((s.win_rate || 0) * 100)}% won{s.as_traded_rs != null && <> · as traded on ₹15k <span style={{ color: s.as_traded_rs >= 0 ? GREEN : RED }}>₹{Math.round(s.as_traded_rs).toLocaleString("en-IN")}</span></>}</> : `${s.baskets} basket${s.baskets === 1 ? "" : "s"}, none closed yet`}
+          {" "}(backtest {pct(s.backtest.net_avg_pct)}/basket, not proven)
+        </span>
+      </div>
+      {last && (
+        <div className="text-[9px] font-mono text-fg-dim">
+          {last.date} → {last.exit_day || "held"} · {last.picks.map((p) => `${p.ticker}${p.net_pct != null ? ` ${pct(p.net_pct)}` : ""}`).join(" · ")}
+          {last.net_pct != null && <span style={{ color: last.net_pct >= 0 ? GREEN : RED }}> = {pct(last.net_pct)} ({last.status})</span>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
   const [lg, setLg] = useState<Ledger | null>(null);
@@ -69,6 +100,7 @@ export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
           ))}
         </div>
       )}
+      <FearPaper />
     </div>
   );
 }

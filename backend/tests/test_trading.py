@@ -259,3 +259,64 @@ def test_charges_match_nse_rates_and_flag_flat_brokerage(monkeypatch):
     monkeypatch.setenv("FIOS_BROKERAGE_PCT", "100")  # flat Rs 20 per order
     plan = playbook.capital_plan([dict(t) for t in five], 15000)
     assert plan["charges_pct"] > 0.4 and "0.03% capped" in plan["cost_check"]
+
+
+# ── high-VIX days: idle-money tip and the fear-day paper basket ──
+
+def _fear_rows():
+    def row(t, act, h, vel, sat=0.0):
+        return {"ticker": t, "name": t, "action": act, "horizon_days": h, "price": 100.0, "drivers": ["d"],
+                "signal": {"net": 0.5, "satellite_share": sat}, "features": {"velocity": vel}}
+    return [row("A", "BUY", 5, 0.2), row("B", "STRONG BUY", 5, 0.9), row("C", "SELL", 5, 0.95), row("D", "BUY", 1, 0.99),
+            row("E", "BUY", 5, 0.5, sat=0.9), row("F", "BUY", 5, None), row("G", "BUY", 5, 0.3), row("H", "BUY", 5, 0.4),
+            row("I", "BUY", 5, 0.1)]
+
+
+def test_fear_paper_picks_top5_buy5d_by_velocity_only_when_vix_high():
+    from app.signals import playbook
+    lim = playbook.fear_vix_limit()
+    hi = playbook.fear_paper(_fear_rows(), {"vix_pct": lim + 0.1}, True)
+    assert hi["active"] and [p["ticker"] for p in hi["picks"]] == ["B", "H", "G", "A", "I"]  # no SELL, 1D, satellite
+    assert playbook.fear_paper(_fear_rows(), {"vix_pct": lim - 0.1}, True) == {**hi, "active": False, "picks": [],
+                                                                                 "vix_pct": lim - 0.1}
+    off = playbook.fear_paper(_fear_rows(), {"vix_pct": lim + 0.1}, False)
+    assert off["active"] and off["picks"] == [] and "Jev" in off["why_none"]
+
+
+def test_idle_tip_only_on_vix_blocked_days():
+    from datetime import datetime, timezone
+    from app.signals import playbook
+    lim = playbook.fear_vix_limit()
+    now = datetime(2026, 12, 14, 4, 0, tzinfo=timezone.utc)
+    pb = {"jev": {"ok": True}, "all_calls": [], "capital_plan": {"orders": []}, "context": {"vix_pct": lim + 0.1},
+          "fear_paper": {"picks": [{"ticker": "B"}]}}
+    d = playbook.today_decision(pb, {}, now)
+    assert "LIQUIDBEES" in d["idle_tip"] and "Paper test running" in d["idle_tip"] and "orders" not in d["idle_tip"][:60]
+    assert "idle_tip" not in playbook.today_decision({**pb, "context": {"vix_pct": lim - 0.1}}, {}, now)
+
+
+def test_delivery_charges_match_backtest_schedule():
+    from app.signals import playbook
+    c = playbook.delivery_charges(3000)
+    assert 18 < c < 26  # STT 0.2% (6) + DP 15.93 + brokerage 1.8 + stamp/fees
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from bt_fear_regime import charges as bt_charges
+    assert abs(c - bt_charges(3000, etf=False)) < 0.01  # same schedule the backtest was scored with
+
+
+def test_fear_basket_scored_after_five_sessions_with_delivery_charges():
+    from app.signals import ledger, playbook
+    sessions = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08"]
+    bars = {"A": {d: [100, 101, 99, 100] for d in sessions}, "B": {d: [50, 51, 49, 50] for d in sessions}}
+    bars["A"]["2026-12-07"] = [100, 111, 100, 110]   # 5th session close: +10%
+    bars["A"]["2026-12-08"] = [110, 130, 110, 130]   # after the exit: ignored
+    rec = {"date": "2026-12-01", "fear_buys": [{"ticker": "A"}, {"ticker": "B"}]}
+    b = ledger.score_basket(rec, bars, sessions)
+    cost = playbook.delivery_charges(7500) / 7500
+    assert b["status"] == "closed" and b["exit_day"] == "2026-12-07"
+    assert abs(b["net_pct"] - 100 * ((0.10 - cost) + (0 - cost)) / 2) < 0.01
+    open_b = ledger.score_basket({**rec, "date": "2026-12-04"}, bars, sessions)
+    assert open_b["status"] == "open" and open_b.get("exit_day") is None
+    assert ledger.score_basket({"date": "2026-12-01", "fear_buys": []}, bars, sessions)["status"] == "none"
