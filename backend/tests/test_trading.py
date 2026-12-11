@@ -164,5 +164,9 @@ async def test_pool_records_settles_and_learns(tmp_path, monkeypatch):
     assert rec["ngap"] == 0.002 and rec["cands"][0]["r_oc"] == -0.01 and rec["post"][0]["r_rc"] == -0.005
     s = await pool.summary()
     assert s["live_days"] == 1 and s["groups"]["traded"]["n"] == 1 and "post-lock news" in s["groups"]
+    assert s["groups"]["blocked: outside the top 5 by news velocity"]["n"] == 1
+    lt = {c["t"]: c for c in s["latest"]["cands"]}
+    assert s["latest"]["date"] == "2026-12-14" and lt["TCS"]["why"].startswith("ranked #6") and lt["TCS"]["pct"] < 0
+    assert s["latest"]["post"][0]["t"] == "ITC"
     lr = await pool.learned(datetime(2027, 1, 4, 8, 0, tzinfo=ist))
     assert lr["live_days"] == 1 and lr["rule"]["min_net"] in (0.3, 0.5)

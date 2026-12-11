@@ -205,12 +205,26 @@ function LearningBox() {
               <thead><tr className="text-fg-muted"><td>Candidates (short, after costs)</td><td className="text-right">n</td><td className="text-right">avg</td><td className="text-right">win</td></tr></thead>
               <tbody>
                 {Object.entries(l.groups).map(([g, v]) => (
-                  <tr key={g}><td className="truncate max-w-[220px]">{g}</td><td className="text-right">{v.n}</td>
+                  <tr key={g}><td className="truncate max-w-[220px]">{g === "traded" ? "rule's top 5 at the lock" : g}</td><td className="text-right">{v.n}</td>
                     <td className="text-right" style={{ color: v.avg_pct > 0 ? GREEN : RED }}>{pct(v.avg_pct)}</td>
                     <td className="text-right">{Math.round(v.win * 100)}%</td></tr>
                 ))}
               </tbody>
             </table>
+          )}
+          {l.latest && l.latest.cands.length > 0 && (
+            <div className="mt-2">
+              <div className="text-fg-muted">{l.latest.date}, stock by stock (short from the open, after costs; ties in news velocity are ranked arbitrarily):</div>
+              <div className="mt-0.5 font-mono flex flex-wrap gap-x-3 gap-y-0.5">
+                {[...l.latest.cands].sort((a, b) => (a.group === "traded" ? 0 : 1) - (b.group === "traded" ? 0 : 1) || (b.vel ?? 0) - (a.vel ?? 0)).map((c, i) => (
+                  <span key={c.t} title={c.why || "traded"}>
+                    <span className={c.group === "traded" ? "text-fg" : "text-fg-dim"}>{c.group === "traded" ? "✓" : `#${(c.why || "").match(/#(\d+)/)?.[1] ?? i + 1}`} {c.t}</span>{" "}
+                    <span style={{ color: c.pct > 0 ? GREEN : RED }}>{pct(c.pct, 1)}</span>
+                  </span>
+                ))}
+              </div>
+              <div className="mt-0.5">✓ = in the rule's top 5 at the lock (08:45 list, or as rebuilt for 08:45); a list you traded later in the morning can differ. One day proves nothing. Over the backtest year (calm days, per trade after costs) ranks 1-5 made +0.31% (t 4.3), ranks 6-8 +0.17% (t 1.6), rank 9 and below −0.07%.</div>
+            </div>
           )}
         </div>
       )}

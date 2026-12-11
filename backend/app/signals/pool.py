@@ -262,6 +262,15 @@ def as_rule(lr: dict) -> dict:
             "top": min(p["k"], K_CAP)}
 
 
+def _group(c: dict) -> str:
+    if c.get("tradable"):
+        return "traded"
+    why = c.get("why") or "?"
+    if why.startswith("ranked #"):
+        return f"blocked: outside the top {K_CAP} by news velocity"
+    return "blocked: " + why.split(" (")[0][:60]
+
+
 async def summary(days: int = 120) -> dict:
     """What the pool has learned so far: taken vs blocked vs post-lock candidates, after costs."""
     global _summary
@@ -277,8 +286,7 @@ async def summary(days: int = 120) -> dict:
         for c in live[d]["cands"]:
             if c.get("r_oc") is None:
                 continue
-            g = "traded" if c.get("tradable") else ("blocked: " + (c.get("why") or "?").split(" (")[0][:60])
-            groups.setdefault(g, []).append(-c["r_oc"] - COST)
+            groups.setdefault(_group(c), []).append(-c["r_oc"] - COST)
         for c in live[d].get("post", []):
             if c.get("r_rc") is not None:
                 groups.setdefault("post-lock news", []).append(-c["r_rc"] - COST)
@@ -292,7 +300,18 @@ async def summary(days: int = 120) -> dict:
         tr = None
     today = {"date": day, "candidates": len(tr["cands"]), "post_lock": len(tr.get("post", [])),
              "recorded_at": tr.get("recorded_at"), "rebuilt": tr.get("rebuilt")} if tr else None
-    out = {"live_days": len(live), "today": today, "seed_days": len(seed().get("days", {})), "groups": stats, "rule": lr,
+    # the newest scored day, stock by stock, so a blocked winner (or loser) can be named
+    scored = [d for d in sorted(live) if any(c.get("r_oc") is not None for c in live[d]["cands"])]
+    latest = None
+    if scored:
+        d = scored[-1]
+        row = lambda c, r: {"t": c["t"], "net": c.get("net"), "vel": c.get("vel"), "at": c.get("at"),  # noqa: E731
+                            "pct": round((-r - COST) * 100, 3)}
+        latest = {"date": d,
+                  "cands": [{**row(c, c["r_oc"]), "group": _group(c), "why": c.get("why")}
+                            for c in live[d]["cands"] if c.get("r_oc") is not None],
+                  "post": [row(c, c["r_rc"]) for c in live[d].get("post", []) if c.get("r_rc") is not None]}
+    out = {"live_days": len(live), "today": today, "latest": latest, "seed_days": len(seed().get("days", {})), "groups": stats, "rule": lr,
            "how": "Every SELL call FIOS makes is scored at the close, traded or not. On the first visit "
                   "of each month the SELL rule is re-picked on all scored days before that month."}
     _summary = (time.time(), out)

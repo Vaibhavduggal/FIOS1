@@ -378,6 +378,8 @@ export const getPlaybook = () => fetchApi<Playbook>("/api/signals/playbook");
 export type Learning = { live_days: number; seed_days: number; how: string;
   today?: { date: string; candidates: number; post_lock: number; recorded_at?: string; rebuilt?: boolean } | null;
   groups: Record<string, { n: number; avg_pct: number; win: number }>;
+  latest?: { date: string; cands: { t: string; net: number; vel: number | null; pct: number; group: string; why: string | null }[];
+    post: { t: string; net: number; at?: string; pct: number }[] } | null;
   rule?: { month: string; rule: { min_net: number; k: number; vix: number | null; ngap: number | null; trend: number | null };
     past_t: number; days: number; live_days: number; seed_days: number; avg_day_pct?: number; picked_at?: string } | null };
 export const getLearning = () => fetchApi<Learning>("/api/signals/learning");
