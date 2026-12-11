@@ -438,7 +438,9 @@ class SignalRunner:
         try:
             weigh = await asyncio.wait_for(jev.weigher(items, datetime.now(timezone.utc)), timeout=10)
             if weigh is not None:
-                self._mark("jev", True, f"{len(jev._answers)} headlines judged")
+                got, want = jev.coverage()
+                self._mark("jev", want == 0 or got / want >= 0.8,
+                           f"{len(jev._answers)} headlines judged; key headlines now {got}/{want}")
         except Exception as e:  # noqa: BLE001
             logger.warning("Jev layer failed: %s", e or type(e).__name__)
         now = datetime.now(timezone.utc)
@@ -557,6 +559,7 @@ async def plan_snapshot(r: "SignalRunner", as_of: datetime) -> dict:
     the way the backtest builds each morning (no betas or live macro moves, prices = yesterday's close).
     Used when nobody looked before the lock: the day's list is the real pre-open list, not a later one."""
     items = [i for i in r.store.recent_items(60) if i.published <= as_of]
+    await jev._load_answers()  # a cold instance scores the lock with the saved Jev answers, as a warm one does
     weigh = jev.cached_weigh()
     events = build_events(items, now=as_of, weigh=weigh)
     yesterday = {e.id: e.intensity for e in build_events(items, now=as_of - timedelta(hours=24), weigh=weigh)}

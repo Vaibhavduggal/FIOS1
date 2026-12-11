@@ -309,6 +309,7 @@ async def judge_pending(items: list, now) -> int:
     arrives, so a refresh that runs out of time still keeps what Jev already said."""
     await _load_answers()
     want = select_headlines(items, now)
+    _store["want"] = list(want)
     todo = [(k, v) for k, v in want.items() if k not in _answers][:400]  # cap per refresh
     if not todo:
         return 0
@@ -327,6 +328,13 @@ async def judge_pending(items: list, now) -> int:
         finally:
             await _save_answers()
     return got
+
+
+def coverage() -> tuple[int, int]:
+    """(judged, wanted): of the key headlines behind today's live events, how many Jev has answered.
+    The backtest's edge comes almost entirely from Jev's weights, so this is worth watching."""
+    want = _store.get("want") or []
+    return sum(1 for k in want if k in _answers), len(want)
 
 
 def cached_weigh(mode: str | None = None):

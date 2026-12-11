@@ -1,0 +1,74 @@
+{
+ "R0_jev_vs_no_jev": {
+  "days": 190,
+  "base_pct_day": 0.012,
+  "new_pct_day": 0.104,
+  "diff_pct_day": 0.092,
+  "diff_t": 1.87,
+  "first_half_diff_pct": 7.69,
+  "second_half_diff_pct": 9.78,
+  "days_changed": 56,
+  "note": "base = candidates without Jev weights, new = with Jev (what FIOS runs)"
+ },
+ "R1_driver_veto": {
+  "days": 190,
+  "base_pct_day": 0.104,
+  "new_pct_day": 0.1,
+  "diff_pct_day": -0.004,
+  "diff_t": -0.47,
+  "first_half_diff_pct": 0.0,
+  "second_half_diff_pct": -0.75,
+  "days_changed": 2,
+  "vetoed_by_month": {
+   "2026-03": [],
+   "2026-04": [],
+   "2026-05": [],
+   "2026-06": [],
+   "2026-07": [],
+   "2026-08": [],
+   "2026-09": [],
+   "2026-10": [],
+   "2026-11": [
+    "rbi_rates",
+    "us_rates"
+   ],
+   "2026-12": [
+    "rbi_rates",
+    "us_rates"
+   ]
+  },
+  "perm_p": 0.91,
+  "candidates_dropped": 18,
+  "passes_bar": false
+ },
+ "R2_jev_floor": {
+  "days": 190,
+  "base_pct_day": 0.104,
+  "new_pct_day": 0.024,
+  "diff_pct_day": -0.08,
+  "diff_t": -2.33,
+  "first_half_diff_pct": -11.41,
+  "second_half_diff_pct": -3.72,
+  "days_changed": 45,
+  "floor_by_month": {
+   "2026-03": 0.0,
+   "2026-04": 0.4,
+   "2026-05": 0.4,
+   "2026-06": 0.3,
+   "2026-07": 0.2,
+   "2026-08": 0.2,
+   "2026-09": 0.2,
+   "2026-10": 0.0,
+   "2026-11": 0.0,
+   "2026-12": 0.0
+  },
+  "each_floor_pct_day": {
+   "0.0": 0.104,
+   "0.2": 0.084,
+   "0.3": 0.053,
+   "0.4": 0.073,
+   "0.5": 0.008
+  },
+  "passes_bar": false
+ }
+}
