@@ -1,0 +1,410 @@
+{
+ "settings": {
+  "key": "sector",
+  "prior_weight": 20,
+  "full_tilt_pct": 0.5,
+  "lookback_days": 60,
+  "stop": "2.5 sigma SL-M",
+  "costs": "full intraday charges (pool.COST)",
+  "window": "2026-03-02 .. 2026-12-09"
+ },
+ "results": {
+  "frozen copy (today's FIOS)": {
+   "avg_day_pct": 0.084,
+   "t": 2.16,
+   "traded_days": 61,
+   "days": 190,
+   "final_rs": 23609,
+   "max_drawdown_pct": 9.0
+  },
+  "learner alone": {
+   "avg_day_pct": 0.113,
+   "t": 2.82,
+   "traded_days": 61,
+   "days": 190,
+   "diff_pct": 0.029,
+   "t_diff": 1.63,
+   "final_rs": 27795,
+   "max_drawdown_pct": 6.9
+  },
+  "full system (learner + guard)": {
+   "avg_day_pct": 0.103,
+   "t": 2.67,
+   "traded_days": 61,
+   "days": 190,
+   "diff_pct": 0.019,
+   "t_diff": 1.5,
+   "final_rs": 26375,
+   "max_drawdown_pct": 9.0,
+   "days_on_learner": 88
+  }
+ },
+ "months": {
+  "columns": [
+   "frozen %",
+   "learner %",
+   "system %"
+  ],
+  "rows": {
+   "2026-03": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "2026-04": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "2026-05": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "2026-06": [
+    4.96,
+    4.63,
+    4.96
+   ],
+   "2026-07": [
+    2.19,
+    4.33,
+    2.19
+   ],
+   "2026-08": [
+    5.02,
+    7.01,
+    7.01
+   ],
+   "2026-09": [
+    3.2,
+    4.42,
+    4.42
+   ],
+   "2026-10": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "2026-11": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "2026-12": [
+    0.56,
+    1.05,
+    1.05
+   ]
+  }
+ },
+ "months_learner_beat_frozen": 4,
+ "months_learner_lost_to_frozen": 1,
+ "halves_system_minus_frozen_pct_per_day": [
+  0.0,
+  0.039
+ ],
+ "days_learner_picked_differently": 27,
+ "placebo_random_sectors": {
+  "runs": 300,
+  "real_gain_pct_per_day": 0.019,
+  "placebo_mean": -0.0,
+  "placebo_95th": 0.018,
+  "p_value": 0.043
+ },
+ "stability_grid": [
+  {
+   "prior_weight": 10,
+   "full_tilt_pct": 0.25,
+   "lookback": 40,
+   "system_gain_pct_per_day": 0.016,
+   "learner_gain_pct_per_day": 0.022
+  },
+  {
+   "prior_weight": 10,
+   "full_tilt_pct": 0.25,
+   "lookback": 60,
+   "system_gain_pct_per_day": 0.014,
+   "learner_gain_pct_per_day": 0.022
+  },
+  {
+   "prior_weight": 10,
+   "full_tilt_pct": 0.25,
+   "lookback": 90,
+   "system_gain_pct_per_day": 0.014,
+   "learner_gain_pct_per_day": 0.022
+  },
+  {
+   "prior_weight": 10,
+   "full_tilt_pct": 0.5,
+   "lookback": 40,
+   "system_gain_pct_per_day": 0.017,
+   "learner_gain_pct_per_day": 0.029
+  },
+  {
+   "prior_weight": 10,
+   "full_tilt_pct": 0.5,
+   "lookback": 60,
+   "system_gain_pct_per_day": 0.019,
+   "learner_gain_pct_per_day": 0.029
+  },
+  {
+   "prior_weight": 10,
+   "full_tilt_pct": 0.5,
+   "lookback": 90,
+   "system_gain_pct_per_day": 0.019,
+   "learner_gain_pct_per_day": 0.029
+  },
+  {
+   "prior_weight": 10,
+   "full_tilt_pct": 1.0,
+   "lookback": 40,
+   "system_gain_pct_per_day": 0.018,
+   "learner_gain_pct_per_day": 0.031
+  },
+  {
+   "prior_weight": 10,
+   "full_tilt_pct": 1.0,
+   "lookback": 60,
+   "system_gain_pct_per_day": 0.02,
+   "learner_gain_pct_per_day": 0.031
+  },
+  {
+   "prior_weight": 10,
+   "full_tilt_pct": 1.0,
+   "lookback": 90,
+   "system_gain_pct_per_day": 0.02,
+   "learner_gain_pct_per_day": 0.031
+  },
+  {
+   "prior_weight": 20,
+   "full_tilt_pct": 0.25,
+   "lookback": 40,
+   "system_gain_pct_per_day": 0.015,
+   "learner_gain_pct_per_day": 0.018
+  },
+  {
+   "prior_weight": 20,
+   "full_tilt_pct": 0.25,
+   "lookback": 60,
+   "system_gain_pct_per_day": 0.01,
+   "learner_gain_pct_per_day": 0.018
+  },
+  {
+   "prior_weight": 20,
+   "full_tilt_pct": 0.25,
+   "lookback": 90,
+   "system_gain_pct_per_day": 0.01,
+   "learner_gain_pct_per_day": 0.018
+  },
+  {
+   "prior_weight": 20,
+   "full_tilt_pct": 0.5,
+   "lookback": 40,
+   "system_gain_pct_per_day": 0.017,
+   "learner_gain_pct_per_day": 0.029
+  },
+  {
+   "prior_weight": 20,
+   "full_tilt_pct": 0.5,
+   "lookback": 60,
+   "system_gain_pct_per_day": 0.019,
+   "learner_gain_pct_per_day": 0.029
+  },
+  {
+   "prior_weight": 20,
+   "full_tilt_pct": 0.5,
+   "lookback": 90,
+   "system_gain_pct_per_day": 0.019,
+   "learner_gain_pct_per_day": 0.029
+  },
+  {
+   "prior_weight": 20,
+   "full_tilt_pct": 1.0,
+   "lookback": 40,
+   "system_gain_pct_per_day": 0.018,
+   "learner_gain_pct_per_day": 0.032
+  },
+  {
+   "prior_weight": 20,
+   "full_tilt_pct": 1.0,
+   "lookback": 60,
+   "system_gain_pct_per_day": 0.021,
+   "learner_gain_pct_per_day": 0.032
+  },
+  {
+   "prior_weight": 20,
+   "full_tilt_pct": 1.0,
+   "lookback": 90,
+   "system_gain_pct_per_day": 0.021,
+   "learner_gain_pct_per_day": 0.032
+  },
+  {
+   "prior_weight": 40,
+   "full_tilt_pct": 0.25,
+   "lookback": 40,
+   "system_gain_pct_per_day": 0.015,
+   "learner_gain_pct_per_day": 0.019
+  },
+  {
+   "prior_weight": 40,
+   "full_tilt_pct": 0.25,
+   "lookback": 60,
+   "system_gain_pct_per_day": 0.01,
+   "learner_gain_pct_per_day": 0.019
+  },
+  {
+   "prior_weight": 40,
+   "full_tilt_pct": 0.25,
+   "lookback": 90,
+   "system_gain_pct_per_day": 0.01,
+   "learner_gain_pct_per_day": 0.019
+  },
+  {
+   "prior_weight": 40,
+   "full_tilt_pct": 0.5,
+   "lookback": 40,
+   "system_gain_pct_per_day": 0.018,
+   "learner_gain_pct_per_day": 0.032
+  },
+  {
+   "prior_weight": 40,
+   "full_tilt_pct": 0.5,
+   "lookback": 60,
+   "system_gain_pct_per_day": 0.021,
+   "learner_gain_pct_per_day": 0.032
+  },
+  {
+   "prior_weight": 40,
+   "full_tilt_pct": 0.5,
+   "lookback": 90,
+   "system_gain_pct_per_day": 0.021,
+   "learner_gain_pct_per_day": 0.032
+  },
+  {
+   "prior_weight": 40,
+   "full_tilt_pct": 1.0,
+   "lookback": 40,
+   "system_gain_pct_per_day": 0.018,
+   "learner_gain_pct_per_day": 0.025
+  },
+  {
+   "prior_weight": 40,
+   "full_tilt_pct": 1.0,
+   "lookback": 60,
+   "system_gain_pct_per_day": 0.021,
+   "learner_gain_pct_per_day": 0.025
+  },
+  {
+   "prior_weight": 40,
+   "full_tilt_pct": 1.0,
+   "lookback": 90,
+   "system_gain_pct_per_day": 0.021,
+   "learner_gain_pct_per_day": 0.025
+  }
+ ],
+ "stability_summary": {
+  "settings": 27,
+  "system_gain_positive": 27,
+  "min": 0.01,
+  "max": 0.021
+ },
+ "log": [
+  {
+   "month": "2026-03",
+   "trading": "frozen copy",
+   "text": "2026-03: frozen copy trades this month. Last 0 days: learner +0.00%, frozen +0.00% (sum of daily returns). Least trusted: Energy -0.09% (78 trades), Materials -0.04% (35 trades). Most trusted: FMCG +0.70% (14 trades), Consumer Discretionary +0.34% (187 trades)."
+  },
+  {
+   "month": "2026-04",
+   "trading": "frozen copy",
+   "text": "2026-04: frozen copy trades this month. Last 19 days: learner +0.00%, frozen +0.00% (sum of daily returns). Least trusted: Materials +0.07% (49 trades), Autos +0.09% (11 trades). Most trusted: FMCG +0.54% (15 trades), Industrials +0.30% (57 trades)."
+  },
+  {
+   "month": "2026-05",
+   "trading": "frozen copy",
+   "text": "2026-05: frozen copy trades this month. Last 39 days: learner +0.00%, frozen +0.00% (sum of daily returns). Least trusted: Materials -0.06% (69 trades), Autos +0.05% (11 trades). Most trusted: FMCG +0.51% (15 trades), Healthcare +0.22% (20 trades)."
+  },
+  {
+   "month": "2026-06",
+   "trading": "frozen copy",
+   "text": "2026-06: frozen copy trades this month. Last 58 days: learner +0.00%, frozen +0.00% (sum of daily returns). Least trusted: Materials +0.01% (86 trades). Most trusted: FMCG +0.51% (15 trades), Consumer Discretionary +0.20% (280 trades)."
+  },
+  {
+   "month": "2026-07",
+   "trading": "frozen copy",
+   "text": "2026-07: frozen copy trades this month. Last 60 days: learner +4.63%, frozen +4.96% (sum of daily returns). Least trusted: Autos -0.02% (31 trades). Most trusted: FMCG +0.47% (19 trades), Consumer Discretionary +0.17% (298 trades)."
+  },
+  {
+   "month": "2026-08",
+   "trading": "learner",
+   "text": "2026-08: learner trades this month (switched). Last 60 days: learner +8.96%, frozen +7.15% (sum of daily returns). Least trusted: Autos -0.10% (45 trades), Financials -0.06% (53 trades). Most trusted: FMCG +0.52% (30 trades), Consumer Discretionary +0.18% (350 trades)."
+  },
+  {
+   "month": "2026-09",
+   "trading": "learner",
+   "text": "2026-09: learner trades this month. Last 60 days: learner +15.97%, frozen +12.17% (sum of daily returns). Least trusted: Autos -0.03% (53 trades). Most trusted: FMCG +0.43% (35 trades), IT +0.21% (11 trades)."
+  },
+  {
+   "month": "2026-10",
+   "trading": "learner",
+   "text": "2026-10: learner trades this month. Last 60 days: learner +18.06%, frozen +12.03% (sum of daily returns). Least trusted: Autos -0.07% (69 trades), Energy +0.00% (261 trades). Most trusted: FMCG +0.43% (43 trades), IT +0.21% (11 trades)."
+  },
+  {
+   "month": "2026-11",
+   "trading": "learner",
+   "text": "2026-11: learner trades this month. Last 60 days: learner +10.62%, frozen +7.32% (sum of daily returns). Least trusted: Autos -0.16% (81 trades), Energy -0.01% (292 trades). Most trusted: FMCG +0.33% (49 trades), IT +0.32% (14 trades)."
+  },
+  {
+   "month": "2026-12",
+   "trading": "learner",
+   "text": "2026-12: learner trades this month. Last 60 days: learner +4.42%, frozen +3.20% (sum of daily returns). Least trusted: Autos -0.14% (88 trades), Financials -0.11% (159 trades). Most trusted: IT +0.28% (16 trades), FMCG +0.20% (55 trades)."
+  }
+ ],
+ "end_memory_by_sector": {
+  "Autos": [
+   -0.126,
+   90
+  ],
+  "Financials": [
+   -0.106,
+   167
+  ],
+  "Utilities": [
+   -0.038,
+   4
+  ],
+  "Metals": [
+   -0.025,
+   3
+  ],
+  "Energy": [
+   -0.017,
+   347
+  ],
+  "Consumer Discretionary": [
+   0.09,
+   575
+  ],
+  "Industrials": [
+   0.091,
+   158
+  ],
+  "Healthcare": [
+   0.117,
+   23
+  ],
+  "Materials": [
+   0.158,
+   260
+  ],
+  "FMCG": [
+   0.202,
+   55
+  ],
+  "IT": [
+   0.282,
+   16
+  ]
+ }
+}
