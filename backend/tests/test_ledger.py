@@ -120,3 +120,11 @@ def test_rupee_pnl_uses_recorded_quantity():
     t = {**ledger._entry_from(_pb(["A"]))[0], "qty": 30}
     s = ledger.score_trade(t, [100, 101, 96, 97], None)
     assert s["pnl_rs"] == round(30 * 100 * (3.0 - ledger.COST_PCT) / 100, 1)
+
+
+def test_late_plan_is_scored_from_the_recording_price():
+    r = asyncio.run(ledger.maybe_record(_pb(["A"]), datetime(2026, 12, 14, 9, 40, tzinfo=IST)))
+    t = r["trades"][0]
+    assert t["entry_at"] == "record" and t["ref_price"] == 100.0
+    s = ledger.score_trade(t, [104, 105, 95, 98], None)  # opened 104, recorded at 100, closed 98
+    assert s["entry"] == 100.0 and s["pnl_pct"] == pytest.approx(2.0 - ledger.COST_PCT)

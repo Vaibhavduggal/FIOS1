@@ -169,6 +169,9 @@ async def maybe_record(pb: dict, now: datetime | None = None) -> dict | None:
                "watch": [w["ticker"] for w in pb.get("watch", [])[:10]]}
         if locked:
             rec["locked_at"] = stamp
+        if win == "late":  # first plan of the day came after the open: it can only be traded from now
+            for t in rec["trades"]:
+                t["entry_at"] = "record"
         if existing and not locked:
             same = {(t["ticker"], t["action"]) for t in existing.get("trades", [])} == \
                    {(t["ticker"], t["action"]) for t in rec["trades"]}
@@ -221,6 +224,8 @@ def score_trade(t: dict, bar: list[float] | None, nifty: list[float] | None, liv
         o = o or live["day_open"]
         c = live.get("price")
         h, lo = live.get("day_high") or h, live.get("day_low") or lo
+    if t.get("entry_at") == "record" and t.get("ref_price"):
+        o = t["ref_price"]  # late plan: scored from the price when it was recorded, not the open
     if not o or not c:
         return {**t, "status": "pending"}
     pnl = side * (c / o - 1) * 100 - COST_PCT
@@ -311,6 +316,8 @@ async def history(days: int = 60) -> dict:
             if lim is not None and gap is not None and t["side"] < 0 and gap > lim:
                 scored.append({**t, "status": "skipped", "why": f"Nifty opened {gap * 100:+.2f}% (rule: skip shorts above +{lim * 100:.1f}%)"})
                 continue
+            if r.get("when") == "late":
+                t = {**t, "entry_at": "record"}  # records written before entry_at existed
             live = live_q.get(syms.get(t["ticker"], "")) if r["date"] == today else None
             bar = None if live else bars.get(t["ticker"], {}).get(r["date"])
             s = score_trade(t, bar, nifty.get(r["date"]), live)
