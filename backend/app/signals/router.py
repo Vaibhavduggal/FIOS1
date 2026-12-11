@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from app.signals import intel, ledger, market, montecarlo, outlook, physical, playbook, rules
+from app.signals import intel, ledger, market, montecarlo, outlook, physical, playbook, pool, rules
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, expand_signals, simulate
 from app.signals.geo import locate
@@ -64,15 +64,28 @@ async def ideas(horizon: int = 5, limit: int = 25):
 async def _record(pb: dict) -> dict | None:
     """Forward test: write down the day's plan. If nobody looked before the open, the list is rebuilt
     from the news as it stood at 08:45, so the record (and a late trader) get the real pre-open list."""
+    from app.signals.runner import plan_snapshot
+
+    built: dict = {}
+
+    async def rebuild() -> dict:
+        if "pb" not in built:
+            built["pb"] = await playbook.build(await plan_snapshot(get_runner(), ledger.lock_time()), 30)
+        return built["pb"]
+
+    rec = None
     try:
         if await ledger.needs_rebuild():
-            from app.signals.runner import plan_snapshot
-            snap = await plan_snapshot(get_runner(), ledger.lock_time())
-            return await ledger.maybe_record(await playbook.build(snap, 30), rebuilt=True)
-        return await ledger.maybe_record(pb)
+            rec = await ledger.maybe_record(await rebuild(), rebuilt=True)
+        else:
+            rec = await ledger.maybe_record(pb)
     except Exception as e:  # noqa: BLE001
         logger.warning("ledger record failed: %s", e or type(e).__name__)
-        return None
+    try:  # the candidate pool: every SELL call of the day, traded or not, for the monthly re-pick
+        await pool.observe(pb, rebuild)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("pool observe failed: %s", e or type(e).__name__)
+    return rec
 
 
 @router.get("/playbook")
@@ -107,7 +120,19 @@ async def ledger_record_route():
     snap = await _live_snapshot()
     pb = await playbook.build(snap, 30)
     rec = await _record(pb)
-    return {"window": ledger.session_window(), "recorded": rec, "storage": ledger.storage()}
+    settled = None
+    try:
+        settled = await pool.settle()
+    except Exception as e:  # noqa: BLE001
+        logger.warning("pool settle failed: %s", e or type(e).__name__)
+    return {"window": ledger.session_window(), "recorded": rec, "storage": ledger.storage(), "pool_settled": settled}
+
+
+@router.get("/learning")
+async def learning_route():
+    """What FIOS has learned: every SELL call scored at the close (traded, blocked, post-lock news)
+    and this month's re-picked rule."""
+    return await pool.summary()
 
 
 _live_cache: dict = {}

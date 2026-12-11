@@ -1,0 +1,151 @@
+{
+ "days": 190,
+ "avg_day_pct": 0.076,
+ "t": 2.01,
+ "k_capped_5": {
+  "avg_day_pct": 0.088,
+  "t": 2.27
+ },
+ "picks": [
+  {
+   "month": "2026-03",
+   "rule": {
+    "min_net": 0.3,
+    "k": 3,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.12,
+   "days": 60,
+   "traded_days": 45,
+   "avg_day_pct": 0.415
+  },
+  {
+   "month": "2026-04",
+   "rule": {
+    "min_net": 0.3,
+    "k": 3,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.06,
+   "days": 79,
+   "traded_days": 45,
+   "avg_day_pct": 0.315
+  },
+  {
+   "month": "2026-05",
+   "rule": {
+    "min_net": 0.3,
+    "k": 3,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.03,
+   "days": 99,
+   "traded_days": 45,
+   "avg_day_pct": 0.251
+  },
+  {
+   "month": "2026-06",
+   "rule": {
+    "min_net": 0.3,
+    "k": 3,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.01,
+   "days": 118,
+   "traded_days": 45,
+   "avg_day_pct": 0.211
+  },
+  {
+   "month": "2026-07",
+   "rule": {
+    "min_net": 0.3,
+    "k": 3,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.34,
+   "days": 139,
+   "traded_days": 50,
+   "avg_day_pct": 0.215
+  },
+  {
+   "month": "2026-08",
+   "rule": {
+    "min_net": 0.3,
+    "k": 99,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.27,
+   "days": 162,
+   "traded_days": 66,
+   "avg_day_pct": 0.202
+  },
+  {
+   "month": "2026-09",
+   "rule": {
+    "min_net": 0.3,
+    "k": 99,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.81,
+   "days": 183,
+   "traded_days": 85,
+   "avg_day_pct": 0.213
+  },
+  {
+   "month": "2026-10",
+   "rule": {
+    "min_net": 0.3,
+    "k": 99,
+    "vix": 0.5,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.86,
+   "days": 204,
+   "traded_days": 70,
+   "avg_day_pct": 0.128
+  },
+  {
+   "month": "2026-11",
+   "rule": {
+    "min_net": 0.3,
+    "k": 99,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.93,
+   "days": 224,
+   "traded_days": 104,
+   "avg_day_pct": 0.186
+  },
+  {
+   "month": "2026-12",
+   "rule": {
+    "min_net": 0.3,
+    "k": 99,
+    "vix": 0.66,
+    "ngap": 0.003,
+    "trend": null
+   },
+   "past_t": 3.92,
+   "days": 243,
+   "traded_days": 104,
+   "avg_day_pct": 0.171
+  }
+ ]
+}

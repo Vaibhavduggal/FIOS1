@@ -57,6 +57,14 @@ previous-day moves, the VIX change, breadth and relative volume to the grid (46,
 sample: +0.051%/day, t 1.61, regime permutation p 0.13, against +0.076%/day, t 2.01, p 0.057 for the
 current filter. More conditions fitted the past, not the future.
 
+**FIOS learns from every possible trade** (`app/signals/pool.py`, `/api/signals/learning`). At the lock it
+notes every SELL call of the day (traded, blocked by a filter, cut by the top-5 limit), adds stocks that only
+qualify on news after the lock, and scores them all after the close. On the first visit of each month it
+re-picks the SELL rule (signal floor, top-k, VIX, Nifty gap and trend filters) on the backtest year plus every
+live day scored since, the same process as `scripts/bt_walkforward.py` (reproduced exactly by
+`scripts/build_pool_seed.py`: +0.076%/day out of sample, t 2.01; capped at 5 stocks +0.088%, t 2.27). Ranking
+by signal strength or strength x velocity instead of news velocity was tested and lost with a 5-stock cap.
+
 ## Are the forecasts honest? (`scripts/audit_models.py`, `reports/audit_models.json`)
 
 Checked against what really happened over the past year:

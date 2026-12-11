@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import logging
 import math
 import time
 from datetime import datetime, timedelta, timezone
@@ -22,6 +23,7 @@ from app.signals import jev, market, montecarlo, rules
 from app.signals.universe import STOCK_BY_TICKER, intraday_block
 
 IST = timezone(timedelta(hours=5, minutes=30))
+logger = logging.getLogger("fios.playbook")
 _jev_trade_cache: dict[str, float | None] = {}
 _cache: dict[tuple, tuple[float, dict]] = {}
 
@@ -67,6 +69,13 @@ async def build(snap: dict, limit: int = 30) -> dict:
         ctx = await market.context()
     except Exception:  # noqa: BLE001
         pass
+    try:  # this month's SELL 1D rule, re-picked on every scored day before the month (app.signals.pool)
+        from app.signals import pool
+        lr = await asyncio.wait_for(pool.learned(), timeout=25)
+        if lr and lr.get("rule"):
+            rules.set_learned(pool.as_rule(lr))
+    except Exception as e:  # noqa: BLE001
+        logger.warning("learned rule unavailable, using the shipped rule: %s", e or type(e).__name__)
     board = [b for b in snap.get("board", []) if b.get("ticker") in STOCK_BY_TICKER and abs(b.get("net") or 0) >= 0.15]
     # display is capped at `limit`, but any stock above the rule's signal floor is still evaluated for a
     # trade (the backtest ranked every stock in the universe, not just the top of the board)

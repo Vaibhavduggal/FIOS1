@@ -40,7 +40,10 @@ export function SignalFeed({ events, selectedId, onSelect, newIds }: {
               <span className="w-1 self-stretch rounded" style={{ background: dirColor(bias) }} />
               <Pill color={CATEGORY_COLOR[e.category] || "#6b7080"}>{e.category}</Pill>
               <span className="text-[11px] font-semibold text-fg truncate">{e.label}</span>
-              <span className="ml-auto text-[10px] font-mono text-fg-dim shrink-0">{ago(e.last_seen)}</span>
+              <span className="ml-auto text-[10px] font-mono text-fg-dim shrink-0"
+                title={`Story first reported ${ago(e.first_seen)} ago; newest of its ${e.n_items} reports ${ago(e.last_seen)} ago. The headline is the story's lead report, not the newest one.`}>
+                {ago(e.first_seen)} old · new report {ago(e.last_seen)}
+              </span>
             </div>
             <div className="text-[11px] text-fg-muted leading-snug line-clamp-2 pl-3">{e.title}</div>
             <div className="flex items-center gap-2 mt-1.5 pl-3 flex-wrap">

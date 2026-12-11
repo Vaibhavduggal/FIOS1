@@ -370,6 +370,12 @@ export type Decision = { state: "trade" | "late_ok" | "late_small" | "too_late" 
 export type Order = { ticker: string; side: string; qty: number; price: number; value: number; stop_pct?: number;
   stop_price?: number; max_loss_rs?: number; skip?: string };
 export const getPlaybook = () => fetchApi<Playbook>("/api/signals/playbook");
+export type Learning = { live_days: number; seed_days: number; how: string;
+  today?: { date: string; candidates: number; post_lock: number; recorded_at?: string; rebuilt?: boolean } | null;
+  groups: Record<string, { n: number; avg_pct: number; win: number }>;
+  rule?: { month: string; rule: { min_net: number; k: number; vix: number | null; ngap: number | null; trend: number | null };
+    past_t: number; days: number; live_days: number; seed_days: number; avg_day_pct?: number; picked_at?: string } | null };
+export const getLearning = () => fetchApi<Learning>("/api/signals/learning");
 
 export type Physical = {
   layers: {

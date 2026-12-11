@@ -28,6 +28,9 @@ _PATH = Path(__file__).with_name("data") / "rules.json"
 _cache: dict | None = None
 
 
+_learned: dict | None = None
+
+
 def config() -> dict:
     global _cache
     if _cache is None:
@@ -35,7 +38,26 @@ def config() -> dict:
             _cache = json.loads(_PATH.read_text())
         except Exception:  # noqa: BLE001
             _cache = {}
+        if _learned:
+            _overlay(_cache, _learned)
     return _cache
+
+
+def _overlay(cfg: dict, lr: dict) -> None:
+    c = (cfg.get("calls") or {}).get("SELL 1D")
+    if not c:
+        return
+    c["rule"] = {**c.get("rule", {}), "min_net": lr["min_net"], "vix": lr["vix"], "ngap": lr["ngap"],
+                 "tr5_max": lr["tr5_max"]}
+    c["rank"] = {**(c.get("rank") or {"by": "velocity"}), "top": lr["top"]}
+    c["learned"] = lr
+
+
+def set_learned(lr: dict | None) -> None:
+    """Use this month's re-picked SELL 1D rule (app.signals.pool) in place of the shipped one."""
+    global _learned, _cache
+    if lr != _learned:
+        _learned, _cache = lr, None
 
 
 def call_type(action: str, horizon: int) -> str | None:
@@ -78,6 +100,9 @@ def check(action: str, horizon: int, f: dict) -> dict:
     if r.get("ngap") is not None and f.get("nifty_gap") is not None and side * f["nifty_gap"] < -r["ngap"]:
         blocked.append(f"Nifty opened {f['nifty_gap'] * 100:+.2f}% (shorts lost on gap-up days; limit "
                        f"{r['ngap'] * 100:+.1f}%)" if side < 0 else f"Nifty opened {f['nifty_gap'] * 100:+.2f}% against the trade")
+    if r.get("tr5_max") is not None and f.get("nifty_tr5") is not None and f["nifty_tr5"] > r["tr5_max"]:
+        blocked.append(f"Nifty up {f['nifty_tr5'] * 100:+.1f}% over 5 days (this month's rule skips above "
+                       f"{r['tr5_max'] * 100:+.1f}%)")
     if r.get("trend") and f.get("nifty_tr5") is not None and (f["nifty_tr5"] > 0) != (side > 0):
         blocked.append("against the Nifty's 5-day trend")
     if r.get("jev_trade") is not None:

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { actionColor, getPlaybook, notify, GREEN, RED, AMBER, pct, type Playbook, type PlaybookCall } from "@/lib/signals";
+import { actionColor, getLearning, getPlaybook, notify, GREEN, RED, AMBER, pct, type Learning, type Playbook, type PlaybookCall } from "@/lib/signals";
 import { Panel } from "./ui";
 import { MoneyPlan } from "./moneyplan";
 import { LiveTrades } from "./livetrades";
@@ -86,6 +86,7 @@ export function PlaybookPanel({ onOpen }: { onOpen: (ticker: string, horizon: nu
             {pb.rules_period && <span>rules tested {pb.rules_period[0]} → {pb.rules_period[1]}</span>}
           </div>
           {pb.decision && <DecisionBanner d={pb.decision} />}
+          <LearningBox />
           <LiveTrades marketOpen={!!pb.market?.open} />
           <MoneyPlan trades={pb.trades.filter((t) => t.horizon_days === 1).map((t) => ({ ticker: t.ticker, price: t.price }))} />
           <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-[0.12em] text-fg-muted">
@@ -171,6 +172,47 @@ function DecisionBanner({ d }: { d: NonNullable<Playbook["decision"]> }) {
         </div>
       )}
       {d.final && d.locked_at && <div className="text-[9px] text-fg-dim mt-1">List locked at {d.locked_at} IST. News after that does not change today&apos;s trades.</div>}
+    </div>
+  );
+}
+
+
+function LearningBox() {
+  const [l, setL] = useState<Learning | null>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const load = () => getLearning().then(setL).catch(() => {});
+    load(); const t = setInterval(load, 600_000); return () => clearInterval(t);
+  }, []);
+  if (!l) return null;
+  const r = l.rule;
+  const lim = (v: number | null | undefined, f: (x: number) => string) => (v == null ? "off" : f(v));
+  return (
+    <div className="mx-3 mb-2 px-2 py-1.5 rounded text-[10px] border border-[#23283a]">
+      <button className="w-full text-left text-fg-muted" onClick={() => setOpen(!open)}>
+        🧠 Learning: {l.live_days} live day{l.live_days === 1 ? "" : "s"} scored + {l.seed_days} backtest days
+        {r && <> · {r.month} rule: signal ≥ {r.rule.min_net}, top {Math.min(r.rule.k, 5)}, VIX ≤ {lim(r.rule.vix, (x) => `${Math.round(x * 100)}th pct`)}, Nifty gap ≤ {lim(r.rule.ngap, (x) => `+${(x * 100).toFixed(1)}%`)}</>}
+        <span className="float-right">{open ? "▲" : "▼"}</span>
+      </button>
+      {open && (
+        <div className="mt-1 text-fg-dim">
+          <div>{l.how} The rule changes at most once a month, never on one day&apos;s result.</div>
+          {l.today && <div className="mt-0.5 text-fg-muted">Today: {l.today.candidates} SELL candidates noted at the lock{l.today.rebuilt ? " (rebuilt as of 08:45)" : ""}, {l.today.post_lock} more from news after the lock. All scored after the close.</div>}
+          {r && <div className="mt-0.5">Picked {r.picked_at} on {r.days} days (t {r.past_t}, {r.avg_day_pct != null ? `${r.avg_day_pct > 0 ? "+" : ""}${r.avg_day_pct}%/day` : ""}).</div>}
+          {Object.keys(l.groups).length === 0 ? <div className="mt-0.5">No live day scored yet: the first scores land after the close.</div> : (
+            <table className="mt-1 font-mono w-full">
+              <thead><tr className="text-fg-muted"><td>Candidates (short, after costs)</td><td className="text-right">n</td><td className="text-right">avg</td><td className="text-right">win</td></tr></thead>
+              <tbody>
+                {Object.entries(l.groups).map(([g, v]) => (
+                  <tr key={g}><td className="truncate max-w-[220px]">{g}</td><td className="text-right">{v.n}</td>
+                    <td className="text-right" style={{ color: v.avg_pct > 0 ? GREEN : RED }}>{pct(v.avg_pct)}</td>
+                    <td className="text-right">{Math.round(v.win * 100)}%</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
     </div>
   );
 }

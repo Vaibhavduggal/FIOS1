@@ -103,3 +103,66 @@ def test_today_decision_follows_the_clock():
             {"horizon_days": 1, "action": "SELL", "blocked_by": ["India VIX in its top third (x)"]}]},
         {"state": "final", "orders": []}, datetime(2026, 12, 11, 8, 50, tzinfo=ist))
     assert none["state"] == "no_trade" and none["detail"].startswith("India VIX")
+
+
+def test_pool_repick_reproduces_the_walk_forward():
+    """The live monthly re-pick is the walk-forward process: same picks, same out-of-sample record."""
+    from app.signals import pool
+    days = pool.seed()["days"]
+    assert len(days) > 200
+    dec = pool.pick(days, "2026-12")
+    assert dec["rule"] == {"min_net": 0.3, "k": 99, "vix": 0.66, "ngap": 0.003, "trend": None}
+    assert pool.as_rule(dec)["top"] == 5  # the account trades at most 5
+    oos = []
+    for m in sorted({d[:7] for d in days if d[:7] >= "2026-03"}):
+        r = pool.pick(days, m)["rule"]
+        oos += [pool.day_return(days[d], r) for d in sorted(days) if d[:7] == m]
+    assert abs(sum(oos) / len(oos) * 100 - 0.076) < 0.001 and round(pool.tstat(oos), 2) == 2.01
+
+
+def test_learned_rule_overlays_the_shipped_rule():
+    from app.signals import rules
+    try:
+        rules.set_learned({"min_net": 0.5, "vix": 0.5, "ngap": 0.0, "tr5_max": 0.01, "top": 3})
+        c = rules.config()["calls"]["SELL 1D"]
+        assert c["rule"]["min_net"] == 0.5 and c["rank"]["top"] == 3
+        chk = rules.check("SELL", 1, {"net": -0.6, "vix_pct": 0.4, "nifty_tr5": 0.02})
+        assert not chk["tradable"] and any("5 days" in b for b in chk["blocked_by"])
+        assert rules.check("SELL", 1, {"net": -0.4, "vix_pct": 0.4})["blocked_by"][0].startswith("signal 0.40")
+    finally:
+        rules.set_learned(None)
+    assert rules.config()["calls"]["SELL 1D"]["rule"]["min_net"] == 0.3
+
+
+async def test_pool_records_settles_and_learns(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from app.signals import ledger, market, pool
+    monkeypatch.setattr(ledger, "LOCAL_DIR", tmp_path)
+    monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
+    pool._mem.clear(); pool._rule.clear(); pool._rule_miss.clear(); pool._last_post.clear()
+    ist = timezone(timedelta(hours=5, minutes=30))
+
+    def call(t, net, vel, price, tradable=True, why=None):
+        return {"ticker": t, "horizon_days": 1, "action": "SELL", "signal": {"net": net}, "price": price,
+                "features": {"velocity": vel}, "tradable": tradable, "blocked_by": [why] if why else []}
+    pb = {"context": {"vix_pct": 0.4, "nifty_tr5": 0.0}, "market": {"open": False},
+          "all_calls": [call("SBIN", -0.5, 9, 1000), call("TCS", -0.4, 3, 3000, False, "ranked #6 by news velocity")]}
+    await pool.observe(pb, now=datetime(2026, 12, 14, 8, 50, tzinfo=ist))
+    later = {**pb, "market": {"open": True}, "all_calls": pb["all_calls"] + [call("ITC", -0.6, 5, 400)]}
+    await pool.observe(later, now=datetime(2026, 12, 14, 11, 0, tzinfo=ist))
+    rec = pool._mem["2026-12-14"]
+    assert [c["t"] for c in rec["cands"]] == ["SBIN", "TCS"] and rec["post"][0]["t"] == "ITC"
+
+    async def ohlc(sym, rng="3mo"):
+        if sym == "^NSEI":
+            return {"2026-12-11": [1, 1, 1, 100.0], "2026-12-14": [100.2, 1, 1, 100.0], "2026-12-15": [1, 1, 1, 1]}
+        px = {"SBIN.NS": [1000, 0, 0, 990], "TCS.NS": [3000, 0, 0, 3030], "ITC.NS": [404, 0, 0, 398]}[sym]
+        return {"2026-12-14": px}
+    monkeypatch.setattr(market, "daily_ohlc", ohlc)
+    assert await pool.settle(datetime(2026, 12, 15, 8, 0, tzinfo=ist)) == 1
+    rec = pool._mem["2026-12-14"]
+    assert rec["ngap"] == 0.002 and rec["cands"][0]["r_oc"] == -0.01 and rec["post"][0]["r_rc"] == -0.005
+    s = await pool.summary()
+    assert s["live_days"] == 1 and s["groups"]["traded"]["n"] == 1 and "post-lock news" in s["groups"]
+    lr = await pool.learned(datetime(2027, 1, 4, 8, 0, tzinfo=ist))
+    assert lr["live_days"] == 1 and lr["rule"]["min_net"] in (0.3, 0.5)
