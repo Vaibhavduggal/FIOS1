@@ -111,6 +111,16 @@ Both show how thin the edge is: small wording changes move the out-of-sample res
 - **Your broker is the truth**: FIOS's equity is the paper result of the locked list at the official open.
   If you skip a trade, fill at a different price or add money, set `FIOS_CAPITAL` to your real balance and
   `FIOS_CAPITAL_SINCE` to that day's date (YYYY-MM-DD): only results after it are added, so nothing counts twice.
+- **No Jev, no trade**: the backtest's edge comes from Jev's headline weights (without them the system's trades
+  are a coin flip, t 0.27, worst day -6% vs -1.5%; `scripts/bt_no_jev.py`). If Jev is off or has judged under
+  80% of the key headlines, FIOS shows no trades and says why; such days stay out of the learning pool. The
+  status page shows "key headlines now X/Y".
+- **Broker charges**: the plan shows each order's real charges. The backtest charges 0.136% a round trip; a
+  broker charging 0.03% capped at Rs 20 an order costs 0.106%. A flat Rs 20 an order costs ~0.6% on FIOS's
+  ~Rs 8,500 trades and wipes out the edge: FIOS warns above 0.186%. Set your plan in Vercel with
+  `FIOS_BROKERAGE_PCT` / `FIOS_BROKERAGE_CAP` (defaults 0.03 and 20). Place orders in the 09:00-09:08 pre-open
+  auction (fills at the official open the backtest uses; checked against NSE's own prices, exact match) and
+  square off at 15:15 (costs ~0.05% vs the close on average; `scripts/bt_execution.py`).
 
 ## Are the forecasts honest? (`scripts/audit_models.py`, `reports/audit_models.json`)
 
