@@ -1,0 +1,367 @@
+{
+ "F3_top5_fear": {
+  "trades": 25,
+  "gross_avg_pct": 0.899,
+  "cost_avg_pct": 0.624,
+  "net_avg_pct": 0.275,
+  "t": 0.54,
+  "win_rate": 0.52,
+  "worst_pct": -4.2,
+  "halves_net_avg_pct": [
+   -0.643,
+   1.122
+  ],
+  "final_rs": 15934,
+  "max_dd_pct": 12.4,
+  "rs_by_month_simple": {
+   "2026-02": 223,
+   "2026-03": -971,
+   "2026-04": 247,
+   "2026-05": -656,
+   "2026-06": 486,
+   "2026-07": 99,
+   "2026-09": -420,
+   "2026-10": 1289,
+   "2026-11": 290,
+   "2026-12": 443
+  },
+  "selection_p_vs_random_stocks": 0.1089,
+  "random_stocks_gross_avg_pct": 0.173,
+  "trades_list": [
+   [
+    "2026-02-23",
+    1.49,
+    [
+     "OIL"
+    ]
+   ],
+   [
+    "2026-03-02",
+    3.65,
+    [
+     "SUNPHARMA",
+     "DRREDDY"
+    ]
+   ],
+   [
+    "2026-03-10",
+    -1.88,
+    [
+     "DRREDDY",
+     "CIPLA",
+     "LUPIN"
+    ]
+   ],
+   [
+    "2026-03-17",
+    -4.2,
+    [
+     "SUNPHARMA",
+     "DRREDDY",
+     "CIPLA",
+     "ZYDUSLIFE"
+    ]
+   ],
+   [
+    "2026-03-24",
+    -4.06,
+    [
+     "SUNPHARMA",
+     "DRREDDY",
+     "CIPLA"
+    ]
+   ],
+   [
+    "2026-04-06",
+    -0.42,
+    [
+     "ONGC",
+     "OIL",
+     "SUNPHARMA",
+     "CIPLA",
+     "LUPIN"
+    ]
+   ],
+   [
+    "2026-04-21",
+    3.84,
+    [
+     "SUNPHARMA",
+     "DRREDDY",
+     "CIPLA",
+     "AUROPHARMA",
+     "ZYDUSLIFE"
+    ]
+   ],
+   [
+    "2026-04-28",
+    -1.78,
+    [
+     "ZYDUSLIFE"
+    ]
+   ],
+   [
+    "2026-05-06",
+    -1.34,
+    [
+     "DRREDDY"
+    ]
+   ],
+   [
+    "2026-05-14",
+    2.57,
+    [
+     "LUPIN",
+     "DRREDDY"
+    ]
+   ],
+   [
+    "2026-05-21",
+    -1.47,
+    [
+     "VOLTAS",
+     "DRREDDY",
+     "CIPLA",
+     "GLENMARK"
+    ]
+   ],
+   [
+    "2026-05-29",
+    -4.14,
+    [
+     "BIOCON"
+    ]
+   ],
+   [
+    "2026-06-08",
+    0.91,
+    [
+     "SUNPHARMA",
+     "AUROPHARMA",
+     "ZYDUSLIFE",
+     "GLENMARK",
+     "BIOCON"
+    ]
+   ],
+   [
+    "2026-06-16",
+    0.34,
+    [
+     "BIOCON"
+    ]
+   ],
+   [
+    "2026-06-30",
+    1.99,
+    [
+     "AUROPHARMA",
+     "BIOCON",
+     "BHARATFORG",
+     "BDL",
+     "DATAPATTNS"
+    ]
+   ],
+   [
+    "2026-07-09",
+    0.66,
+    [
+     "SUNPHARMA",
+     "CIPLA",
+     "AUROPHARMA",
+     "ZYDUSLIFE",
+     "GLENMARK"
+    ]
+   ],
+   [
+    "2026-09-29",
+    -2.8,
+    [
+     "SUNPHARMA",
+     "CIPLA",
+     "AUROPHARMA",
+     "GLENMARK",
+     "ONGC"
+    ]
+   ],
+   [
+    "2026-10-08",
+    2.36,
+    [
+     "HCLTECH",
+     "COFORGE",
+     "ONGC",
+     "SUNPHARMA",
+     "CIPLA"
+    ]
+   ],
+   [
+    "2026-10-15",
+    -0.46,
+    [
+     "SUNPHARMA",
+     "DRREDDY",
+     "LUPIN",
+     "ZYDUSLIFE",
+     "GLENMARK"
+    ]
+   ],
+   [
+    "2026-10-23",
+    4.0,
+    [
+     "ONGC",
+     "DRREDDY",
+     "LUPIN",
+     "GLENMARK"
+    ]
+   ],
+   [
+    "2026-10-30",
+    2.69,
+    [
+     "CIPLA"
+    ]
+   ],
+   [
+    "2026-11-06",
+    3.64,
+    [
+     "GESHIP"
+    ]
+   ],
+   [
+    "2026-11-17",
+    -0.55,
+    [
+     "SUNPHARMA",
+     "DRREDDY",
+     "AUROPHARMA"
+    ]
+   ],
+   [
+    "2026-11-26",
+    -1.16,
+    [
+     "ONGC"
+    ]
+   ],
+   [
+    "2026-12-03",
+    2.96,
+    [
+     "SUNPHARMA",
+     "DRREDDY",
+     "CIPLA",
+     "AUROPHARMA",
+     "GLENMARK"
+    ]
+   ]
+  ]
+ },
+ "info_top1_fear": {
+  "trades": 25,
+  "gross_avg_pct": 1.011,
+  "cost_avg_pct": 0.399,
+  "net_avg_pct": 0.612,
+  "t": 0.93,
+  "win_rate": 0.52,
+  "worst_pct": -4.14,
+  "halves_net_avg_pct": [
+   -0.537,
+   1.672
+  ],
+  "final_rs": 17246,
+  "max_dd_pct": 12.6,
+  "rs_by_month_simple": {
+   "2026-02": 223,
+   "2026-03": -224,
+   "2026-04": 168,
+   "2026-05": -1133,
+   "2026-06": 581,
+   "2026-07": 429,
+   "2026-09": -463,
+   "2026-10": 2218,
+   "2026-11": 271,
+   "2026-12": 225
+  }
+ },
+ "info_top2_fear": {
+  "trades": 25,
+  "gross_avg_pct": 1.113,
+  "cost_avg_pct": 0.471,
+  "net_avg_pct": 0.642,
+  "t": 1.04,
+  "win_rate": 0.56,
+  "worst_pct": -4.14,
+  "halves_net_avg_pct": [
+   -0.52,
+   1.714
+  ],
+  "final_rs": 17397,
+  "max_dd_pct": 11.2,
+  "rs_by_month_simple": {
+   "2026-02": 223,
+   "2026-03": -717,
+   "2026-04": 326,
+   "2026-05": -767,
+   "2026-06": 482,
+   "2026-07": 211,
+   "2026-09": -546,
+   "2026-10": 2425,
+   "2026-11": 292,
+   "2026-12": 477
+  }
+ },
+ "info_top3_fear": {
+  "trades": 25,
+  "gross_avg_pct": 0.961,
+  "cost_avg_pct": 0.535,
+  "net_avg_pct": 0.426,
+  "t": 0.75,
+  "win_rate": 0.56,
+  "worst_pct": -4.14,
+  "halves_net_avg_pct": [
+   -0.584,
+   1.359
+  ],
+  "final_rs": 16515,
+  "max_dd_pct": 11.9,
+  "rs_by_month_simple": {
+   "2026-02": 223,
+   "2026-03": -937,
+   "2026-04": 319,
+   "2026-05": -656,
+   "2026-06": 428,
+   "2026-07": 84,
+   "2026-09": -418,
+   "2026-10": 1818,
+   "2026-11": 290,
+   "2026-12": 448
+  }
+ },
+ "info_top5_calm_days": {
+  "trades": 25,
+  "gross_avg_pct": 0.125,
+  "cost_avg_pct": 0.569,
+  "net_avg_pct": -0.444,
+  "t": -0.98,
+  "win_rate": 0.28,
+  "worst_pct": -3.54,
+  "halves_net_avg_pct": [
+   -0.131,
+   -0.733
+  ],
+  "final_rs": 13335,
+  "max_dd_pct": 11.1,
+  "rs_by_month_simple": {
+   "2025-12": -525,
+   "2026-01": -820,
+   "2026-02": -211,
+   "2026-06": 1320,
+   "2026-07": -971,
+   "2026-08": 50,
+   "2026-09": -190,
+   "2026-12": -319
+  }
+ }
+}

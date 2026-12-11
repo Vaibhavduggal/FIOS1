@@ -1,0 +1,67 @@
+{
+ "as_live": {
+  "end_rs": 22008,
+  "return_pct": 46.7,
+  "max_drawdown_pct": 8.0,
+  "trades": 198,
+  "win_rate": 0.581,
+  "worst_day_rs": -645,
+  "charges_rs": 2589,
+  "months_rs": {
+   "2026-06": 1409,
+   "2026-07": 395,
+   "2026-08": 2944,
+   "2026-09": 1699,
+   "2026-12": 561
+  }
+ },
+ "missed_days_15pct": {
+  "runs": 500,
+  "median_end_rs": 20824,
+  "p5_end_rs": 18262,
+  "p95_end_rs": 22731,
+  "worst_end_rs": 16508,
+  "share_losing_money": 0.0,
+  "median_max_dd_pct": 7.4
+ },
+ "worse_fills": {
+  "end_rs": 19574,
+  "return_pct": 30.5,
+  "max_drawdown_pct": 6.0,
+  "trades": 191,
+  "win_rate": 0.539,
+  "worst_day_rs": -648,
+  "charges_rs": 2370,
+  "months_rs": {
+   "2026-06": 1227,
+   "2026-07": 350,
+   "2026-08": 1804,
+   "2026-09": 923,
+   "2026-12": 270
+  }
+ },
+ "worse_fills_and_missed_days": {
+  "runs": 500,
+  "median_end_rs": 18476,
+  "p5_end_rs": 16327,
+  "p95_end_rs": 20188,
+  "worst_end_rs": 14727,
+  "share_losing_money": 0.002,
+  "median_max_dd_pct": 6.9
+ },
+ "no_jev_worst_case_hindsight": {
+  "end_rs": 14483,
+  "return_pct": -3.4,
+  "max_drawdown_pct": 11.6,
+  "trades": 129,
+  "win_rate": 0.496,
+  "worst_day_rs": -1752,
+  "charges_rs": 1309,
+  "months_rs": {
+   "2026-06": -272,
+   "2026-07": -846,
+   "2026-08": 898,
+   "2026-09": -297
+  }
+ }
+}
