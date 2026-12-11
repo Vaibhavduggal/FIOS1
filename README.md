@@ -65,6 +65,13 @@ live day scored since, the same process as `scripts/bt_walkforward.py` (reproduc
 `scripts/build_pool_seed.py`: +0.076%/day out of sample, t 2.01; capped at 5 stocks +0.088%, t 2.27). Ranking
 by signal strength or strength x velocity instead of news velocity was tested and lost with a 5-stock cap.
 
+**Two "fixes" to the news detector were tested and rejected** (`reports/bt_detector_fixes.json`). (1) Making
+the tariff story require the US in the headline, so India-UK whisky or India-EU duty stories stop counting:
+the 330 SELL candidates it removed had made +0.285% a short (t 2.59), and the 251 it added lost; walk-forward
+fell to +0.069%/day (t 1.69). Tariff news about India hit exporters whoever imposed the duty. (2) Reading
+"hits 3-month high / lowest since" as direction words: +0.039%/day (t 1.08). The detector stays as tested.
+Both show how thin the edge is: small wording changes move the out-of-sample result by half.
+
 ## Are the forecasts honest? (`scripts/audit_models.py`, `reports/audit_models.json`)
 
 Checked against what really happened over the past year:
@@ -93,3 +100,11 @@ backend/api/index.py   Vercel serverless entry (same API)
 backend/scripts/       backtests and the trader simulation
 frontend/              Next.js dashboard
 ```
+
+**The India map** (`frontend/src/app/components/map/`) is the dashboard's default view: India's official
+outline (datameet) and its neighbours (Natural Earth) as SVG, built by `frontend/scripts/build_india_geo.py`.
+Each live story starts where it happens (or at the map's edge when that is off-screen, e.g. the US Fed) and
+flows to the head-office cities of the stocks it moves: green lifts them, red hits them, the moving dot
+shows the direction. Sea lanes, chokepoints, pipelines, ports and refineries light up when a live story is
+about them. Routes are approximate and FIOS does not measure flow on them. 1h-48h windows, zoom, pan,
+layers, and a 3D globe toggle.

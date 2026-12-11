@@ -1,0 +1,65 @@
+{
+ "baseline": {
+  "walkforward_avg_day_pct": 0.076,
+  "t": 2.01,
+  "capped5": {
+   "avg_day_pct": 0.088,
+   "t": 2.27
+  },
+  "shipped_rule_year": {
+   "avg_day_pct": 0.162,
+   "t": 3.61
+  },
+  "candidates": 1698
+ },
+ "tariff_needs_us": {
+  "walkforward_avg_day_pct": 0.069,
+  "t": 1.69,
+  "capped5": {
+   "avg_day_pct": 0.072,
+   "t": 1.75
+  },
+  "shipped_rule_year": {
+   "avg_day_pct": 0.14,
+   "t": 2.95
+  },
+  "candidates": 1619,
+  "removed": {
+   "n": 330,
+   "avg_short_return_pct": 0.285,
+   "t": 2.59
+  },
+  "added": {
+   "n": 251,
+   "avg_short_return_pct": -0.178,
+   "t": -1.28
+  }
+ },
+ "high_low_words": {
+  "walkforward_avg_day_pct": 0.039,
+  "t": 1.08,
+  "capped5": {
+   "avg_day_pct": 0.05,
+   "t": 1.34
+  },
+  "shipped_rule_year": {
+   "avg_day_pct": 0.151,
+   "t": 3.5
+  },
+  "candidates": 1682
+ },
+ "both": {
+  "walkforward_avg_day_pct": 0.069,
+  "t": 1.69,
+  "capped5": {
+   "avg_day_pct": 0.072,
+   "t": 1.75
+  },
+  "shipped_rule_year": {
+   "avg_day_pct": 0.14,
+   "t": 2.95
+  }
+ },
+ "decision": "rejected both; detector unchanged",
+ "method": "scripts/bt_run.py jevsoft on the 250-day cache, then scripts/build_pool_seed.py walkforward (Mar-Dec 2026)"
+}

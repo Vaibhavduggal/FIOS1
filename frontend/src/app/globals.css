@@ -130,3 +130,9 @@
   table.dense th, table.dense td { padding: 3px 6px; color: inherit; }
   table.dense tbody tr { border-color: #171a25; }
 }
+
+/* FIOS India map */
+@keyframes fios-dash { to { stroke-dashoffset: var(--dash, -20px); } }
+@keyframes fios-ping { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+.fios-ping { transform-box: fill-box; transform-origin: center; animation: fios-ping 2.2s ease-out infinite; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .fios-ping { animation: none; opacity: 0; } }

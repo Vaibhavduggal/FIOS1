@@ -13,6 +13,7 @@ import { CommoditiesPanel } from "@/app/components/monitor/commodities";
 import { StatusDot } from "@/app/components/monitor/ui";
 
 const MonitorGlobe = dynamic(() => import("@/app/components/MonitorGlobe"), { ssr: false });
+const IndiaMap = dynamic(() => import("@/app/components/map/IndiaMap"), { ssr: false });
 
 const POLL_MS = 20000;
 const EMPTY: Snapshot = { generated_at: null, status: "connecting", events: [], board: [] };
@@ -24,6 +25,7 @@ export default function MonitorPage() {
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [layers, setLayers] = useState<Layers>({ signals: true, conflicts: true, news: false, arcs: true });
+  const [globe, setGlobe] = useState(false);
   const [clock, setClock] = useState("");
   const [newIds, setNewIds] = useState<Set<string>>(new Set());
   const [refreshing, setRefreshing] = useState(false);
@@ -179,36 +181,42 @@ export default function MonitorPage() {
       <main className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden p-1.5 grid gap-1.5 grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,58fr)_minmax(0,42fr)]">
         {/* Map */}
         <section className="relative lg:col-span-5 min-h-[360px] bg-[#05060a] border border-[#1f2230] rounded-md overflow-hidden">
+          {!globe ? (
+            <IndiaMap events={snap.events} conflicts={snap.conflicts || []} headlines={headlines} board={boardLive}
+                      selectedId={selectedId} onSelect={setSelectedId} onGlobe={() => setGlobe(true)} />
+          ) : (<>
           <MonitorGlobe
-            events={snap.events}
-            conflicts={snap.conflicts || []}
-            headlines={snap.headlines || []}
-            layers={layers}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
-          />
-          <div className="absolute top-2 left-2 flex flex-col gap-1 bg-[#0b0d14cc] border border-[#1f2230] rounded p-2 backdrop-blur">
-            <div className="text-[9px] uppercase tracking-[0.14em] text-fg-dim mb-0.5">Layers</div>
-            {([
-              ["signals", "Market signals", "#22c55e"],
-              ["conflicts", `GDELT conflict (${snap.conflicts?.length || 0})`, "#f97316"],
-              ["news", "Geo-tagged news", "#38bdf8"],
-              ["arcs", "Impact arcs → India", "#a78bfa"],
-            ] as const).map(([k, label, c]) => (
-              <label key={k} className="flex items-center gap-1.5 text-[10px] text-fg-muted cursor-pointer select-none">
-                <input type="checkbox" checked={layers[k]} onChange={(e) => setLayers({ ...layers, [k]: e.target.checked })} className="!p-0 w-3 h-3" />
-                <span className="w-2 h-2 rounded-full" style={{ background: c }} />{label}
-              </label>
-            ))}
-          </div>
-          <div className="absolute bottom-2 left-2 text-[9px] font-mono text-fg-dim bg-[#0b0d14cc] rounded px-2 py-1">
-            <span className="text-accent-green">●</span> bullish for India&nbsp;&nbsp;<span className="text-accent-red">●</span> bearish&nbsp;&nbsp;size = intensity
-          </div>
-          {snap.counts && (
-            <div className="absolute top-2 right-2 text-[9px] font-mono text-fg-dim bg-[#0b0d14cc] rounded px-2 py-1 text-right">
-              {snap.counts.items_36h} market-relevant reports (36h)<br />{snap.counts.drivers} drivers monitored
+              events={snap.events}
+              conflicts={snap.conflicts || []}
+              headlines={snap.headlines || []}
+              layers={layers}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+            />
+            <div className="absolute top-2 left-2 flex flex-col gap-1 bg-[#0b0d14cc] border border-[#1f2230] rounded p-2 backdrop-blur">
+              <div className="text-[9px] uppercase tracking-[0.14em] text-fg-dim mb-0.5">Layers</div>
+              {([
+                ["signals", "Market signals", "#22c55e"],
+                ["conflicts", `GDELT conflict (${snap.conflicts?.length || 0})`, "#f97316"],
+                ["news", "Geo-tagged news", "#38bdf8"],
+                ["arcs", "Impact arcs → India", "#a78bfa"],
+              ] as const).map(([k, label, c]) => (
+                <label key={k} className="flex items-center gap-1.5 text-[10px] text-fg-muted cursor-pointer select-none">
+                  <input type="checkbox" checked={layers[k]} onChange={(e) => setLayers({ ...layers, [k]: e.target.checked })} className="!p-0 w-3 h-3" />
+                  <span className="w-2 h-2 rounded-full" style={{ background: c }} />{label}
+                </label>
+              ))}
             </div>
-          )}
+            <div className="absolute bottom-2 left-2 text-[9px] font-mono text-fg-dim bg-[#0b0d14cc] rounded px-2 py-1">
+              <span className="text-accent-green">●</span> bullish for India&nbsp;&nbsp;<span className="text-accent-red">●</span> bearish&nbsp;&nbsp;size = intensity
+            </div>
+            {snap.counts && (
+              <div className="absolute top-2 right-2 text-[9px] font-mono text-fg-dim bg-[#0b0d14cc] rounded px-2 py-1 text-right">
+                {snap.counts.items_36h} market-relevant reports (36h)<br />{snap.counts.drivers} drivers monitored
+              </div>
+            )}
+          <button onClick={() => setGlobe(false)} className="absolute bottom-2 right-2 bg-[#0b0d14e6] border border-[#1f2230] rounded px-2 py-0.5 text-[10px] font-mono text-fg-muted hover:text-fg">← India map (2D)</button>
+          </>)}
         </section>
 
         {/* Feed / detail */}

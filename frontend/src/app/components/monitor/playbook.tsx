@@ -31,8 +31,9 @@ function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: numb
         <span className="text-[10px] text-fg-dim truncate">{c.name}</span>
         <span className="ml-auto text-[9px] font-mono text-fg-muted">{c.horizon_days === 1 ? "INTRADAY" : `${c.horizon_days}-DAY`}</span>
       </div>
-      <div className="mt-1 grid grid-cols-4 gap-2 text-[10px] font-mono">
+      <div className="mt-1 grid grid-cols-5 gap-2 text-[10px] font-mono">
         <div><div className="text-fg-dim text-[8px]">ENTRY</div>{c.horizon_days === 1 ? "at open" : `~${c.plan.entry}`}</div>
+        <div title="The tested rule has no profit target: hold to the exit time (early exits earned less in testing)"><div className="text-fg-dim text-[8px]">EXIT</div>{c.horizon_days === 1 ? "15:15" : `day ${c.horizon_days}`}</div>
         <div><div className="text-fg-dim text-[8px]">STOP</div><span style={{ color: RED }}>{long ? "−" : "+"}{c.plan.stop_pct}%</span></div>
         <div title="Chance the disaster stop is touched during the day (calibrated on the past year)"><div className="text-fg-dim text-[8px]">STOP ODDS</div>{Math.max(1, Math.round((c.plan.p_stop || 0) * 100))}%</div>
         <div title="Calibrated chance the stock closes in the trade's direction"><div className="text-fg-dim text-[8px]">{long ? "ODDS UP" : "ODDS DOWN"}</div>{Math.round((long ? c.p_up : 1 - c.p_up) * 100)}%</div>
@@ -43,7 +44,7 @@ function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: numb
             <span className="text-fg">{c.order.side} {c.order.qty} sh</span>
             <span className="text-fg-dim"> ≈ ₹{c.order.value.toLocaleString("en-IN")} · MIS · SL-M </span>
             <span style={{ color: RED }}>₹{c.order.stop_price}</span>
-            <span className="text-fg-dim"> (max loss ₹{c.order.max_loss_rs})</span>
+            <span className="text-fg-dim"> ({c.order.stop_pct != null && <>= your fill {c.order.side === "SELL" ? "+" : "−"}{c.order.stop_pct}% · </>}max loss ₹{c.order.max_loss_rs})</span>
           </div>)}
       <div className="mt-1 flex flex-wrap gap-x-3 text-[9px] text-fg-dim">
         <Record r={c.record} />
@@ -166,7 +167,7 @@ function DecisionBanner({ d }: { d: NonNullable<Playbook["decision"]> }) {
         <div className={`mt-1.5 text-[11px] font-mono ${d.state === "too_late" || d.state === "closed" ? "opacity-60" : ""}`}>
           {d.orders.map((o) => (
             <div key={o.ticker}>
-              {o.side} {o.ticker} × {o.qty} @ ~₹{o.price} · SL-M stop ₹{o.stop_price} · max loss ₹{o.max_loss_rs}
+              {o.side} {o.ticker} × {o.qty} @ ~₹{o.price} · SL-M stop ₹{o.stop_price}{o.stop_pct != null && ` (fill ${o.side === "SELL" ? "+" : "−"}${o.stop_pct}%)`} · max loss ₹{o.max_loss_rs}
             </div>
           ))}
         </div>
