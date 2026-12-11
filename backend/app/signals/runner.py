@@ -260,8 +260,12 @@ class SignalRunner:
             for i in fresh:
                 self._seen.setdefault(i.url, stamp)
             m, s = self._ingest(fresh, "news")
-            live_feeds = sum(1 for v in feed_status.values() if isinstance(v, int))
-            self._mark("news", True, f"{len(items)} headlines ({live_feeds}/{len(feed_status)} direct feeds), "
+            # a feed counts as live only if it delivered something from the last 12 h (Moneycontrol's RSS
+            # answered "200 OK" for months while frozen in 2024)
+            live_feeds = sum(1 for v in feed_status.values() if isinstance(v, int) and v > 0)
+            quiet = [k for k, v in feed_status.items() if not (isinstance(v, int) and v > 0)]
+            self._mark("news", True, f"{len(items)} headlines ({live_feeds}/{len(feed_status)} direct feeds"
+                                     + (f"; silent: {', '.join(quiet)}" if quiet else "") + f"), "
                                      f"{len(fresh)} new, {m} market-relevant")
         except Exception as e:  # noqa: BLE001
             self._mark("news", False, str(e)[:200])
