@@ -262,7 +262,7 @@ export function StockRadar({ rows, onPick, onSimulate }: { rows: BoardRow[]; onP
 }
 
 // ───────────────────────── Live news ─────────────────────────
-export function NewsFeed({ items }: { items: Headline[] }) {
+export function NewsFeed({ items, checkedAt }: { items: Headline[]; checkedAt?: string | null }) {
   const [onlyRelevant, setOnlyRelevant] = useState(false);
   const sorted = [...items].sort((a, b) => (b.published || "").localeCompare(a.published || ""));
   const shown = onlyRelevant ? sorted.filter((h) => h.drivers.length) : sorted;
@@ -270,6 +270,7 @@ export function NewsFeed({ items }: { items: Headline[] }) {
     <Panel title="Live Wire" count={shown.length} live
       right={
         <label className="flex items-center gap-1 text-[9px] uppercase text-fg-dim cursor-pointer">
+          {checkedAt && <span className="normal-case mr-1" title="Publisher feeds are re-checked every 15 seconds">checked {ago(checkedAt)} ago</span>}
           <input type="checkbox" checked={onlyRelevant} onChange={(e) => setOnlyRelevant(e.target.checked)} className="!p-0 w-3 h-3" />
           market-moving
         </label>

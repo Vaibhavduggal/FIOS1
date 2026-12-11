@@ -348,3 +348,36 @@ def test_plan_snapshot_uses_only_news_before_the_lock(monkeypatch):
     assert any("crude" in d for d in drivers) and not any("rbi" in d for d in drivers)
     assert snap["board"] and all(b["price"] == 100.0 for b in snap["board"])  # yesterday's close, not live
     assert snap["market"]["open"] is False
+
+
+async def test_wire_feeds_fresh_news_into_the_engine(monkeypatch):
+    """The fast wire re-checks the feeds, ingests new headlines, and a market-moving one makes the
+    next snapshot request rebuild the indicators even though the snapshot is under 60 s old."""
+    import asyncio
+
+    from app.signals import sources as src
+    from app.signals.runner import SignalRunner
+    r = SignalRunner(Store(":memory:"))
+    feed = [_item("Brent crude oil jumps 6% as OPEC cuts output", "news")]
+
+    async def fake_feeds(*a, **k):
+        return list(feed), {"x": len(feed)}
+    monkeypatch.setattr(src, "fetch_direct_feeds", fake_feeds)
+    calls = []
+
+    async def fake_cycle(force=False):
+        calls.append(1)
+        r._dirty = False
+        r.snapshot = {"generated_at": datetime.now(timezone.utc).isoformat()}
+        return r.snapshot
+    monkeypatch.setattr(r, "cycle", fake_cycle)
+    r.snapshot = {"generated_at": (datetime.now(timezone.utc) - timedelta(seconds=20)).isoformat()}
+    w = await r.wire(every=0)
+    assert w["items"][0]["title"].startswith("Brent") and w["items"][0]["seen_at"] and r._dirty
+    await r.ensure_fresh(60)
+    assert calls == [1]  # rebuilt early because of the oil headline
+    await asyncio.sleep(0)
+    await r.ensure_fresh(60)
+    assert calls == [1]  # nothing new: no rebuild
+    w2 = await r.wire(every=0)
+    assert len(w2["items"]) == 1  # the same headline is not ingested twice

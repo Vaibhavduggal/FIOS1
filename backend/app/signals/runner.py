@@ -66,6 +66,10 @@ class SignalRunner:
         self._task: asyncio.Task | None = None
         self._lock = asyncio.Lock()
         self._refresh: asyncio.Future | None = None
+        self._wire_at = 0.0
+        self._wire_task: asyncio.Future | None = None
+        self._seen: dict[str, str] = {}  # headline url -> when FIOS first saw it
+        self._dirty = False  # market-relevant news arrived since the last indicator rebuild
         self.betas: dict = self.store.get("betas", {}) or {}
         self.macro_quotes: dict = {}
         self.index_quotes: dict = {}
@@ -127,8 +131,8 @@ class SignalRunner:
         hammered Google News into 429s and pushed requests past Vercel's 60 s limit). A request that
         already has a snapshot waits a few seconds for the refresh, then gets the previous snapshot."""
         age = self.age_seconds()
-        if age is not None and age < max_age:
-            return self.snapshot
+        if age is not None and age < max_age and not (self._dirty and age > float(os.getenv("SIGNALS_NEWS_REBUILD_SEC", "15"))):
+            return self.snapshot  # fresh enough, unless market-moving news arrived since the last rebuild
         t = self._refresh
         if t is None or t.done():
             t = self._refresh = asyncio.ensure_future(self.cycle())
@@ -148,6 +152,7 @@ class SignalRunner:
         """Everything independent runs at once, each with a hard time limit, so a cold refresh stays
         well under the 60 s serverless limit (ingest ~25 s, then ~15 s of scoring)."""
         async with self._lock:
+            self._dirty = False
             phys_task = asyncio.create_task(asyncio.wait_for(
                 physical.fetch_all(), timeout=float(os.environ.get("SIGNALS_PHYSICAL_SEC", "22"))))
             intel_task = asyncio.create_task(asyncio.wait_for(intel.fetch_all(), timeout=18))
@@ -194,6 +199,40 @@ class SignalRunner:
         stored = self.store.add_items(matched) if matched else 0
         return len(matched), stored
 
+    async def wire(self, every: float | None = None) -> dict:
+        """Fast news path for the dashboard: the publisher feeds at most every `every` seconds (default
+        15). New headlines go straight into the signal engine, and a market-relevant one marks the
+        indicators for a rebuild on the next snapshot request (instead of waiting out the 60 s)."""
+        every = every if every is not None else float(os.getenv("SIGNALS_WIRE_SEC", "15"))
+        if time.time() - self._wire_at >= every:
+            if self._wire_task is None or self._wire_task.done():
+                self._wire_task = asyncio.ensure_future(self._poll_wire())
+            try:
+                await asyncio.wait_for(asyncio.shield(self._wire_task), timeout=10)
+            except Exception:  # noqa: BLE001  (timeout or feed error: serve what we have)
+                pass
+        heads = sorted({h["url"]: h for h in self.headlines}.values(), key=lambda h: h["published"], reverse=True)
+        return {"fetched_at": datetime.fromtimestamp(self._wire_at, timezone.utc).isoformat() if self._wire_at else None,
+                "signals_at": self.snapshot.get("generated_at"), "pending_rebuild": self._dirty,
+                "items": [{**h, "seen_at": self._seen.get(h["url"])} for h in heads[:80]]}
+
+    async def _poll_wire(self) -> None:
+        items, feed_status = await sources.fetch_direct_feeds()
+        self._wire_at = time.time()
+        self.feed_status = feed_status
+        known = {h["url"] for h in self.headlines}
+        fresh = [i for i in items if i.url not in known]
+        stamp = datetime.now(timezone.utc).isoformat()
+        for i in fresh:
+            self._seen.setdefault(i.url, stamp)
+        if fresh:
+            m, _ = self._ingest(fresh, "news")
+            if m:
+                self._dirty = True
+        if len(self._seen) > 3000:
+            for k in list(self._seen)[:1000]:
+                del self._seen[k]
+
     def _mark(self, name: str, ok: bool, detail: str) -> None:
         self.status[name].update(ok=ok, detail=detail, last=datetime.now(timezone.utc).isoformat())
 
@@ -212,6 +251,9 @@ class SignalRunner:
             # de-dupe the headline buffer on re-poll
             known = {h["url"] for h in self.headlines}
             fresh = [i for i in items if i.url not in known]
+            stamp = datetime.now(timezone.utc).isoformat()
+            for i in fresh:
+                self._seen.setdefault(i.url, stamp)
             m, s = self._ingest(fresh, "news")
             live_feeds = sum(1 for v in feed_status.values() if isinstance(v, int))
             self._mark("news", True, f"{len(items)} headlines ({live_feeds}/{len(feed_status)} direct feeds), "

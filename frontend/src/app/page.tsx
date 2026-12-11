@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { getSnapshot, getLive, refreshSignals, dirColor, pct, ago, type Live, type Snapshot } from "@/lib/signals";
+import { STATIC, getSnapshot, getLive, getWire, refreshSignals, dirColor, pct, ago, type Live, type Snapshot, type Wire } from "@/lib/signals";
 import type { Layers } from "@/app/components/MonitorGlobe";
 import { EventDetail, MarketsPanel, NewsFeed, SignalFeed, StockRadar } from "@/app/components/monitor/panels";
 import { AnalyzePanel, Simulator } from "@/app/components/monitor/tools";
@@ -58,6 +58,27 @@ export default function MonitorPage() {
       setError(e.message || "API unreachable");
     }
   }, []);
+
+  // fast news wire: publisher feeds re-checked every 15 s; market-moving news triggers an indicator rebuild
+  const [wire, setWire] = useState<Wire | null>(null);
+  useEffect(() => {
+    if (STATIC) return;
+    let stop = false, timer: ReturnType<typeof setTimeout>;
+    const tick = async () => {
+      try {
+        const w = await getWire();
+        if (!stop) { setWire(w); if (w.pending_rebuild) load(); }
+      } catch {}
+      if (!stop) timer = setTimeout(tick, 15_000);
+    };
+    tick();
+    return () => { stop = true; clearTimeout(timer); };
+  }, [load]);
+  const headlines = useMemo(() => {
+    const byUrl = new Map<string, NonNullable<Snapshot["headlines"]>[number]>();
+    for (const h of [...(wire?.items || []), ...(snap.headlines || [])]) if (!byUrl.has(h.url)) byUrl.set(h.url, h);
+    return [...byUrl.values()].sort((a, b) => (b.published || "").localeCompare(a.published || "")).slice(0, 200);
+  }, [wire, snap.headlines]);
 
   // fast price feed: every 10 s while NSE is open, every minute otherwise
   useEffect(() => {
@@ -205,7 +226,7 @@ export default function MonitorPage() {
 
         {/* Bottom row */}
         <div className="lg:col-span-4 min-h-[300px] lg:min-h-0 flex flex-col">
-          <NewsFeed items={snap.headlines || []} />
+          <NewsFeed items={headlines} checkedAt={wire?.fetched_at} />
         </div>
         <div className="lg:col-span-3 min-h-[300px] lg:min-h-0 flex flex-col">
           <MarketsPanel indices={snap.indices || []} macro={snap.macro || []} />

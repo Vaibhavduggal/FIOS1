@@ -20,6 +20,13 @@ router = APIRouter(prefix="/signals", tags=["signals"])
 logger = logging.getLogger(__name__)
 
 
+@router.get("/wire")
+async def wire():
+    """Newest headlines, the publisher feeds re-checked at most every 15 s. New market-moving headlines
+    go into the signal engine and trigger an early indicator rebuild."""
+    return await get_runner().wire()
+
+
 @router.get("/snapshot")
 async def snapshot():
     """Everything the live dashboard needs, refreshed in the background."""

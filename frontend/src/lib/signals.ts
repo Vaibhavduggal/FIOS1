@@ -192,6 +192,9 @@ const staticJson = async <T,>(name: string, bust = true): Promise<T> => {
 
 export const getSnapshot = () =>
   STATIC ? staticJson<Snapshot>("snapshot.json") : fetchApi<Snapshot>("/api/signals/snapshot");
+export type Wire = { fetched_at: string | null; signals_at?: string | null; pending_rebuild: boolean;
+  items: (Headline & { seen_at?: string | null })[] };
+export const getWire = () => fetchApi<Wire>("/api/signals/wire");
 export const refreshSignals = () =>
   STATIC ? Promise.resolve({}) : fetchApi("/api/signals/refresh", { method: "POST" });
 export const getDrivers = () =>
@@ -292,8 +295,10 @@ export const dirColor = (d: number) => (d > 0 ? GREEN : d < 0 ? RED : AMBER);
 
 export function ago(ts?: string | null): string {
   if (!ts) return "";
-  const m = Math.floor((Date.now() - new Date(ts).getTime()) / 60000);
-  if (m < 1) return "now";
+  const sec = Math.floor((Date.now() - new Date(ts).getTime()) / 1000);
+  if (sec < 5) return "now";
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
   if (m < 60) return `${m}m`;
   const h = Math.floor(m / 60);
   return h < 48 ? `${h}h` : `${Math.floor(h / 24)}d`;
