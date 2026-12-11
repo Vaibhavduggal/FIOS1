@@ -109,8 +109,8 @@ Both show how thin the edge is: small wording changes move the out-of-sample res
 - **5% margin kept free**: orders use 95% of the 3x buying power (`FIOS_MARGIN_USE`), so an open above the
   last quote does not get an order rejected for margin.
 - **Your broker is the truth**: FIOS's equity is the paper result of the locked list at the official open.
-  If you skip a trade, fill at a different price or add money, set `FIOS_CAPITAL` so the sizes match your
-  real account.
+  If you skip a trade, fill at a different price or add money, set `FIOS_CAPITAL` to your real balance and
+  `FIOS_CAPITAL_SINCE` to that day's date (YYYY-MM-DD): only results after it are added, so nothing counts twice.
 
 ## Are the forecasts honest? (`scripts/audit_models.py`, `reports/audit_models.json`)
 

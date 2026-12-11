@@ -104,6 +104,48 @@ async def _list(prefix: str) -> list[str]:
             cursor = j.get("cursor")
 
 
+# Past days never change, so they are kept in one bundle file per folder (ledger/_bundle.json,
+# pool/_bundle.json): a fresh server instance reads 1 file instead of one per day (Blob's monthly
+# operation allowance would otherwise run out as the record grows).
+_bundles: dict[str, dict] = {}
+_bundle_new: dict[str, int] = {}
+
+
+def is_day_file(path: str) -> bool:
+    name = path.rsplit("/", 1)[-1]
+    return name.endswith(".json") and not name.startswith("_") and not name.startswith("rule-")
+
+
+async def get_day(prefix: str, day: str, final=lambda rec: True) -> dict | None:
+    """prefix/day.json, from the bundle when it is there. A final record read from its own file joins
+    the bundle (written by flush_bundle)."""
+    b = _bundles.get(prefix)
+    if b is None:
+        try:
+            b = await _get(f"{prefix}_bundle.json") or {}
+        except Exception as e:  # noqa: BLE001
+            logger.warning("bundle read %s failed: %s", prefix, e)
+            b = {}
+        _bundles[prefix] = b
+    if day in b:
+        return b[day]
+    rec = await _get(f"{prefix}{day}.json")
+    if rec and final(rec):
+        b[day] = rec
+        _bundle_new[prefix] = _bundle_new.get(prefix, 0) + 1
+    return rec
+
+
+async def flush_bundle(prefix: str) -> None:
+    if not _bundle_new.get(prefix):
+        return
+    try:
+        await _put(f"{prefix}_bundle.json", _bundles[prefix])
+        _bundle_new[prefix] = 0
+    except Exception as e:  # noqa: BLE001
+        logger.warning("bundle write %s failed: %s", prefix, e)
+
+
 # ───────────────────────── recording ─────────────────────────
 
 def session_window(now: datetime | None = None) -> str | None:
@@ -289,12 +331,12 @@ async def _records(days: int) -> list[dict]:
         _list_cache["ledger/"] = (time.time(), paths)
         fresh_today = True
     recs = []
-    for p in paths[-days:]:
+    for p in [x for x in paths if is_day_file(x)][-days:]:
         day = p.rsplit("/", 1)[-1].removesuffix(".json")
         r = _mem.get(day)
         if r is None or (day == today and fresh_today and day not in _last_write):
             try:
-                r = await _get(p)
+                r = await _get(p) if day >= today else await get_day("ledger/", day)
             except Exception as e:  # noqa: BLE001
                 logger.warning("ledger read %s failed: %s", p, e)
                 r = None
@@ -302,6 +344,7 @@ async def _records(days: int) -> list[dict]:
                 _mem[day] = r
         if r:
             recs.append(r)
+    await flush_bundle("ledger/")
     return recs
 
 
@@ -310,13 +353,18 @@ async def history(days: int = 60) -> dict:
     today = datetime.now(IST).strftime("%Y-%m-%d")
     tickers = sorted({t["ticker"] for r in recs for t in r.get("trades", [])})
     syms = {tk: STOCK_BY_TICKER[tk].yahoo for tk in tickers if tk in STOCK_BY_TICKER}
+    # enough daily bars to cover the oldest record (Yahoo's 3mo range is ~62 sessions; older trades would
+    # turn "pending" and silently drop out of the equity that sizes the orders)
+    oldest = min((r["date"] for r in recs), default=today)
+    age = (datetime.fromisoformat(today) - datetime.fromisoformat(oldest)).days
+    rng = "3mo" if age < 80 else "1y" if age < 350 else "2y"
     bars = {}
     for tk, sym in syms.items():
         try:
-            bars[tk] = await market.daily_ohlc(sym)
+            bars[tk] = await market.daily_ohlc(sym, rng)
         except Exception:  # noqa: BLE001
             bars[tk] = {}
-    nifty = await market.daily_ohlc("^NSEI")
+    nifty = await market.daily_ohlc("^NSEI", rng)
     live_q = {}
     from app.signals.runner import market_status
 
@@ -386,12 +434,17 @@ async def equity(start: float | None = None) -> dict:
     start = float(start if start is not None else os.getenv("FIOS_CAPITAL", "15000"))
     if _equity_cache and time.time() - _equity_cache[0] < 600 and _equity_cache[1]["start"] == start:
         return _equity_cache[1]
+    since = os.getenv("FIOS_CAPITAL_SINCE", "")  # FIOS_CAPITAL was the real balance on this date: count P&L after it
     pnl = 0.0
     try:
-        pnl = (await history(250))["summary"].get("pnl_rs") or 0.0
+        h = await history(250)
+        pnl = sum(t.get("pnl_rs") or 0 for d in h["days"] if d["date"] > since for t in d["trades"]
+                  if t.get("status") == "closed")
     except Exception as e:  # noqa: BLE001
         logger.warning("equity: ledger unavailable (%s); using starting capital", e)
     out = {"start": start, "realised_pnl": round(pnl, 1), "equity": round(max(start + pnl, 0.0), 1)}
+    if since:
+        out["since"] = since
     _equity_cache = (time.time(), out)
     return out
 

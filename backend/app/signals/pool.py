@@ -125,7 +125,7 @@ async def _load(day: str) -> dict | None:
     if day in _mem:
         return _mem[day]
     try:
-        rec = await ledger._get(f"pool/{day}.json")
+        rec = await ledger.get_day("pool/", day, final=lambda r: bool(r.get("settled")))
     except Exception as e:  # noqa: BLE001
         logger.warning("pool read failed: %s", e)
         raise
@@ -175,7 +175,7 @@ async def settle(now: datetime | None = None, max_days: int = 400) -> int:
     t = now.astimezone(ledger.IST)
     today = t.strftime("%Y-%m-%d")
     done_today = (t.hour, t.minute) >= (16, 15)  # Yahoo's daily bar can still move just after the 15:30 close
-    paths = [p for p in await ledger._list("pool/") if p.endswith(".json") and "/rule-" not in p][-max_days:]
+    paths = [p for p in await ledger._list("pool/") if ledger.is_day_file(p)][-max_days:]
     todo = []
     for p in paths:
         day = p.rsplit("/", 1)[-1].removesuffix(".json")
@@ -222,7 +222,7 @@ async def settle(now: datetime | None = None, max_days: int = 400) -> int:
 
 
 async def live_days() -> dict[str, dict]:
-    days = [p.rsplit("/", 1)[-1].removesuffix(".json") for p in await ledger._list("pool/") if "/rule-" not in p]
+    days = [p.rsplit("/", 1)[-1].removesuffix(".json") for p in await ledger._list("pool/") if ledger.is_day_file(p)]
     sem = asyncio.Semaphore(16)
 
     async def one(day: str) -> dict | None:
@@ -230,6 +230,7 @@ async def live_days() -> dict[str, dict]:
             return await _load(day)
 
     recs = await asyncio.gather(*[one(d) for d in days])
+    await ledger.flush_bundle("pool/")
     return {d: r for d, r in zip(days, recs) if r and r.get("settled") and not r.get("holiday")}
 
 

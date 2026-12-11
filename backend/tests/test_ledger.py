@@ -28,6 +28,8 @@ def local_store(tmp_path, monkeypatch):
     ledger._last_write.clear()
     ledger._list_cache.clear()
     ledger._status_miss.clear()
+    ledger._bundles.clear()
+    ledger._bundle_new.clear()
 
 
 def test_window():
@@ -119,11 +121,19 @@ def test_unchanged_plan_is_not_rewritten():
 
 def test_equity_grows_with_closed_trades(monkeypatch):
     async def fake_history(days=60):
-        return {"summary": {"pnl_rs": 1234.5}}
+        return {"days": [{"date": "2027-01-05", "trades": [{"status": "closed", "pnl_rs": 1000.0},
+                                                           {"status": "live", "pnl_rs": 50.0}]},
+                         {"date": "2027-01-04", "trades": [{"status": "closed", "pnl_rs": 234.5}]}]}
     monkeypatch.setattr(ledger, "history", fake_history)
     monkeypatch.setattr(ledger, "_equity_cache", None)
+    monkeypatch.delenv("FIOS_CAPITAL_SINCE", raising=False)
     e = asyncio.run(ledger.equity(15000))
     assert e == {"start": 15000.0, "realised_pnl": 1234.5, "equity": 16234.5}
+    # real balance typed in on 4 Jan: only later results are added
+    monkeypatch.setenv("FIOS_CAPITAL_SINCE", "2027-01-04")
+    monkeypatch.setattr(ledger, "_equity_cache", None)
+    e = asyncio.run(ledger.equity(16000))
+    assert e["equity"] == 17000.0 and e["since"] == "2027-01-04"
 
 
 def test_rupee_pnl_uses_recorded_quantity():
@@ -150,3 +160,23 @@ def test_rebuilt_plan_is_scored_from_the_open():
     assert not run(ledger.needs_rebuild(now))
     s = ledger.score_trade(r["trades"][0], [104, 105, 95, 98], None)
     assert s["entry"] == 104
+
+
+def test_past_days_are_read_from_one_bundle(tmp_path, monkeypatch):
+    run = asyncio.run
+    for d in ("2026-12-01", "2026-12-02"):
+        run(ledger._put(f"ledger/{d}.json", {"date": d, "recorded_at": "08:50", "when": "final", "trades": []}))
+    assert [r["date"] for r in run(ledger._records(60))] == ["2026-12-01", "2026-12-02"]
+    assert (tmp_path / "ledger__bundle.json").exists()
+    # a fresh instance: the day files are gone, the bundle alone serves them; the bundle is not a "day"
+    (tmp_path / "ledger_2026-12-01.json").unlink()
+    ledger._mem.clear(); ledger._bundles.clear(); ledger._list_cache.clear()
+    reads = []
+    real_get = ledger._get
+
+    async def counting_get(path):
+        reads.append(path)
+        return await real_get(path)
+    monkeypatch.setattr(ledger, "_get", counting_get)
+    assert [r["date"] for r in run(ledger._records(60))] == ["2026-12-02"]  # 12-01 no longer listed
+    assert reads == ["ledger/_bundle.json"]

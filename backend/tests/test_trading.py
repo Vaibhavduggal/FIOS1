@@ -141,6 +141,7 @@ async def test_pool_records_settles_and_learns(tmp_path, monkeypatch):
     monkeypatch.setattr(ledger, "LOCAL_DIR", tmp_path)
     monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
     pool._mem.clear(); pool._rule.clear(); pool._rule_miss.clear(); pool._last_post.clear()
+    ledger._bundles.clear(); ledger._bundle_new.clear()
     ist = timezone(timedelta(hours=5, minutes=30))
 
     def call(t, net, vel, price, tradable=True, why=None):
@@ -222,6 +223,7 @@ async def test_learner_switches_off_when_far_behind(tmp_path, monkeypatch):
     monkeypatch.setattr(ledger, "LOCAL_DIR", tmp_path)
     monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
     pool._mem.clear(); pool._rule.clear(); pool._rule_miss.clear(); pool._state.clear()
+    ledger._bundles.clear(); ledger._bundle_new.clear()
     rule = {"min_net": 0.3, "k": 5, "vix": None, "ngap": None, "trend": None}
     pool._rule["2027-02"] = {"rule": rule, "guard": {"learner_on": True, "days": 60, "learner_pct": 3.0, "frozen_pct": 1.0, "why": "x"}}
     monkeypatch.setattr(pool, "seed", lambda: {"days": {}})
