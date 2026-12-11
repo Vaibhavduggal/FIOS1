@@ -235,3 +235,74 @@ def _apply_rank(rows: list[dict]) -> None:
 
 def seed(s: str) -> int:
     return int(hashlib.sha1(s.encode()).hexdigest()[:8], 16)
+
+
+# Late entry (scripts/bt_late_entry.py, 5-minute bars, last ~60 sessions, calm days): the morning list
+# entered at the open made +0.14% a day; at 09:30 +0.11%; by 10:00 ~0; after 11:00 it lost.
+LATE_OK, LATE_LAST = (9, 30), (9, 45)
+
+
+def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -> dict:
+    """One answer for 'should I trade right now, and what?', from the clock, the day's locked list and
+    the tested rules. state: trade | late_ok | late_small | too_late | no_trade | provisional | closed."""
+    t = (now or datetime.now(timezone.utc)).astimezone(IST)
+    hm = (t.hour, t.minute)
+    status = status or {}
+    final = status.get("state") == "final"
+    orders = [o for o in ((status.get("orders") if final else None) or (pb.get("capital_plan") or {}).get("orders", []))
+              if not o.get("skip")]
+    ctx = pb.get("context") or {}
+    gap = ctx.get("nifty_gap")
+    lim = ((((rules.config().get("calls") or {}).get("SELL 1D") or {}).get("rule") or {}).get("ngap"))
+    why_none = None
+    if not orders:
+        blocks: dict[str, int] = {}
+        for c in pb.get("all_calls", []):
+            if c.get("horizon_days") == 1 and "SELL" in c.get("action", ""):
+                for b in c.get("blocked_by", []):
+                    k = b.split(" (")[0]
+                    blocks[k] = blocks.get(k, 0) + 1
+        why_none = max(blocks, key=blocks.get) if blocks else "no stock has a strong enough SELL signal"
+    out = {"orders": orders, "count": len(orders), "final": final, "locked_at": status.get("locked_at")}
+    weekday = t.weekday() < 5
+    if not weekday or hm >= (15, 30) or hm < (8, 0):
+        when = pb.get("session") or "the next session"
+        msg = (f"{len(orders)} stocks lined up for {when} (provisional)" if orders
+               else f"Probably no trade for {when}: {why_none}")
+        return {**out, "state": "closed", "headline": "Market closed",
+                "detail": f"{msg}. The list locks at 08:45 IST; open FIOS between 08:45 and 09:05."}
+    if not orders:
+        return {**out, "state": "no_trade", "headline": "NO TRADE today",
+                "detail": f"{why_none}. Sitting out is part of the tested rule: it avoided the losing months."}
+    if gap is not None and lim is not None and gap > lim:
+        return {**out, "state": "no_trade", "headline": "NO TRADE today",
+                "detail": f"Nifty opened {gap * 100:+.2f}%, above the +{lim * 100:.1f}% limit: shorts lost on gap-up days."}
+    pc = ctx.get("nifty_prev_close")
+    out["skip_if_nifty_above"] = round(pc * (1 + lim), 1) if (pc and lim is not None) else None
+    gap_note = (f" One check first: if Nifty's pre-open price (09:07) is above {out['skip_if_nifty_above']:,} "
+                f"(+{lim * 100:.1f}% on yesterday's {pc:,}), skip the day." if out["skip_if_nifty_above"] else "")
+    if hm < (8, 45):
+        return {**out, "state": "provisional", "headline": f"{len(orders)} trades lined up (provisional)",
+                "detail": "The list can still change with news until 08:45, then it locks. Come back at 08:45." + gap_note}
+    if hm < (9, 8):
+        return {**out, "state": "trade", "headline": f"TRADE: place {len(orders)} short orders now",
+                "detail": "MIS sell orders in the 09:00-09:08 pre-open auction, at the quantities below, each with its "
+                          "SL-M stop. Square off by 15:15." + gap_note}
+    if hm < (9, 15):
+        return {**out, "state": "trade", "headline": f"TRADE at 09:15: {len(orders)} short orders",
+                "detail": "The pre-open window has closed: place MIS market sell orders right at 09:15, with the "
+                          "SL-M stops below. Square off by 15:15." + gap_note}
+    if hm < LATE_OK:
+        return {**out, "state": "late_ok", "headline": f"LATE but still fine: enter the {len(orders)} shorts now",
+                "detail": "Entered by 09:30 the list kept most of its edge in testing. Market orders now, SL-M stops "
+                          "from your fill price, square off by 15:15."}
+    if hm < LATE_LAST:
+        return {**out, "state": "late_small", "headline": "LATE: most of the edge is gone",
+                "detail": "Entered between 09:30 and 09:45 the list kept only a small edge in testing. Enter only if "
+                          "you accept that; after 09:45, skip the day."}
+    if hm < (15, 15):
+        return {**out, "state": "too_late", "headline": "TOO LATE to enter today",
+                "detail": "Entered after 09:45 the morning list had no edge in testing (after 11:00 it lost). "
+                          "If you already hold today's positions: keep the stops and square off by 15:15."}
+    return {**out, "state": "too_late", "headline": "Square off now",
+            "detail": "Close all of today's intraday positions before 15:20."}

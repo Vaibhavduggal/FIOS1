@@ -75,3 +75,31 @@ def test_monte_carlo_display_odds_are_calibrated():
     assert montecarlo.calibrated_p_up(0.56, 5) == 0.56
     wide = montecarlo.evaluate(px, None, 5, 4000, seed=3)["range_pct"]
     assert wide["p95"] - wide["p5"] > 0
+
+
+def test_today_decision_follows_the_clock():
+    from datetime import datetime, timezone, timedelta
+    from app.signals import playbook
+    ist = timezone(timedelta(hours=5, minutes=30))
+    orders = [{"ticker": "SBIN", "qty": 7}, {"ticker": "X", "qty": 0, "skip": True}]
+    pb = {"context": {"nifty_prev_close": 26000.0}, "capital_plan": {"orders": orders}, "all_calls": [],
+          "session": "Mon 14 Dec"}
+    st = {"state": "final", "orders": orders, "locked_at": "08:45"}
+
+    def at(h, m, day=11, ctx=None):
+        return playbook.today_decision({**pb, "context": ctx or pb["context"]}, st, datetime(2026, 12, day, h, m, tzinfo=ist))
+
+    assert at(8, 50)["state"] == "trade" and at(8, 50)["count"] == 1
+    assert at(8, 50)["skip_if_nifty_above"] == 26078.0
+    assert at(9, 10)["state"] == "trade"
+    assert at(9, 20)["state"] == "late_ok"
+    assert at(9, 40)["state"] == "late_small"
+    assert at(11, 0)["state"] == "too_late"
+    assert at(16, 0)["state"] == "closed" and at(10, 0, day=12)["state"] == "closed"
+    gapped = at(9, 20, ctx={"nifty_prev_close": 26000.0, "nifty_gap": 0.006})
+    assert gapped["state"] == "no_trade" and "+0.60%" in gapped["detail"]
+    none = playbook.today_decision(
+        {**pb, "capital_plan": {"orders": []}, "all_calls": [
+            {"horizon_days": 1, "action": "SELL", "blocked_by": ["India VIX in its top third (x)"]}]},
+        {"state": "final", "orders": []}, datetime(2026, 12, 11, 8, 50, tzinfo=ist))
+    assert none["state"] == "no_trade" and none["detail"].startswith("India VIX")

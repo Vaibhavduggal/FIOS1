@@ -34,7 +34,8 @@ def test_window():
     assert ledger.session_window(datetime(2026, 12, 11, 8, 30, tzinfo=IST)) == "preopen"
     assert ledger.session_window(datetime(2026, 12, 11, 8, 50, tzinfo=IST)) == "final"
     assert ledger.session_window(datetime(2026, 12, 11, 9, 40, tzinfo=IST)) == "late"
-    assert ledger.session_window(datetime(2026, 12, 11, 12, 0, tzinfo=IST)) is None
+    assert ledger.session_window(datetime(2026, 12, 11, 12, 0, tzinfo=IST)) == "late"
+    assert ledger.session_window(datetime(2026, 12, 11, 16, 0, tzinfo=IST)) is None
     assert ledger.session_window(datetime(2026, 12, 12, 8, 30, tzinfo=IST)) is None  # Saturday
 
 
@@ -128,3 +129,15 @@ def test_late_plan_is_scored_from_the_recording_price():
     assert t["entry_at"] == "record" and t["ref_price"] == 100.0
     s = ledger.score_trade(t, [104, 105, 95, 98], None)  # opened 104, recorded at 100, closed 98
     assert s["entry"] == 100.0 and s["pnl_pct"] == pytest.approx(2.0 - ledger.COST_PCT)
+
+
+def test_rebuilt_plan_is_scored_from_the_open():
+    run = asyncio.run
+    now = datetime(2026, 12, 14, 11, 0, tzinfo=IST)
+    assert run(ledger.needs_rebuild(now))
+    r = run(ledger.maybe_record(_pb(["A"]), now, rebuilt=True))
+    assert r["when"] == "rebuilt" and r["locked"] and "entry_at" not in r["trades"][0]
+    assert r["locked_at"].startswith("08:45")
+    assert not run(ledger.needs_rebuild(now))
+    s = ledger.score_trade(r["trades"][0], [104, 105, 95, 98], None)
+    assert s["entry"] == 104

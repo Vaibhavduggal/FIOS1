@@ -493,6 +493,37 @@ class SignalRunner:
         }
 
 
+async def plan_snapshot(r: "SignalRunner", as_of: datetime) -> dict:
+    """The board as it stood at `as_of` (e.g. 08:45 IST), rebuilt from stored news published by then,
+    the way the backtest builds each morning (no betas or live macro moves, prices = yesterday's close).
+    Used when nobody looked before the lock: the day's list is the real pre-open list, not a later one."""
+    items = [i for i in r.store.recent_items(60) if i.published <= as_of]
+    weigh = jev.cached_weigh()
+    events = build_events(items, now=as_of, weigh=weigh)
+    yesterday = {e.id: e.intensity for e in build_events(items, now=as_of - timedelta(hours=24), weigh=weigh)}
+    for ev in events:
+        expand_signals(ev, {}, {})
+    board = stock_board(events)
+    by_id = {e.id: e for e in events}
+    need = [STOCK_BY_TICKER[b["ticker"]].yahoo for b in board[:110] if b["ticker"] not in r.stock_quotes]
+    if need:
+        try:
+            q = await asyncio.wait_for(market.quotes(need), timeout=8)
+            r.stock_quotes.update({k.removesuffix(".NS"): v for k, v in q.items()})
+        except Exception as e:  # noqa: BLE001
+            logger.warning("plan snapshot quotes failed: %s", e or type(e).__name__)
+    for row in board:
+        tot = sum(abs(e["score"]) for e in row["events"]) or 1
+        row["satellite_share"] = 0.0
+        row["stale"] = round(sum(abs(e["score"]) for e in row["events"]
+                                 if yesterday.get(e["event_id"], 0) >= 0.5 * (by_id[e["event_id"]].intensity or 1)) / tot, 3)
+        sq = r.stock_quotes.get(row["ticker"]) or {}
+        row["price"] = sq.get("prev_close") or sq.get("price")
+    board = [b for b in board if b.get("price")]
+    return {"generated_at": as_of.isoformat() + "|rebuilt", "market": {"open": False, "label": "PRE-OPEN (rebuilt)"},
+            "events": [e.to_dict() for e in events[:80]], "board": board, "rebuilt_as_of": as_of.isoformat()}
+
+
 runner = SignalRunner.__new__(SignalRunner)  # lazily initialised in get_runner()
 _initialised = False
 

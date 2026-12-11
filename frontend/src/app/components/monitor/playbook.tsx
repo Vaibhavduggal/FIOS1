@@ -85,6 +85,7 @@ export function PlaybookPanel({ onOpen }: { onOpen: (ticker: string, horizon: nu
             {pb.context.nifty_tr5 != null && <span>Nifty 5d {pct((pb.context.nifty_tr5 || 0) * 100)}</span>}
             {pb.rules_period && <span>rules tested {pb.rules_period[0]} → {pb.rules_period[1]}</span>}
           </div>
+          {pb.decision && <DecisionBanner d={pb.decision} />}
           <LiveTrades marketOpen={!!pb.market?.open} />
           <MoneyPlan trades={pb.trades.filter((t) => t.horizon_days === 1).map((t) => ({ ticker: t.ticker, price: t.price }))} />
           <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-[0.12em] text-fg-muted">
@@ -93,14 +94,7 @@ export function PlaybookPanel({ onOpen }: { onOpen: (ticker: string, horizon: nu
           </div>
           {pb.plan_status?.state === "final" ? (
             <div className="mx-3 mb-1.5 px-2 py-1.5 rounded text-[10px] font-mono" style={{ color: GREEN, border: `1px solid ${GREEN}88` }}>
-              <div className="font-sans font-semibold">✅ FINAL LIST for today, locked at {pb.plan_status.locked_at} IST. Trade only this list.</div>
-              {(pb.plan_status.orders || []).length === 0 && <div>No trade today.</div>}
-              {(pb.plan_status.orders || []).map((o) => (
-                <div key={o.ticker} className="text-fg">
-                  {o.skip ? <span className="text-fg-muted">{o.ticker}: skip ({o.skip})</span>
-                    : <>{o.side} {o.ticker} × {o.qty} (MIS, pre-open) · SL-M ₹{o.stop_price} · max loss ₹{o.max_loss_rs}</>}
-                </div>
-              ))}
+              <div className="font-sans font-semibold">✅ FINAL LIST for today, locked at {pb.plan_status.locked_at} IST. The orders are in the box at the top.</div>
               <div className="text-fg-muted font-sans">News after the lock does not change today&apos;s trades. The live list below is for information only.</div>
             </div>
           ) : pb.plan_status && pb.trades.length > 0 ? (
@@ -152,5 +146,31 @@ export function PlaybookPanel({ onOpen }: { onOpen: (ticker: string, horizon: nu
         </div>
       )}
     </Panel>
+  );
+}
+
+
+const DECISION_COLOR: Record<string, string> = {
+  trade: GREEN, late_ok: GREEN, late_small: AMBER, provisional: AMBER, too_late: RED, no_trade: RED, closed: "#8a90a6",
+};
+
+function DecisionBanner({ d }: { d: NonNullable<Playbook["decision"]> }) {
+  const c = DECISION_COLOR[d.state] || AMBER;
+  const showOrders = d.orders.length > 0 && d.state !== "no_trade";
+  return (
+    <div className="mx-3 my-2 px-3 py-2 rounded" style={{ border: `2px solid ${c}`, background: `${c}14` }}>
+      <div className="text-[14px] font-semibold" style={{ color: c }}>{d.headline}</div>
+      <div className="text-[11px] text-fg mt-0.5">{d.detail}</div>
+      {showOrders && (
+        <div className={`mt-1.5 text-[11px] font-mono ${d.state === "too_late" || d.state === "closed" ? "opacity-60" : ""}`}>
+          {d.orders.map((o) => (
+            <div key={o.ticker}>
+              {o.side} {o.ticker} × {o.qty} @ ~₹{o.price} · SL-M stop ₹{o.stop_price} · max loss ₹{o.max_loss_rs}
+            </div>
+          ))}
+        </div>
+      )}
+      {d.final && d.locked_at && <div className="text-[9px] text-fg-dim mt-1">List locked at {d.locked_at} IST. News after that does not change today&apos;s trades.</div>}
+    </div>
   );
 }

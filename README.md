@@ -43,6 +43,20 @@ t = 2.27, traded 61 of 190 days, no losing month. A ₹15,000 account at 3x, com
 ₹21,400 (`scripts/bt_walkforward.py`, `scripts/trader_sim.py`). The playbook sizes orders from the
 account's current equity (₹15,000 + closed-trade P&L in the forward-test ledger).
 
+**Should I trade right now?** The playbook answers this every time it is opened (`decision`, the coloured box
+at the top of the Playbook panel), from the clock, the day's locked list and the rule: TRADE (08:45-09:15),
+LATE BUT FINE (by 09:30), LATE, SMALL EDGE (09:30-09:45), TOO LATE (after 09:45), NO TRADE (VIX high, Nifty
+gapped up, or no stock qualifies), or market closed with the next session's provisional list. The cutoffs
+come from `scripts/bt_late_entry.py`: the morning list made +0.14%/day entered at the open, +0.11% at
+09:30, about 0 by 10:00, and lost after 11:00. If nobody opened FIOS before 09:15, the list is rebuilt as it
+stood at 08:45 (only news published before 08:45, yesterday's closes) and scored from the open, so a late
+visit still sees the real morning list.
+
+**A stronger calm-market filter was tested and rejected** (`scripts/bt_regime.py`). Adding S&P 500 and Nifty
+previous-day moves, the VIX change, breadth and relative volume to the grid (46,656 rules) did worse out of
+sample: +0.051%/day, t 1.61, regime permutation p 0.13, against +0.076%/day, t 2.01, p 0.057 for the
+current filter. More conditions fitted the past, not the future.
+
 ## Are the forecasts honest? (`scripts/audit_models.py`, `reports/audit_models.json`)
 
 Checked against what really happened over the past year:

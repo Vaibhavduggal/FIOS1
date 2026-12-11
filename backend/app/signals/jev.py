@@ -329,6 +329,24 @@ async def judge_pending(items: list, now) -> int:
     return got
 
 
+def cached_weigh(mode: str | None = None):
+    """weigh(item, hit) from the answers already held (no new Jev calls), or None when Jev is off."""
+    mode = _mode(mode)
+    if not enabled() or mode not in ("filter", "soft", "dir"):
+        return None
+
+    def weigh(it, h):
+        ans = _answers.get(_key(it.title, h.driver, h.direction))
+        if not ans:
+            return 1.0
+        if mode == "filter":
+            return verdict(ans, h.driver, h.direction)[0]
+        if mode == "soft":
+            return soft_weight(ans, h.direction)
+        return direction_weight(ans, h.direction)
+    return weigh
+
+
 async def weigher(items: list, now, mode: str | None = None, budget_s: float = 9.0):
     """Judge the key headlines (cached) and return a weigh(item, hit) function for build_events.
 

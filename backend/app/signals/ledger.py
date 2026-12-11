@@ -107,7 +107,7 @@ async def _list(prefix: str) -> list[str]:
 # ───────────────────────── recording ─────────────────────────
 
 def session_window(now: datetime | None = None) -> str | None:
-    """'preopen' (08:00-08:45 IST), 'final' (08:45-09:15), 'late' (09:15-10:30) on weekdays, else None."""
+    """'preopen' (08:00-08:45 IST), 'final' (08:45-09:15), 'late' (09:15-15:30) on weekdays, else None."""
     t = (now or datetime.now(timezone.utc)).astimezone(IST)
     if t.weekday() >= 5:
         return None
@@ -116,7 +116,7 @@ def session_window(now: datetime | None = None) -> str | None:
         return "preopen"
     if LOCK_AT <= hm < (9, 15):
         return "final"
-    if (9, 15) <= hm < (10, 30):
+    if (9, 15) <= hm < (15, 30):
         return "late"
     return None
 
@@ -139,7 +139,29 @@ def _orders_from(pb: dict) -> list[dict]:
              if o.get(k) is not None} for o in (pb.get("capital_plan") or {}).get("orders", [])]
 
 
-async def maybe_record(pb: dict, now: datetime | None = None) -> dict | None:
+def lock_time(now: datetime | None = None) -> datetime:
+    t = (now or datetime.now(timezone.utc)).astimezone(IST)
+    return t.replace(hour=LOCK_AT[0], minute=LOCK_AT[1], second=0, microsecond=0)
+
+
+async def needs_rebuild(now: datetime | None = None) -> bool:
+    """After the open with nothing recorded today: the day's list must be rebuilt as of 08:45."""
+    now = now or datetime.now(timezone.utc)
+    if session_window(now) != "late":
+        return False
+    day = now.astimezone(IST).strftime("%Y-%m-%d")
+    if day in _mem:
+        return False
+    try:
+        rec = await _get(f"ledger/{day}.json")
+    except Exception:  # noqa: BLE001
+        return False
+    if rec:
+        _mem[day] = rec
+    return not rec
+
+
+async def maybe_record(pb: dict, now: datetime | None = None, rebuilt: bool = False) -> dict | None:
     """Write today's plan if we are in the recording window. Returns the record written, if any."""
     now = now or datetime.now(timezone.utc)
     win = session_window(now)
@@ -164,12 +186,15 @@ async def maybe_record(pb: dict, now: datetime | None = None) -> dict | None:
         rec = {**existing, "locked": True, "locked_at": stamp}  # nobody looked 08:45-09:15: lock the last plan
     else:
         locked = win in ("final", "late")
-        rec = {"date": day, "recorded_at": stamp, "when": win, "locked": locked,
+        when = "rebuilt" if rebuilt else win
+        rec = {"date": day, "recorded_at": stamp, "when": when, "locked": locked,
                "trades": _entry_from(pb), "orders": _orders_from(pb),
                "watch": [w["ticker"] for w in pb.get("watch", [])[:10]]}
         if locked:
             rec["locked_at"] = stamp
-        if win == "late":  # first plan of the day came after the open: it can only be traded from now
+        if rebuilt:
+            rec["locked_at"] = f"{LOCK_AT[0]:02d}:{LOCK_AT[1]:02d} (rebuilt at {stamp})"
+        elif win == "late":  # first plan of the day came after the open: it can only be traded from now
             for t in rec["trades"]:
                 t["entry_at"] = "record"
         if existing and not locked:

@@ -324,3 +324,27 @@ async def test_api_analyze_and_snapshot(client, monkeypatch):
     assert r.status_code == 200
     r = await client.get("/api/signals/drivers")
     assert len(r.json()) == len(DRIVERS)
+
+
+def test_plan_snapshot_uses_only_news_before_the_lock(monkeypatch):
+    import asyncio
+
+    from app.signals import runner as runner_mod
+    from app.signals.runner import SignalRunner
+
+    lock = datetime(2026, 12, 14, 3, 15, tzinfo=timezone.utc)  # 08:45 IST
+    r = SignalRunner(Store(":memory:"))
+    before = [_item(f"Crude oil prices surge as OPEC cuts output, report {i}", published=lock - timedelta(hours=2))
+              for i in range(3)]
+    after = [_item(f"RBI cuts repo rate in surprise move, report {i}", published=lock + timedelta(hours=1))
+             for i in range(3)]
+    r.store.add_items(before + after)
+
+    async def quotes(syms, ttl=60):
+        return {s: {"price": 110.0, "prev_close": 100.0} for s in syms}
+    monkeypatch.setattr(runner_mod.market, "quotes", quotes)
+    snap = asyncio.run(runner_mod.plan_snapshot(r, lock))
+    drivers = {e["driver"] for e in snap["events"]}
+    assert any("crude" in d for d in drivers) and not any("rbi" in d for d in drivers)
+    assert snap["board"] and all(b["price"] == 100.0 for b in snap["board"])  # yesterday's close, not live
+    assert snap["market"]["open"] is False
