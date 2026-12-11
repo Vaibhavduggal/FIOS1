@@ -45,7 +45,7 @@ class SignalRunner:
         self.headlines: deque[dict] = deque(maxlen=600)
         self.status: dict[str, dict] = {
             "gdelt": {"ok": None, "last": None, "detail": "waiting", "every": "15 min"},
-            "news": {"ok": None, "last": None, "detail": "waiting", "every": f"{self._news_min()} min"},
+            "news": {"ok": None, "last": None, "detail": "waiting", "every": f"feeds 1 min, Google News {self._news_min()} min"},
             "x": {"ok": None, "last": None, "detail": "set X_BEARER_TOKEN to enable" if not sources.x_enabled() else "waiting",
                   "every": f"{self._x_min()} min"},
             "market": {"ok": None, "last": None, "detail": "waiting", "every": "2 min"},
@@ -152,8 +152,9 @@ class SignalRunner:
                 physical.fetch_all(), timeout=float(os.environ.get("SIGNALS_PHYSICAL_SEC", "22"))))
             intel_task = asyncio.create_task(asyncio.wait_for(intel.fetch_all(), timeout=18))
             tasks = []
-            if force or self._due("news", self._news_min()):
-                tasks.append(self._poll_news())
+            google = force or self._due("news", self._news_min())
+            if google or self._due("feeds", float(os.getenv("SIGNALS_FEEDS_MIN", "1"))):
+                tasks.append(self._poll_news(google))  # publisher feeds every minute, Google News every 3
             if force or self._due("gdelt", 5):
                 tasks.append(self._poll_gdelt())
             if sources.x_enabled() and (force or self._due("x", self._x_min())):
@@ -196,14 +197,18 @@ class SignalRunner:
     def _mark(self, name: str, ok: bool, detail: str) -> None:
         self.status[name].update(ok=ok, detail=detail, last=datetime.now(timezone.utc).isoformat())
 
-    async def _poll_news(self) -> None:
+    async def _poll_news(self, google: bool = True) -> None:
         try:
             window = "1h" if self.store.get("news_backfilled") else "12h"
+
+            async def none() -> list:
+                return []
             (items, (direct, feed_status)) = await asyncio.gather(
-                sources.fetch_google_news(window=window), sources.fetch_direct_feeds())
+                sources.fetch_google_news(window=window) if google else none(), sources.fetch_direct_feeds())
             items = items + direct
             self.feed_status = feed_status
-            self.store.set("news_backfilled", True)
+            if google:
+                self.store.set("news_backfilled", True)
             # de-dupe the headline buffer on re-poll
             known = {h["url"] for h in self.headlines}
             fresh = [i for i in items if i.url not in known]
