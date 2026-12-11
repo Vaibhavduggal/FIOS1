@@ -194,6 +194,15 @@ async def physical_route():
                     "so physical-only signals are shown but never marked tradable."}
 
 
+@router.get("/company-news")
+async def company_news_route():
+    """India company news for the covered stocks: results, earnings calls, orders, deals, ratings,
+    management and regulatory news. For reading only: none of it reaches the engine or the playbook."""
+    from app.signals import filings
+
+    return await filings.company_news()
+
+
 @router.get("/outlook")
 async def outlook_route():
     """Commodity outlook (gold, crude, silver, gas, copper) for the next week and month: news pressure,

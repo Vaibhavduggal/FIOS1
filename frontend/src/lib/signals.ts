@@ -418,6 +418,12 @@ export type Outlook = { generated_at: string; commodities: Commodity[]; weights:
   calibration_period?: string[] };
 export const getOutlook = () => fetchApi<Outlook>("/api/signals/outlook");
 
+export type CompanyNewsRow = { title: string; url: string; publisher: string; published: string; kind: string; label: string;
+  tone: number; stocks: string[]; sources: number };
+export type CompanyNews = { as_of: string; items: CompanyNewsRow[]; by_stock: Record<string, number[]>;
+  status: Record<string, number | string>; history: Record<string, string>; note: string };
+export const getCompanyNews = () => fetchApi<CompanyNews>("/api/signals/company-news");
+
 export type RulesDaily = { hedged: [string, number, number][]; plain: [string, number, number][]; test_from: string };
 export type RulesConfig = { period?: string[]; calls?: Record<string, { tradable: boolean; test?: { hit?: number; avg_pct?: number; t_day?: number; n?: number }; daily?: RulesDaily; rank?: { by: string; top: number; daily?: RulesDaily } }> };
 export const getRules = () => fetchApi<RulesConfig>("/api/signals/rules");
