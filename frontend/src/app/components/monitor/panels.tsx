@@ -17,15 +17,23 @@ export function SignalFeed({ events, selectedId, onSelect, newIds }: {
   events: SignalEvent[]; selectedId: string | null; onSelect: (id: string) => void; newIds: Set<string>;
 }) {
   const [cat, setCat] = useState<string>("all");
+  const [latest, setLatest] = useState(false);
   const cats = ["all", ...Array.from(new Set(events.map((e) => e.category)))];
-  const shown = cat === "all" ? events : events.filter((e) => e.category === cat);
+  const byCat = cat === "all" ? events : events.filter((e) => e.category === cat);
+  const shown = latest ? [...byCat].sort((a, b) => (b.last_seen || "").localeCompare(a.last_seen || "")) : byCat;
   return (
     <Panel title="Signal Feed" count={shown.length} live
       right={
-        <select value={cat} onChange={(e) => setCat(e.target.value)}
-          className="!py-0 !px-1 !text-[10px] !rounded h-5 bg-[#151824] border-[#262a38]">
-          {cats.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
+        <span className="flex items-center gap-1">
+          <button onClick={() => setLatest(!latest)} title="Order stories by importance or by their newest report"
+            className="px-1 h-5 text-[9px] uppercase rounded border border-[#262a38] bg-[#151824] text-fg-dim">
+            {latest ? "latest" : "top"}
+          </button>
+          <select value={cat} onChange={(e) => setCat(e.target.value)}
+            className="!py-0 !px-1 !text-[10px] !rounded h-5 bg-[#151824] border-[#262a38]">
+            {cats.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </span>
       }>
       {shown.length === 0 && <Empty text="Waiting for market-moving events… (first GDELT + news sweep takes ~30s)" />}
       {shown.map((e) => {
@@ -256,7 +264,8 @@ export function StockRadar({ rows, onPick, onSimulate }: { rows: BoardRow[]; onP
 // ───────────────────────── Live news ─────────────────────────
 export function NewsFeed({ items }: { items: Headline[] }) {
   const [onlyRelevant, setOnlyRelevant] = useState(false);
-  const shown = onlyRelevant ? items.filter((h) => h.drivers.length) : items;
+  const sorted = [...items].sort((a, b) => (b.published || "").localeCompare(a.published || ""));
+  const shown = onlyRelevant ? sorted.filter((h) => h.drivers.length) : sorted;
   return (
     <Panel title="Live Wire" count={shown.length} live
       right={

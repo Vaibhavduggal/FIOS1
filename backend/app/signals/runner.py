@@ -42,7 +42,7 @@ class SignalRunner:
     def __init__(self, store: Store | None = None):
         self.store = store or Store()
         self.snapshot: dict = {"generated_at": None, "events": [], "board": [], "status": "starting"}
-        self.headlines: deque[dict] = deque(maxlen=250)
+        self.headlines: deque[dict] = deque(maxlen=600)
         self.status: dict[str, dict] = {
             "gdelt": {"ok": None, "last": None, "detail": "waiting", "every": "15 min"},
             "news": {"ok": None, "last": None, "detail": "waiting", "every": f"{self._news_min()} min"},
@@ -482,7 +482,9 @@ class SignalRunner:
             "board": board,
             "indices": indices,
             "macro": [{"id": k, "label": MACRO[k][1], **v} for k, v in self.macro_quotes.items()],
-            "headlines": list(self.headlines)[:150],
+            # newest first by publication time (arrival order mixes in GDELT backfill after a cold start)
+            "headlines": sorted({h["url"]: h for h in self.headlines}.values(),
+                                key=lambda h: h["published"], reverse=True)[:150],
             "conflicts": self.store.recent_conflicts(24, 500),
             "sources": self.status,
             "physical": {"layers": self.physical.get("layers", {}), "status": self.physical.get("status", {})},
