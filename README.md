@@ -77,6 +77,14 @@ results did not come close (300 runs, none matched; p < 0.004); all 27 neighbour
 worst 60-day stretch was 1.0% behind the frozen copy. Not proven: the gain comes from 27 days that ranked
 differently (16 better, 11 worse), all in Aug-Dec.
 
+**No strategy was found for high-fear days** (`scripts/bt_high_fear.py`, `reports/bt_high_fear.json`). On the
+125 days the VIX filter keeps FIOS out (VIX above its 66th percentile), ten ideas fixed before the run were
+tested: the same shorts, fewer or stronger shorts, direct exposure only, fading gap-downs and gap-ups, buying
+the BUY calls, shorting only into an up-open, a long/short pair, and shorts hedged with Nifty. Nine lost money
+after charges; the best (buying the 5 fastest-news BUY calls, +0.075%/day, t 0.79) is well inside what random
+stock picks reach (family-wise permutation p 0.30; the best random t in 95% of 1,000 runs was 1.53). Sitting
+out those days stays the rule.
+
 **Two "fixes" to the news detector were tested and rejected** (`reports/bt_detector_fixes.json`). (1) Making
 the tariff story require the US in the headline, so India-UK whisky or India-EU duty stories stop counting:
 the 330 SELL candidates it removed had made +0.285% a short (t 2.59), and the 251 it added lost; walk-forward
