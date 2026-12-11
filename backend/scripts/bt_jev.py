@@ -6,6 +6,11 @@ unique (headline, driver, direction) once, with a hard spending cap. Answers are
 cache/jev.json, so re-runs cost nothing.
 
 Usage: python scripts/bt_jev.py [--dry] [--budget-usd 1.0] [--per-event 4]
+
+Economical mode (--rows reports/bt_rows_X.csv --max-calls N): judge only what can change a trade. Days the
+SELL 1D market filters block anyway (VIX percentile > 0.66 or Nifty gap > +0.3%) are skipped, and on the rest
+only the events behind SELL candidates (|net| >= 0.15 without Jev) get their top --per-event headlines.
+--max-calls is a hard cap on paid calls, whatever the token estimate says.
 """
 
 from __future__ import annotations
@@ -32,18 +37,38 @@ from scripts.bt_run import JEV_CACHE, jev_key  # noqa: E402
 PRICE_PER_M = 0.042  # USD per million input tokens (output is free)
 
 
-def select(per_event: int) -> dict[str, tuple[str, str, int]]:
+def trade_drivers(rows_csv: str, vix_max=0.66, gap_max=0.003, net_min=0.15) -> dict[str, set[str]]:
+    """day -> lead drivers of SELL candidates on days the market filters allow trading (base rows, no Jev)."""
+    import csv
+    nf = json.loads((DAYS_DIR.parent / "prices" / "_NSEI.json").read_text())
+    nd = sorted(nf)
+    ngap = {d: nf[d][0] / nf[nd[i - 1]][3] - 1 for i, d in enumerate(nd) if i}
+    out: dict[str, set[str]] = {}
+    for r in csv.DictReader(open(rows_csv)):
+        if r["variant"] != "base" or r["call_h1"] not in ("SELL", "STRONG SELL") or not r["net"]:
+            continue
+        if abs(float(r["net"])) < net_min or not r["vix_pct"] or float(r["vix_pct"]) > vix_max:
+            continue
+        if ngap.get(r["day"], 0) > gap_max:
+            continue
+        out.setdefault(r["day"], set()).add(r["lead_driver"])
+    return out
+
+
+def select(per_event: int, only: dict[str, set[str]] | None = None) -> dict[str, tuple[str, str, int]]:
     """key -> (text, driver, direction) for the headlines worth judging."""
     want: dict[str, tuple[str, str, int]] = {}
     for p in sorted(DAYS_DIR.glob("*.json.gz")):
         day = p.name[:10]
+        if only is not None and day not in only:
+            continue
         items = load_day(day) or []
         now = datetime.strptime(day + " 09:15", "%Y-%m-%d %H:%M").replace(tzinfo=IST).astimezone(timezone.utc)
         events = build_events(items, now=now)
         live = set()
         for ev in events:
             expand_signals(ev, {}, {})
-            if ev.signals and max(s["score"] for s in ev.signals) >= 0.1:
+            if ev.signals and max(s["score"] for s in ev.signals) >= 0.1 and (only is None or ev.driver in only[day]):
                 live.add((ev.driver, ev.direction))
         scored: dict[tuple[str, int], list] = {}
         for it in items:
@@ -65,7 +90,7 @@ def select(per_event: int) -> dict[str, tuple[str, str, int]]:
     return want
 
 
-async def run(todo: dict, cache: dict, budget: float) -> None:
+async def run(todo: dict, cache: dict, budget: float, max_calls: int | None = None) -> None:
     os.environ.setdefault("TYPESAFE_API_KEY", "proxyinjected")  # the network proxy adds the real key
     url, key, model = jev._endpoint()
     spent_tok = 0
@@ -99,7 +124,7 @@ async def run(todo: dict, cache: dict, budget: float) -> None:
             if spent_tok / 1e6 * PRICE_PER_M >= budget:
                 stop = True
 
-        keys = list(todo.items())
+        keys = list(todo.items())[:max_calls] if max_calls is not None else list(todo.items())
         for i in range(0, len(keys), 500):
             await asyncio.gather(*[one(k, *v) for k, v in keys[i:i + 500]])
             JEV_CACHE.write_text(json.dumps(cache))
@@ -115,14 +140,23 @@ def main() -> None:
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--budget-usd", type=float, default=1.0)
     ap.add_argument("--per-event", type=int, default=4)
+    ap.add_argument("--rows", help="base-variant rows CSV: economical selection (see module doc)")
+    ap.add_argument("--max-calls", type=int, help="hard cap on paid Jev calls")
+    ap.add_argument("--subset-to", help="write the selected answers already in the cache to this file and exit")
     a = ap.parse_args()
-    want = select(a.per_event)
+    want = select(a.per_event, trade_drivers(a.rows) if a.rows else None)
     cache = json.loads(JEV_CACHE.read_text()) if JEV_CACHE.exists() else {}
     todo = {k: v for k, v in want.items() if k not in cache}
+    if a.subset_to:
+        sub = {k: cache[k] for k in want if k in cache}
+        Path(a.subset_to).write_text(json.dumps(sub))
+        print(f"{len(want)} selected, {len(sub)} already answered -> {a.subset_to}", flush=True)
+        return
     est = len(todo) * 380 / 1e6 * PRICE_PER_M
-    print(f"{len(want)} headlines selected, {len(todo)} new, est. ${est:.3f} (cap ${a.budget_usd})", flush=True)
+    print(f"{len(want)} headlines selected, {len(todo)} new, est. ${est:.3f} (cap ${a.budget_usd}, "
+          f"max calls {a.max_calls})", flush=True)
     if not a.dry and todo:
-        asyncio.run(run(todo, cache, a.budget_usd))
+        asyncio.run(run(todo, cache, a.budget_usd, a.max_calls))
 
 
 if __name__ == "__main__":

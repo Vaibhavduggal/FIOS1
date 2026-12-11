@@ -7,6 +7,8 @@ detectors fire on, and saves them to cache/gdelt_days/D.json.gz. Resumable: fini
 are skipped. Prices are cached to cache/prices/*.json.
 
 Usage: python scripts/bt_collect.py [DAYS=250]
+Another period, kept apart from the main cache (env): FIOS_BT_CACHE=cache/bt2022 FIOS_BT_FROM=2022-01-03
+FIOS_BT_TO=2025-11-28 python scripts/bt_collect.py 9999
 """
 
 from __future__ import annotations
@@ -24,6 +26,8 @@ from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import os
+
 import httpx
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +40,8 @@ from app.signals.sources import Item  # noqa: E402
 IST = timezone(timedelta(hours=5, minutes=30))
 GDELT = "https://data.gdeltproject.org/gdeltv2"
 HEADERS = {"User-Agent": MARKET_UA, "Accept": "application/json"}
-CACHE = ROOT / "cache"
+CACHE = ROOT / os.getenv("FIOS_BT_CACHE", "cache")
+BT_FROM, BT_TO = os.getenv("FIOS_BT_FROM"), os.getenv("FIOS_BT_TO")
 DAYS_DIR = CACHE / "gdelt_days"
 PRICE_DIR = CACHE / "prices"
 KEEP_THEMES = {t for d in DRIVERS for t in d.gdelt_themes}
@@ -102,13 +107,18 @@ async def ohlc(client: httpx.AsyncClient, symbol: str, rng: str = "2y") -> dict[
     """date(IST) -> [open, high, low, close], cached on disk for the day."""
     PRICE_DIR.mkdir(parents=True, exist_ok=True)
     f = PRICE_DIR / f"{symbol.replace('^', '_').replace('/', '_')}.json"
-    if f.exists() and time.time() - f.stat().st_mtime < 20 * 3600:
+    if f.exists() and (BT_FROM or time.time() - f.stat().st_mtime < 20 * 3600):
         return json.loads(f.read_text())
     for attempt in range(5):
         for host in ("query1", "query2"):
             try:
-                r = await client.get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{symbol}",
-                                     params={"range": rng, "interval": "1d"})
+                params = {"range": rng, "interval": "1d"}
+                if BT_FROM:  # an older period: a year of history before it for volatility and VIX percentiles
+                    a = datetime.fromisoformat(BT_FROM) - timedelta(days=400)
+                    b = datetime.fromisoformat(BT_TO or "2100-01-01") + timedelta(days=15)
+                    params = {"period1": int(a.replace(tzinfo=timezone.utc).timestamp()),
+                              "period2": int(b.replace(tzinfo=timezone.utc).timestamp()), "interval": "1d"}
+                r = await client.get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{symbol}", params=params)
                 if r.status_code == 429:
                     continue
                 r.raise_for_status()
@@ -128,7 +138,10 @@ async def ohlc(client: httpx.AsyncClient, symbol: str, rng: str = "2y") -> dict[
 
 def trading_days(nifty: dict, n: int) -> list[str]:
     today = datetime.now(IST).strftime("%Y-%m-%d")
-    return [d for d in sorted(nifty) if d < today][-n:]
+    ds = [d for d in sorted(nifty) if d < today]
+    if BT_FROM:
+        ds = [d for d in ds if BT_FROM <= d <= (BT_TO or today)]
+    return ds[-n:]
 
 
 async def main(n_days: int) -> None:

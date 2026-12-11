@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT))
 from app.signals import engine, jev, montecarlo  # noqa: E402
 from app.signals.engine import build_events, expand_signals, stock_board  # noqa: E402
 from app.signals.universe import STOCK_BY_TICKER, STOCKS  # noqa: E402
-from scripts.bt_collect import CACHE, DAYS_DIR, HEADERS, IST, load_day, ohlc  # noqa: E402
+from scripts.bt_collect import BT_FROM, BT_TO, CACHE, DAYS_DIR, HEADERS, IST, load_day, ohlc  # noqa: E402
 
 JEV_CACHE = CACHE / "jev.json"
 
@@ -120,6 +120,8 @@ def main(variants: list[str]) -> None:
     days_all = sorted(nifty)
     idx = {d: i for i, d in enumerate(days_all)}
     test_days = sorted(p.name[:10] for p in DAYS_DIR.glob("*.json.gz"))
+    if BT_FROM:
+        test_days = [d for d in test_days if BT_FROM <= d <= (BT_TO or "9999")]
     print(f"{len(test_days)} cached days, prices for {sum(1 for v in prices.values() if v)} symbols", flush=True)
     vix_days = sorted(vix)
     weighers, n_jev = make_jev_weigh()
@@ -229,7 +231,8 @@ def main(variants: list[str]) -> None:
         if k % 10 == 0:
             print(f"  {day} [{k+1}/{len(test_days)}] rows {len(out_rows)} [{time.time()-t0:.0f}s]", flush=True)
 
-    dest = ROOT / "reports" / "bt_rows.csv"
+    import os
+    dest = ROOT / "reports" / os.getenv("FIOS_BT_ROWS", "bt_rows.csv")
     with open(dest, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=sorted({k for r in out_rows for k in r}))
         w.writeheader()

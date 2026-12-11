@@ -33,13 +33,15 @@ from app.signals import playbook, pool  # noqa: E402
 from app.signals.universe import STOCK_BY_TICKER  # noqa: E402
 
 OUT = ROOT / "reports" / "sim_real_year.json"
+import os  # noqa: E402
+PRICES = ROOT / os.getenv("FIOS_BT_CACHE", "cache") / "prices"  # another period's cache (scripts/bt_oos.py)
 START_CAPITAL, LEV, USE = 15000.0, 3.0, 0.95
 EXIT_1515 = 0.00047   # squaring off at 15:15 vs the close (bt_execution.py)
 STOP_SLIP = 0.001     # SL-M fills a little beyond the trigger
 
 
 def prices(t: str) -> dict[str, list[float]]:
-    return json.loads((ROOT / "cache" / "prices" / f"{STOCK_BY_TICKER[t].yahoo}.json").read_text())
+    return json.loads((PRICES / f"{STOCK_BY_TICKER[t].yahoo}.json").read_text())
 
 
 def picks_by_day(seed: dict) -> dict[str, list[dict]]:
@@ -65,7 +67,7 @@ def picks_by_day(seed: dict) -> dict[str, list[dict]]:
 
 
 def run(picks: dict[str, list[dict]], sigma: dict, obey_kill: bool, realloc: bool) -> dict:
-    nifty = json.loads((ROOT / "cache" / "prices" / "_NSEI.json").read_text())
+    nifty = json.loads((PRICES / "_NSEI.json").read_text())
     sessions = sorted(nifty)
     eq, peak, max_dd = START_CAPITAL, START_CAPITAL, 0.0
     paper_wins: list[bool] = []
