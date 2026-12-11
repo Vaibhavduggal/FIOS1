@@ -46,3 +46,4 @@ backend/data/
 backend/cache/
 backend/reports/bt_rows.csv
 backend/reports/*.log
+backend/reports/bt_rows_val_*.csv
