@@ -95,11 +95,15 @@ def check(action: str, horizon: int, f: dict) -> dict:
         blocked.append(f"opened {abs(f['gap_sig']):.1f} sigma against the signal")
     if r.get("stale") is not None and f.get("stale") is not None and f["stale"] > r["stale"]:
         blocked.append(f"{f['stale']:.0%} of the signal is old news (already live yesterday)")
+    if r.get("vix") is not None and f.get("vix_pct") is None:
+        blocked.append("India VIX reading unavailable (no trade without the fear check)")
     if r.get("vix") is not None and f.get("vix_pct") is not None and f["vix_pct"] > r["vix"]:
         blocked.append(f"India VIX high ({f['vix_pct']:.0%} percentile)")
     if r.get("ngap") is not None and f.get("nifty_gap") is not None and side * f["nifty_gap"] < -r["ngap"]:
         blocked.append(f"Nifty opened {f['nifty_gap'] * 100:+.2f}% (shorts lost on gap-up days; limit "
                        f"{r['ngap'] * 100:+.1f}%)" if side < 0 else f"Nifty opened {f['nifty_gap'] * 100:+.2f}% against the trade")
+    if (r.get("tr5_max") is not None or r.get("trend")) and f.get("nifty_tr5") is None:
+        blocked.append("Nifty trend unavailable (no trade without the trend check)")
     if r.get("tr5_max") is not None and f.get("nifty_tr5") is not None and f["nifty_tr5"] > r["tr5_max"]:
         blocked.append(f"Nifty up {f['nifty_tr5'] * 100:+.1f}% over 5 days (this month's rule skips above "
                        f"{r['tr5_max'] * 100:+.1f}%)")

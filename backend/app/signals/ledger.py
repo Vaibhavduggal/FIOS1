@@ -24,7 +24,7 @@ from pathlib import Path
 
 import httpx
 
-from app.signals import market
+from app.signals import market, tradingdays
 from app.signals.universe import STOCK_BY_TICKER
 
 logger = logging.getLogger(__name__)
@@ -107,9 +107,9 @@ async def _list(prefix: str) -> list[str]:
 # ───────────────────────── recording ─────────────────────────
 
 def session_window(now: datetime | None = None) -> str | None:
-    """'preopen' (08:00-08:45 IST), 'final' (08:45-09:15), 'late' (09:15-15:30) on weekdays, else None."""
+    """'preopen' (08:00-08:45 IST), 'final' (08:45-09:15), 'late' (09:15-15:30) on NSE trading days, else None."""
     t = (now or datetime.now(timezone.utc)).astimezone(IST)
-    if t.weekday() >= 5:
+    if not tradingdays.is_trading_day(t):
         return None
     hm = (t.hour, t.minute)
     if (8, 0) <= hm < LOCK_AT:
@@ -253,14 +253,21 @@ def score_trade(t: dict, bar: list[float] | None, nifty: list[float] | None, liv
         o = t["ref_price"]  # late plan: scored from the price when it was recorded, not the open
     if not o or not c:
         return {**t, "status": "pending"}
+    sp = (t.get("plan") or {}).get("stop_pct")
+    stopped = False
+    if sp and t.get("entry_at") != "record":
+        # the SL-M order sits sp% beyond the fill (the open): if the day's range reached it, the trade ended there
+        worst = h if side < 0 else lo
+        if worst and side * (worst / o - 1) * 100 <= -sp:
+            stopped, c = True, o * (1 - side * sp / 100)
     pnl = side * (c / o - 1) * 100 - COST_PCT
     res = {**t, "entry": round(o, 2), "exit": round(c, 2), "pnl_pct": round(pnl, 3), "win": pnl > 0,
-           "status": "live" if live else "closed"}
+           "status": "live" if live else "closed", "stopped": stopped}
     if t.get("qty"):
         res["pnl_rs"] = round(t["qty"] * o * pnl / 100, 1)
     if nifty and nifty[0] and nifty[3]:
         res["vs_nifty_pct"] = round(side * ((c / o - 1) - (nifty[3] / nifty[0] - 1)) * 100 - COST_PCT, 3)
-    sp, tp = (t.get("plan") or {}).get("stop_pct"), (t.get("plan") or {}).get("target_pct")
+    tp = (t.get("plan") or {}).get("target_pct")
     if h and lo and sp and tp:
         adverse = (h / o - 1) * 100 if side < 0 else (1 - lo / o) * 100
         favour = (1 - lo / o) * 100 if side < 0 else (h / o - 1) * 100

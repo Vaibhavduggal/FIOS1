@@ -127,9 +127,10 @@ export default function MonitorPage() {
           <span className="text-[10px] uppercase tracking-[0.18em] text-fg-dim hidden sm:inline">India Market Monitor</span>
         </div>
         {snap.market && (
-          <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
+          <span title={snap.market.holiday ? `NSE is shut today: ${snap.market.holiday}` : undefined}
+            className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
             snap.market.open ? "text-accent-green border-accent-green/40" : "text-fg-dim border-[#2e3140]"}`}>
-            NSE {snap.market.label}
+            NSE {snap.market.label}{snap.market.holiday ? ` · ${snap.market.holiday}` : ""}
           </span>
         )}
         <div className="hidden md:flex items-center gap-3 text-[9px] font-mono text-fg-dim">

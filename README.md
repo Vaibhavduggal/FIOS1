@@ -92,6 +92,26 @@ fell to +0.069%/day (t 1.69). Tariff news about India hit exporters whoever impo
 "hits 3-month high / lowest since" as direction words: +0.039%/day (t 1.08). The detector stays as tested.
 Both show how thin the edge is: small wording changes move the out-of-sample result by half.
 
+## Real-money safeguards
+
+- **NSE holidays** (`app/signals/tradingdays.py`): no plan is recorded, scored or shown as "trade today" on a
+  day NSE is shut. Built in: NSE's official 2026 list and the 2027 holidays fixed by date (26 Jan, Good Friday
+  26 Mar, 14 Apr). The festival dates of 2027 move every year: when NSE publishes its 2027 circular (mid
+  December), add them in Vercel as `FIOS_HOLIDAYS=2027-03-22:Holi,2027-03-10:Id-ul-Fitr,...` (project
+  fios-api, then redeploy). Backstop: if the Nifty has not printed a price by 09:30 on a day FIOS thought was
+  open, the day is treated as closed.
+- **Fail closed on missing data**: if the India VIX or the Nifty trend cannot be read, or the last reading is
+  more than 5 days old, every SELL call is blocked ("no trade without the fear check"). Before, a missing VIX
+  silently let trades through on what could have been a high-fear day.
+- **Stops count in the track record**: a trade whose day range reached its SL-M stop is scored at the stop
+  (loss = stop % + charges), not at the close. The account equity that sizes the next day's orders is built
+  from these results.
+- **5% margin kept free**: orders use 95% of the 3x buying power (`FIOS_MARGIN_USE`), so an open above the
+  last quote does not get an order rejected for margin.
+- **Your broker is the truth**: FIOS's equity is the paper result of the locked list at the official open.
+  If you skip a trade, fill at a different price or add money, set `FIOS_CAPITAL` so the sizes match your
+  real account.
+
 ## Are the forecasts honest? (`scripts/audit_models.py`, `reports/audit_models.json`)
 
 Checked against what really happened over the past year:

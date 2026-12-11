@@ -149,7 +149,7 @@ export interface SourceStatus {
 export interface Snapshot {
   generated_at: string | null;
   status: string;
-  market?: { ist: string; open: boolean; pre_open: boolean; label: string };
+  market?: { ist: string; open: boolean; pre_open: boolean; label: string; holiday?: string };
   events: SignalEvent[];
   board: BoardRow[];
   indices?: IndexRow[];

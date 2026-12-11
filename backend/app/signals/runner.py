@@ -17,7 +17,7 @@ import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 
-from app.signals import intel, jev, llm, market, outlook, physical, sources
+from app.signals import intel, jev, llm, market, outlook, physical, sources, tradingdays
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, detect, expand_signals, stock_board
 from app.signals.store import Store
@@ -32,10 +32,15 @@ IST = timezone(timedelta(hours=5, minutes=30))
 def market_status(now: datetime | None = None) -> dict:
     t = (now or datetime.now(timezone.utc)).astimezone(IST)
     mins = t.hour * 60 + t.minute
-    open_ = t.weekday() < 5 and 9 * 60 + 15 <= mins <= 15 * 60 + 30
-    pre = t.weekday() < 5 and 9 * 60 <= mins < 9 * 60 + 15
-    return {"ist": t.strftime("%a %d %b %H:%M IST"), "open": open_, "pre_open": pre,
-            "label": "OPEN" if open_ else "PRE-OPEN" if pre else "CLOSED"}
+    trading = tradingdays.is_trading_day(t)
+    open_ = trading and 9 * 60 + 15 <= mins <= 15 * 60 + 30
+    pre = trading and 9 * 60 <= mins < 9 * 60 + 15
+    out = {"ist": t.strftime("%a %d %b %H:%M IST"), "open": open_, "pre_open": pre,
+           "label": "OPEN" if open_ else "PRE-OPEN" if pre else "CLOSED"}
+    hol = tradingdays.holiday(t) if t.weekday() < 5 else None
+    if hol:
+        out.update(holiday=hol, label="HOLIDAY")
+    return out
 
 
 class SignalRunner:
@@ -342,6 +347,7 @@ class SignalRunner:
             q = await market.quotes(syms + board_syms)
             self.macro_quotes = {k: q[v[0]] for k, v in MACRO.items() if v[0] in q}
             self.index_quotes = {i.symbol: q[i.yahoo] for i in INDICES if i.yahoo in q}
+            tradingdays.check_live((q.get("^NSEI") or {}).get("time"))
             self.stock_quotes.update({s.removesuffix(".NS"): q[s] for s in board_syms if s in q})
             self._mark("market", bool(q), f"{sum(1 for x in syms if x in q)}/{len(syms)} index & macro quotes")
         except Exception as e:  # noqa: BLE001

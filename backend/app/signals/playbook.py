@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 
-from app.signals import jev, market, montecarlo, rules
+from app.signals import jev, market, montecarlo, rules, tradingdays
 from app.signals.universe import STOCK_BY_TICKER, intraday_block
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -30,11 +30,7 @@ _cache: dict[tuple, tuple[float, dict]] = {}
 
 def next_session(now: datetime | None = None) -> str:
     t = (now or datetime.now(timezone.utc)).astimezone(IST)
-    d = t.date()
-    if t.weekday() >= 5 or (t.hour, t.minute) > (15, 30):
-        d += timedelta(days=1)
-    while d.weekday() >= 5:
-        d += timedelta(days=1)
+    d = tradingdays.next_trading_day(t.date(), include=(t.hour, t.minute) <= (15, 30))
     return d.strftime("%a %d %b %Y")
 
 
@@ -200,10 +196,13 @@ def capital_plan(trades: list[dict], equity: float | None = None) -> dict:
     import os
     capital = float(equity) if equity else float(os.getenv("FIOS_CAPITAL", "15000"))
     lev = float(os.getenv("FIOS_LEVERAGE", "3"))
+    # keep 5% of the margin free: the open can print above the last quote, and a broker rejects an order
+    # that needs more margin than is free (FIOS_MARGIN_USE overrides)
+    use = min(1.0, max(0.5, float(os.getenv("FIOS_MARGIN_USE", "0.95"))))
     day = [t for t in trades if t["horizon_days"] == 1]
     if not day:
         return {"capital": capital, "leverage": lev, "orders": [], "note": "no intraday trade today"}
-    alloc = capital * lev / len(day)
+    alloc = capital * lev * use / len(day)
     orders = []
     for t in day:
         px = t.get("price") or 0
@@ -220,7 +219,7 @@ def capital_plan(trades: list[dict], equity: float | None = None) -> dict:
         t["order"] = o
         orders.append(o)
     live = [o for o in orders if not o.get("skip")]
-    return {"capital": capital, "leverage": lev, "buying_power": capital * lev, "per_trade": round(alloc),
+    return {"capital": capital, "leverage": lev, "buying_power": capital * lev, "margin_use": use, "per_trade": round(alloc),
             "orders": orders, "exposure": sum(o["value"] for o in live),
             "worst_case_rs": sum(o.get("max_loss_rs", 0) for o in live),
             "how": "Place MIS (intraday) market orders in the 09:00-09:08 pre-open auction so you fill at the "
@@ -290,12 +289,13 @@ def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -
                     blocks[k] = blocks.get(k, 0) + 1
         why_none = max(blocks, key=blocks.get) if blocks else "no stock has a strong enough SELL signal"
     out = {"orders": orders, "count": len(orders), "final": final, "locked_at": status.get("locked_at")}
-    weekday = t.weekday() < 5
+    weekday = tradingdays.is_trading_day(t)
     if not weekday or hm >= (15, 30) or hm < (8, 0):
         when = pb.get("session") or "the next session"
         msg = (f"{len(orders)} stocks lined up for {when} (provisional)" if orders
                else f"Probably no trade for {when}: {why_none}")
-        return {**out, "state": "closed", "headline": "Market closed",
+        hol = tradingdays.holiday(t) if t.weekday() < 5 else None
+        return {**out, "state": "closed", "headline": f"NSE holiday: {hol}" if hol else "Market closed",
                 "detail": f"{msg}. The list locks at 08:45 IST; open FIOS between 08:45 and 09:05."}
     if not orders:
         return {**out, "state": "no_trade", "headline": "NO TRADE today",

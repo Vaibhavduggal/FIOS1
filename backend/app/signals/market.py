@@ -182,10 +182,11 @@ def _session_cutoff(now=None) -> str:
     open'. Before 15:30 on a weekday that is today; after the close it is the next session."""
     from datetime import datetime, timedelta, timezone as _tz
     ist = _tz(timedelta(hours=5, minutes=30))
+    from app.signals import tradingdays
     t = (now or datetime.now(_tz.utc)).astimezone(ist)
-    if t.weekday() < 5 and (t.hour, t.minute) < (15, 30):
+    if tradingdays.is_trading_day(t) and (t.hour, t.minute) < (15, 30):
         return t.strftime("%Y-%m-%d")
-    return (t + timedelta(days=1)).strftime("%Y-%m-%d")
+    return tradingdays.next_trading_day(t.date(), include=False).strftime("%Y-%m-%d")
 
 
 def _dated_closes(res: dict) -> list[tuple[str, float]]:
@@ -212,13 +213,18 @@ async def context(now=None) -> dict:
                                                   _chart(client, "^NSEI", "3mo", "1d", 300))
     cut = _session_cutoff(now)
     out: dict = {"session": cut}
+    from datetime import date as _date, timedelta as _td
+    old = (_date.fromisoformat(cut) - _td(days=5)).isoformat()  # last close older than this = stale feed
     if vix_res:
-        v = [c for d, c in _dated_closes(vix_res) if d < cut][-250:]
+        vd = [(d, c) for d, c in _dated_closes(vix_res) if d < cut][-250:]
+        v = [c for _, c in vd]
         if v:
-            out["vix"] = round(v[-1], 2)
-            out["vix_pct"] = round(sum(1 for x in v if x <= v[-1]) / len(v), 3)
+            out["vix"], out["vix_date"] = round(v[-1], 2), vd[-1][0]
+            if vd[-1][0] >= old and len(v) >= 100:  # a stale or short history is no fear reading at all
+                out["vix_pct"] = round(sum(1 for x in v if x <= v[-1]) / len(v), 3)
     if nifty_res:
-        n = [c for d, c in _dated_closes(nifty_res) if d < cut]
+        nd = [(d, c) for d, c in _dated_closes(nifty_res) if d < cut]
+        n = [c for _, c in nd] if nd and nd[-1][0] >= old else []
         if len(n) >= 6:
             out["nifty_tr5"] = round(n[-1] / n[-6] - 1, 4)
         if len(n) >= 21:

@@ -97,6 +97,15 @@ def test_score_short_open_to_close():
     assert ledger.score_trade(t, None, None)["status"] == "pending"
 
 
+def test_stopped_short_is_scored_at_the_stop_not_the_close():
+    t = {**ledger._entry_from(_pb(["A"]))[0], "qty": 10}
+    # opened 100, ran to 103 (stop 2% = 102 is hit), closed back at 97: the real trade lost 2%, not won 3%
+    s = ledger.score_trade(t, [100, 103, 96, 97], None)
+    assert s["stopped"] and s["exit"] == 102.0 and s["pnl_pct"] == pytest.approx(-2.0 - ledger.COST_PCT)
+    assert not s["win"] and s["pnl_rs"] == round(10 * 100 * (-2.0 - ledger.COST_PCT) / 100, 1)
+    assert not ledger.score_trade(t, [100, 101.9, 96, 97], None)["stopped"]
+
+
 def test_unchanged_plan_is_not_rewritten():
     run = asyncio.run
     assert run(ledger.maybe_record(_pb(["A"]), datetime(2026, 12, 15, 8, 5, tzinfo=IST)))

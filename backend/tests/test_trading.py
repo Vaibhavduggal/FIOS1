@@ -38,11 +38,12 @@ def test_capital_plan_for_15k(monkeypatch):
     monkeypatch.setenv("FIOS_LEVERAGE", "3")
     trades = [_t("A", 500.0), _t("B", 128000.0), _t("C", 2000.0)]
     p = playbook.capital_plan(trades)
-    assert p["per_trade"] == 15000
+    assert p["per_trade"] == 14250  # 15,000 x 3 x 95% (5% margin kept free) / 3
     a, b, c = p["orders"]
-    assert a["qty"] == 30 and a["stop_price"] == 515.0 and a["max_loss_rs"] == 450
+    assert a["qty"] == 28 and a["stop_price"] == 515.0 and a["max_loss_rs"] == 420
     assert b["qty"] == 0 and "skip" in b
-    assert c["qty"] == 7 and p["exposure"] == 30 * 500 + 7 * 2000
+    assert c["qty"] == 7 and p["exposure"] == 28 * 500 + 7 * 2000
+    assert p["exposure"] <= 15000 * 3 * 0.95
 
 
 def test_untradable_stocks_blocked():
