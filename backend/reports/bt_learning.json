@@ -1,0 +1,745 @@
+{
+ "window": "2026-03-02 .. 2026-12-09 (190 days)",
+ "variants": {
+  "current (monthly re-pick, top 5)": {
+   "avg_day_pct": 0.088,
+   "t": 2.27,
+   "traded_days": 61,
+   "days": 190
+  },
+  "current, with 2.5-sigma stop": {
+   "avg_day_pct": 0.084,
+   "t": 2.16,
+   "traded_days": 61,
+   "days": 190
+  },
+  "daily re-pick of the grid": {
+   "avg_day_pct": 0.083,
+   "t": 2.2,
+   "traded_days": 61,
+   "days": 190,
+   "diff_pct": -0.005,
+   "t_diff": -0.93
+  },
+  "story scorecard, mute": {
+   "avg_day_pct": 0.095,
+   "t": 2.27,
+   "traded_days": 57,
+   "days": 190,
+   "diff_pct": 0.007,
+   "t_diff": 0.26
+  },
+  "story scorecard, mute, half-life 60d": {
+   "avg_day_pct": 0.073,
+   "t": 1.82,
+   "traded_days": 58,
+   "days": 190,
+   "diff_pct": -0.015,
+   "t_diff": -0.68
+  },
+  "story scorecard, tilt": {
+   "avg_day_pct": 0.094,
+   "t": 2.42,
+   "traded_days": 61,
+   "days": 190,
+   "diff_pct": 0.007,
+   "t_diff": 0.81
+  },
+  "story scorecard, tilt, half-life 60d": {
+   "avg_day_pct": 0.095,
+   "t": 2.48,
+   "traded_days": 61,
+   "days": 190,
+   "diff_pct": 0.008,
+   "t_diff": 1.37
+  },
+  "sector scorecard, mute": {
+   "avg_day_pct": 0.051,
+   "t": 1.3,
+   "traded_days": 59,
+   "days": 190,
+   "diff_pct": -0.037,
+   "t_diff": -1.84
+  },
+  "sector scorecard, mute, half-life 60d": {
+   "avg_day_pct": 0.083,
+   "t": 1.99,
+   "traded_days": 58,
+   "days": 190,
+   "diff_pct": -0.005,
+   "t_diff": -0.19
+  },
+  "sector scorecard, tilt": {
+   "avg_day_pct": 0.113,
+   "t": 2.84,
+   "traded_days": 61,
+   "days": 190,
+   "diff_pct": 0.026,
+   "t_diff": 1.4
+  },
+  "sector scorecard, tilt, half-life 60d": {
+   "avg_day_pct": 0.11,
+   "t": 2.72,
+   "traded_days": 61,
+   "days": 190,
+   "diff_pct": 0.022,
+   "t_diff": 1.28
+  },
+  "stock scorecard, mute": {
+   "avg_day_pct": 0.095,
+   "t": 2.31,
+   "traded_days": 60,
+   "days": 190,
+   "diff_pct": 0.007,
+   "t_diff": 0.39
+  },
+  "stock scorecard, mute, half-life 60d": {
+   "avg_day_pct": 0.09,
+   "t": 2.12,
+   "traded_days": 60,
+   "days": 190,
+   "diff_pct": 0.002,
+   "t_diff": 0.08
+  },
+  "stock scorecard, tilt": {
+   "avg_day_pct": 0.107,
+   "t": 2.54,
+   "traded_days": 61,
+   "days": 190,
+   "diff_pct": 0.019,
+   "t_diff": 1.03
+  },
+  "stock scorecard, tilt, half-life 60d": {
+   "avg_day_pct": 0.101,
+   "t": 2.47,
+   "traded_days": 61,
+   "days": 190,
+   "diff_pct": 0.013,
+   "t_diff": 0.79
+  },
+  "story x sector scorecard, mute": {
+   "avg_day_pct": 0.047,
+   "t": 1.2,
+   "traded_days": 58,
+   "days": 190,
+   "diff_pct": -0.041,
+   "t_diff": -1.2
+  },
+  "story x sector scorecard, mute, half-life 60d": {
+   "avg_day_pct": 0.049,
+   "t": 1.4,
+   "traded_days": 57,
+   "days": 190,
+   "diff_pct": -0.038,
+   "t_diff": -1.26
+  },
+  "story x sector scorecard, tilt": {
+   "avg_day_pct": 0.095,
+   "t": 2.35,
+   "traded_days": 61,
+   "days": 190,
+   "diff_pct": 0.007,
+   "t_diff": 0.33
+  },
+  "story x sector scorecard, tilt, half-life 60d": {
+   "avg_day_pct": 0.117,
+   "t": 2.9,
+   "traded_days": 61,
+   "days": 190,
+   "diff_pct": 0.029,
+   "t_diff": 1.69
+  },
+  "story scorecard, mute, prior weight 5": {
+   "avg_day_pct": 0.092,
+   "t": 2.17,
+   "traded_days": 57,
+   "days": 190,
+   "diff_pct": 0.004,
+   "t_diff": 0.14
+  },
+  "story scorecard, mute, prior weight 50": {
+   "avg_day_pct": 0.073,
+   "t": 1.84,
+   "traded_days": 59,
+   "days": 190,
+   "diff_pct": -0.015,
+   "t_diff": -0.7
+  },
+  "ridge model retrained daily, with the calm-market filters": {
+   "avg_day_pct": 0.101,
+   "t": 2.25,
+   "traded_days": 58,
+   "days": 190,
+   "diff_pct": 0.014,
+   "t_diff": 0.36
+  },
+  "ridge model retrained daily, without the calm-market filters": {
+   "avg_day_pct": -0.014,
+   "t": -0.15,
+   "traded_days": 165,
+   "days": 190,
+   "diff_pct": -0.102,
+   "t_diff": -1.06
+  },
+  "gbm model retrained daily, with the calm-market filters": {
+   "avg_day_pct": 0.058,
+   "t": 1.2,
+   "traded_days": 57,
+   "days": 190,
+   "diff_pct": -0.029,
+   "t_diff": -0.61
+  },
+  "gbm model retrained daily, without the calm-market filters": {
+   "avg_day_pct": -0.051,
+   "t": -0.5,
+   "traded_days": 159,
+   "days": 190,
+   "diff_pct": -0.138,
+   "t_diff": -1.36
+  },
+  "guard: current vs 'story x sector scorecard, tilt, half-life 60d', monthly, 60-day lookback": {
+   "avg_day_pct": 0.1,
+   "t": 2.57,
+   "traded_days": 61,
+   "days": 190,
+   "diff_pct": 0.012,
+   "t_diff": 0.98,
+   "days_on_learner": 81
+  },
+  "BUY calls, top 5 by velocity, calm days (long side, reference)": {
+   "avg_day_pct": -0.037,
+   "t": -0.93,
+   "traded_days": 69,
+   "days": 190
+  },
+  "BUY calls, ridge model retrained daily": {
+   "avg_day_pct": -0.082,
+   "t": -1.74,
+   "traded_days": 51,
+   "days": 190
+  }
+ },
+ "scorecards_end_of_year": {
+  "story": [
+   {
+    "key": "rbi_rates",
+    "avg_pct": -0.491,
+    "n": 27.0
+   },
+   {
+    "key": "us_rates",
+    "avg_pct": -0.331,
+    "n": 37.0
+   },
+   {
+    "key": "india_politics",
+    "avg_pct": -0.151,
+    "n": 19.0
+   },
+   {
+    "key": "natural_gas",
+    "avg_pct": -0.078,
+    "n": 23.0
+   },
+   {
+    "key": "india_disaster",
+    "avg_pct": -0.003,
+    "n": 101.0
+   },
+   {
+    "key": "crude_oil",
+    "avg_pct": 0.026,
+    "n": 305.0
+   },
+   {
+    "key": "crude_oil",
+    "avg_pct": 0.026,
+    "n": 305.0
+   },
+   {
+    "key": "us_trade_india",
+    "avg_pct": 0.032,
+    "n": 169.0
+   },
+   {
+    "key": "monsoon",
+    "avg_pct": 0.059,
+    "n": 99.0
+   },
+   {
+    "key": "middle_east",
+    "avg_pct": 0.094,
+    "n": 677.0
+   },
+   {
+    "key": "russia_ukraine",
+    "avg_pct": 0.131,
+    "n": 146.0
+   },
+   {
+    "key": "pandemic",
+    "avg_pct": 0.171,
+    "n": 55.0
+   }
+  ],
+  "sector": [
+   {
+    "key": "Autos",
+    "avg_pct": -0.166,
+    "n": 90.0
+   },
+   {
+    "key": "Financials",
+    "avg_pct": -0.125,
+    "n": 167.0
+   },
+   {
+    "key": "Energy",
+    "avg_pct": -0.021,
+    "n": 347.0
+   },
+   {
+    "key": "Consumer Discretionary",
+    "avg_pct": 0.092,
+    "n": 575.0
+   },
+   {
+    "key": "Industrials",
+    "avg_pct": 0.096,
+    "n": 158.0
+   },
+   {
+    "key": "Materials",
+    "avg_pct": 0.166,
+    "n": 260.0
+   },
+   {
+    "key": "Consumer Discretionary",
+    "avg_pct": 0.092,
+    "n": 575.0
+   },
+   {
+    "key": "Industrials",
+    "avg_pct": 0.096,
+    "n": 158.0
+   },
+   {
+    "key": "Materials",
+    "avg_pct": 0.166,
+    "n": 260.0
+   },
+   {
+    "key": "Healthcare",
+    "avg_pct": 0.172,
+    "n": 23.0
+   },
+   {
+    "key": "FMCG",
+    "avg_pct": 0.256,
+    "n": 55.0
+   },
+   {
+    "key": "IT",
+    "avg_pct": 0.568,
+    "n": 16.0
+   }
+  ],
+  "stock": [
+   {
+    "key": "SONACOMS",
+    "avg_pct": -0.561,
+    "n": 10.0
+   },
+   {
+    "key": "AXISBANK",
+    "avg_pct": -0.359,
+    "n": 10.0
+   },
+   {
+    "key": "ESCORTS",
+    "avg_pct": -0.263,
+    "n": 36.0
+   },
+   {
+    "key": "IGL",
+    "avg_pct": -0.262,
+    "n": 26.0
+   },
+   {
+    "key": "ICICIGI",
+    "avg_pct": -0.254,
+    "n": 20.0
+   },
+   {
+    "key": "TRIDENT",
+    "avg_pct": -0.124,
+    "n": 59.0
+   },
+   {
+    "key": "TCS",
+    "avg_pct": 0.379,
+    "n": 12.0
+   },
+   {
+    "key": "CHAMBLFERT",
+    "avg_pct": 0.399,
+    "n": 33.0
+   },
+   {
+    "key": "AVANTIFEED",
+    "avg_pct": 0.443,
+    "n": 21.0
+   },
+   {
+    "key": "HINDUNILVR",
+    "avg_pct": 0.537,
+    "n": 18.0
+   },
+   {
+    "key": "MGL",
+    "avg_pct": 0.613,
+    "n": 11.0
+   },
+   {
+    "key": "SCI",
+    "avg_pct": 0.658,
+    "n": 16.0
+   }
+  ],
+  "story x sector": [
+   {
+    "key": [
+     "us_rates",
+     "Financials"
+    ],
+    "avg_pct": -0.433,
+    "n": 33.0
+   },
+   {
+    "key": [
+     "rbi_rates",
+     "Financials"
+    ],
+    "avg_pct": -0.402,
+    "n": 18.0
+   },
+   {
+    "key": [
+     "natural_gas",
+     "Energy"
+    ],
+    "avg_pct": -0.302,
+    "n": 16.0
+   },
+   {
+    "key": [
+     "russia_ukraine",
+     "Industrials"
+    ],
+    "avg_pct": -0.257,
+    "n": 26.0
+   },
+   {
+    "key": [
+     "crude_oil",
+     "Industrials"
+    ],
+    "avg_pct": -0.229,
+    "n": 24.0
+   },
+   {
+    "key": [
+     "us_trade_india",
+     "Autos"
+    ],
+    "avg_pct": -0.228,
+    "n": 21.0
+   },
+   {
+    "key": [
+     "middle_east",
+     "Industrials"
+    ],
+    "avg_pct": 0.168,
+    "n": 79.0
+   },
+   {
+    "key": [
+     "middle_east",
+     "Materials"
+    ],
+    "avg_pct": 0.171,
+    "n": 89.0
+   },
+   {
+    "key": [
+     "pandemic",
+     "Healthcare"
+    ],
+    "avg_pct": 0.172,
+    "n": 23.0
+   },
+   {
+    "key": [
+     "russia_ukraine",
+     "Materials"
+    ],
+    "avg_pct": 0.222,
+    "n": 113.0
+   },
+   {
+    "key": [
+     "monsoon",
+     "FMCG"
+    ],
+    "avg_pct": 0.368,
+    "n": 28.0
+   },
+   {
+    "key": [
+     "us_trade_india",
+     "FMCG"
+    ],
+    "avg_pct": 0.443,
+    "n": 21.0
+   }
+  ]
+ },
+ "diagnosis_current_rule": {
+  "story": [
+   {
+    "key": "middle_east",
+    "n": 95,
+    "avg_pct": 0.253,
+    "win": 0.55,
+    "t": 1.82
+   },
+   {
+    "key": "crude_oil",
+    "n": 56,
+    "avg_pct": 0.155,
+    "win": 0.54,
+    "t": 0.87
+   },
+   {
+    "key": "russia_ukraine",
+    "n": 20,
+    "avg_pct": 0.391,
+    "win": 0.6,
+    "t": 1.55
+   },
+   {
+    "key": "india_disaster",
+    "n": 19,
+    "avg_pct": 0.176,
+    "win": 0.53,
+    "t": 0.86
+   },
+   {
+    "key": "monsoon",
+    "n": 18,
+    "avg_pct": 0.656,
+    "win": 0.78,
+    "t": 2.2
+   },
+   {
+    "key": "us_trade_india",
+    "n": 13,
+    "avg_pct": 0.406,
+    "win": 0.69,
+    "t": 0.49
+   },
+   {
+    "key": "us_rates",
+    "n": 11,
+    "avg_pct": -0.322,
+    "win": 0.36,
+    "t": -1.1
+   },
+   {
+    "key": "rbi_rates",
+    "n": 5,
+    "avg_pct": -0.684,
+    "win": 0.4,
+    "t": -1.19
+   },
+   {
+    "key": "pandemic",
+    "n": 3,
+    "avg_pct": -0.299,
+    "win": 0.67,
+    "t": -0.3
+   },
+   {
+    "key": "us_tech_demand",
+    "n": 3,
+    "avg_pct": 1.141,
+    "win": 1.0,
+    "t": 2.47
+   },
+   {
+    "key": "company:AXISBANK",
+    "n": 1,
+    "avg_pct": -0.047,
+    "win": 0.0,
+    "t": 0.0
+   },
+   {
+    "key": "company:HDFCBANK",
+    "n": 1,
+    "avg_pct": 1.807,
+    "win": 1.0,
+    "t": 0.0
+   },
+   {
+    "key": "india_pakistan",
+    "n": 1,
+    "avg_pct": 0.961,
+    "win": 1.0,
+    "t": 0.0
+   }
+  ],
+  "sector": [
+   {
+    "key": "Consumer Discretionary",
+    "n": 64,
+    "avg_pct": 0.603,
+    "win": 0.66,
+    "t": 2.61
+   },
+   {
+    "key": "Energy",
+    "n": 58,
+    "avg_pct": -0.197,
+    "win": 0.45,
+    "t": -1.68
+   },
+   {
+    "key": "Materials",
+    "n": 40,
+    "avg_pct": 0.564,
+    "win": 0.7,
+    "t": 2.45
+   },
+   {
+    "key": "Financials",
+    "n": 36,
+    "avg_pct": -0.029,
+    "win": 0.47,
+    "t": -0.17
+   },
+   {
+    "key": "Industrials",
+    "n": 28,
+    "avg_pct": -0.031,
+    "win": 0.43,
+    "t": -0.13
+   },
+   {
+    "key": "Autos",
+    "n": 12,
+    "avg_pct": 0.288,
+    "win": 0.67,
+    "t": 0.74
+   },
+   {
+    "key": "FMCG",
+    "n": 5,
+    "avg_pct": 0.899,
+    "win": 0.8,
+    "t": 1.9
+   },
+   {
+    "key": "IT",
+    "n": 3,
+    "avg_pct": 1.141,
+    "win": 1.0,
+    "t": 2.47
+   }
+  ],
+  "signal": [
+   {
+    "key": "|net| >= 0.8",
+    "n": 100,
+    "avg_pct": 0.035,
+    "win": 0.54,
+    "t": 0.29
+   },
+   {
+    "key": "|net| 0.3-0.5",
+    "n": 82,
+    "avg_pct": 0.548,
+    "win": 0.62,
+    "t": 3.29
+   },
+   {
+    "key": "|net| 0.5-0.8",
+    "n": 64,
+    "avg_pct": 0.169,
+    "win": 0.55,
+    "t": 0.89
+   }
+  ],
+  "kind": [
+   {
+    "key": "direct",
+    "n": 161,
+    "avg_pct": 0.256,
+    "win": 0.58,
+    "t": 2.24
+   },
+   {
+    "key": "indirect",
+    "n": 85,
+    "avg_pct": 0.212,
+    "win": 0.54,
+    "t": 1.49
+   }
+  ],
+  "weekday": [
+   {
+    "key": "Fri",
+    "n": 53,
+    "avg_pct": 0.081,
+    "win": 0.6,
+    "t": 0.38
+   },
+   {
+    "key": "Mon",
+    "n": 51,
+    "avg_pct": 0.315,
+    "win": 0.59,
+    "t": 1.65
+   },
+   {
+    "key": "Tue",
+    "n": 50,
+    "avg_pct": 0.501,
+    "win": 0.58,
+    "t": 2.52
+   },
+   {
+    "key": "Wed",
+    "n": 49,
+    "avg_pct": 0.214,
+    "win": 0.55,
+    "t": 1.22
+   },
+   {
+    "key": "Thu",
+    "n": 43,
+    "avg_pct": 0.077,
+    "win": 0.51,
+    "t": 0.35
+   }
+  ],
+  "stops": {
+   "trades": 246,
+   "stopped": 6,
+   "avg_no_stop_pct": 0.241,
+   "avg_with_stop_pct": 0.225
+  }
+ },
+ "best_learner": "story x sector scorecard, tilt, half-life 60d",
+ "n_variants_tested": 28
+}
