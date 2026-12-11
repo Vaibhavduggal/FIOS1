@@ -1,0 +1,32 @@
+{
+ "days": 190,
+ "with_jev_pct_day": 0.104,
+ "unchanged_when_jev_is_up": "by construction: the block needs jev_ok False, which never happens with Jev up (tests/test_no_jev.py)",
+ "no_jev_days_traded": 47,
+ "no_jev_avg_pct_per_traded_day": 0.048,
+ "no_jev_worst_day_pct": -6.02,
+ "no_jev_losing_days_share": 0.383,
+ "outages": {
+  "5% of days": {
+   "rule_gain_pct_total_median": -0.18,
+   "rule_gain_pct_total_5th": -2.71,
+   "rule_gain_pct_total_95th": 2.55,
+   "rule_helps_share": 0.335,
+   "rule_costs_share": 0.589
+  },
+  "10% of days": {
+   "rule_gain_pct_total_median": -0.54,
+   "rule_gain_pct_total_5th": -3.77,
+   "rule_gain_pct_total_95th": 5.46,
+   "rule_helps_share": 0.357,
+   "rule_costs_share": 0.641
+  },
+  "25% of days": {
+   "rule_gain_pct_total_median": -1.04,
+   "rule_gain_pct_total_5th": -5.94,
+   "rule_gain_pct_total_95th": 6.16,
+   "rule_helps_share": 0.39,
+   "rule_costs_share": 0.61
+  }
+ }
+}

@@ -337,6 +337,22 @@ def coverage() -> tuple[int, int]:
     return sum(1 for k in want if k in _answers), len(want)
 
 
+MIN_COVERAGE = 0.8  # no Jev, no trade: below this share of key headlines judged, FIOS shows no trades
+
+
+def health(want: list[str] | None = None) -> dict:
+    """Is Jev doing its job? on: a key is set and the tested rules use Jev weights; judged / wanted: key
+    headlines behind the live events that Jev has answered. ok is False when Jev is off or under
+    MIN_COVERAGE: the backtest's edge comes almost entirely from Jev's weights (scripts/bt_smarter.py R0),
+    so without them FIOS does not trade."""
+    used = _mode(None) in ("filter", "soft", "dir")
+    on = enabled() and used
+    keys = want if want is not None else (_store.get("want") or [])
+    got = sum(1 for k in keys if k in _answers)
+    ok = (not used) or (on and (not keys or got / len(keys) >= MIN_COVERAGE))
+    return {"on": on, "judged": got, "wanted": len(keys), "ok": ok}
+
+
 def cached_weigh(mode: str | None = None):
     """weigh(item, hit) from the answers already held (no new Jev calls), or None when Jev is off."""
     mode = _mode(mode)

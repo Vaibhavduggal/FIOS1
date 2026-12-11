@@ -1,0 +1,32 @@
+{
+ "days_with_signal": 250,
+ "days_supply_down": 163,
+ "oil_shorts_by_satellite": {
+  "supply_down": {
+   "n": 285,
+   "avg_pct": 0.121,
+   "t": 1.44
+  },
+  "supply_normal_or_up": {
+   "n": 212,
+   "avg_pct": 0.207,
+   "t": 2.03
+  },
+  "other_drivers": {
+   "n": 394,
+   "avg_pct": 0.187,
+   "t": 2.19
+  }
+ },
+ "drop_oil_shorts_when_supply_normal": {
+  "days": 190,
+  "base_pct_day": 0.104,
+  "new_pct_day": 0.107,
+  "diff_pct_day": 0.004,
+  "diff_t": 0.07,
+  "first_half_diff_pct": 3.67,
+  "second_half_diff_pct": -2.98,
+  "days_changed": 79,
+  "passes_bar": false
+ }
+}

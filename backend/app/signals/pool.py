@@ -152,15 +152,21 @@ async def observe(pb: dict, rebuild=None, now: datetime | None = None) -> None:
         if not src:
             return
         ctx = src.get("context") or {}
+        jev_ok = (src.get("jev") or {}).get("ok", True)
+        # without Jev the candidates are built from unweighted news, unlike every day the rule was chosen on:
+        # keep the day (with no candidates) so the learning never mixes the two
         rec = {"date": day, "recorded_at": t.strftime("%H:%M"), "rebuilt": win == "late",
                "vix_pct": ctx.get("vix_pct"), "nifty_tr5": ctx.get("nifty_tr5"),
-               "cands": [_cand(r) for r in _sell_1d(src)], "post": [], "settled": False}
+               "cands": [_cand(r) for r in _sell_1d(src)] if jev_ok else [], "no_jev": not jev_ok,
+               "post": [], "settled": False}
         await ledger._put(f"pool/{day}.json", rec)
         _mem[day] = rec
         return
     if win != "late" or (t.hour, t.minute) >= (15, 0) or not (pb.get("market") or {}).get("open"):
         return
     seen = {c["t"] for c in rec["cands"]} | {c["t"] for c in rec.get("post", [])}
+    if rec.get("no_jev"):
+        return
     new = [r for r in _sell_1d(pb, 0.3) if r["ticker"] not in seen and r.get("price")]
     if not new or now.timestamp() - _last_post.get(day, 0) < POST_GAP:
         return

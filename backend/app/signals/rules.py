@@ -70,7 +70,7 @@ def call_type(action: str, horizon: int) -> str | None:
 def check(action: str, horizon: int, f: dict) -> dict:
     """Apply the rules for this call type to features f.
 
-    f keys (any may be missing): net, pre_sig, gap_sig, stale, vix_pct, nifty_tr5, jev_p.
+    f keys (any may be missing): net, pre_sig, gap_sig, stale, vix_pct, nifty_tr5, jev_p, jev_ok, jev_why.
     Returns {"tradable": bool, "blocked_by": [...], "open_condition": {...} | None, "rule": {...}}.
     """
     ct = call_type(action, horizon)
@@ -109,6 +109,8 @@ def check(action: str, horizon: int, f: dict) -> dict:
                        f"{r['tr5_max'] * 100:+.1f}%)")
     if r.get("trend") and f.get("nifty_tr5") is not None and (f["nifty_tr5"] > 0) != (side > 0):
         blocked.append("against the Nifty's 5-day trend")
+    if f.get("jev_ok") is False:
+        blocked.append(f.get("jev_why") or "Jev unavailable (no trade without Jev's headline check)")
     if r.get("jev_trade") is not None:
         p = f.get("jev_p")
         if p is None or p < r["jev_trade"]:

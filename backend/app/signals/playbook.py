@@ -85,6 +85,11 @@ async def build(snap: dict, limit: int = 30) -> dict:
     ev_titles = {e["id"]: [i["title"] for i in e.get("items", [])[:2]] for e in snap.get("events", [])}
     ev_vel = {e["id"]: e.get("velocity") for e in snap.get("events", [])}
     seed_key = str(snap.get("generated_at"))[:13]
+    jh = snap.get("jev") or {"on": False, "judged": 0, "wanted": 0, "ok": False}  # no Jev info: fail closed
+    jev_why = None if jh["ok"] else (
+        "Jev is off (no trade without Jev's headline check: the backtest has no edge without it)" if not jh["on"] else
+        f"Jev has judged only {jh['judged']} of {jh['wanted']} key headlines (no trade under "
+        f"{jev.MIN_COVERAGE:.0%}: the backtest has no edge without Jev)")
 
     async def one(b: dict) -> list[dict]:
         out = []
@@ -97,7 +102,7 @@ async def build(snap: dict, limit: int = 30) -> dict:
             f = {"net": b["net"], "stale": b.get("stale"), "sigma_d": sigma_d,
                  "velocity": ev_vel.get(b["events"][0]["event_id"]) if b.get("events") else None,
                  "vix_pct": ctx.get("vix_pct"), "nifty_tr5": ctx.get("nifty_tr5"),
-                 "nifty_gap": ctx.get("nifty_gap") if is_open else None}
+                 "nifty_gap": ctx.get("nifty_gap") if is_open else None, "jev_ok": jh["ok"], "jev_why": jev_why}
             if b.get("reaction_pct") is not None and sigma_d:
                 f["pre_sig"] = round(s * b["reaction_pct"] / 100 / sigma_d, 2)
             if is_open and b.get("day_open") and b.get("prev_close") and sigma_d:
@@ -170,7 +175,7 @@ async def build(snap: dict, limit: int = 30) -> dict:
                       "blocked_by": sorted({x for r in rows if r["ticker"] == b["ticker"] for x in r["blocked_by"]})})
     out = {
         "generated_at": snap.get("generated_at"), "market": mkt, "mode": "live" if is_open else "next_session",
-        "session": "today" if is_open else next_session(), "context": ctx,
+        "session": "today" if is_open else next_session(), "context": ctx, "jev": jh,
         "rules_period": rules.config().get("period"), "rules_note": rules.config().get("note"),
         "trades": trades, "watch": watch[:25], "all_calls": rows, "capital_plan": plan,
         "learning": {k: v for k, v in (learn or {}).items() if not k.startswith("_") and k != "memory"} or None,
@@ -288,6 +293,11 @@ def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -
                     k = b.split(" (")[0]
                     blocks[k] = blocks.get(k, 0) + 1
         why_none = max(blocks, key=blocks.get) if blocks else "no stock has a strong enough SELL signal"
+        jh = pb.get("jev") or {}
+        if jh and not jh.get("ok", True):
+            why_none = ("Jev is off" if not jh.get("on") else
+                        f"Jev has judged only {jh.get('judged')} of {jh.get('wanted')} key headlines") + \
+                       " and FIOS has no edge without Jev's headline check"
     out = {"orders": orders, "count": len(orders), "final": final, "locked_at": status.get("locked_at")}
     weekday = tradingdays.is_trading_day(t)
     if not weekday or hm >= (15, 30) or hm < (8, 0):

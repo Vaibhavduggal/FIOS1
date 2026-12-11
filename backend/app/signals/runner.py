@@ -550,6 +550,7 @@ class SignalRunner:
             "intel": {"layers": self.intel.get("layers", {}), "status": self.intel.get("status", {})},
             "feeds": self.feed_status,
             "counts": {"items_36h": len(items), "events": len(events), "drivers": len(DRIVERS)},
+            "jev": jev.health(),
             "status": "live",
         }
 
@@ -560,6 +561,11 @@ async def plan_snapshot(r: "SignalRunner", as_of: datetime) -> dict:
     Used when nobody looked before the lock: the day's list is the real pre-open list, not a later one."""
     items = [i for i in r.store.recent_items(60) if i.published <= as_of]
     await jev._load_answers()  # a cold instance scores the lock with the saved Jev answers, as a warm one does
+    if jev.enabled():  # and asks Jev about any key headline it lacks, so "no Jev, no trade" never trips on a restart
+        try:
+            await asyncio.wait_for(jev.judge_pending(items, as_of), timeout=9)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("Jev top-up before the lock rebuild: %s", e or type(e).__name__)
     weigh = jev.cached_weigh()
     events = build_events(items, now=as_of, weigh=weigh)
     yesterday = {e.id: e.intensity for e in build_events(items, now=as_of - timedelta(hours=24), weigh=weigh)}
@@ -583,7 +589,8 @@ async def plan_snapshot(r: "SignalRunner", as_of: datetime) -> dict:
         row["price"] = sq.get("prev_close") or sq.get("price")
     board = [b for b in board if b.get("price")]
     return {"generated_at": as_of.isoformat() + "|rebuilt", "market": {"open": False, "label": "PRE-OPEN (rebuilt)"},
-            "events": [e.to_dict() for e in events[:80]], "board": board, "rebuilt_as_of": as_of.isoformat()}
+            "events": [e.to_dict() for e in events[:80]], "board": board, "rebuilt_as_of": as_of.isoformat(),
+            "jev": jev.health(list(jev.select_headlines(items, as_of)))}
 
 
 runner = SignalRunner.__new__(SignalRunner)  # lazily initialised in get_runner()
