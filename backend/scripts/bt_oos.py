@@ -217,12 +217,23 @@ def main(rows_path: str, out_path: str) -> None:
     # rupees: the trader following the live system (S1L picks), ₹15k, charges, stops, kill switch
     R["rupees_as_live"] = {k: v for k, v in S.run({d: pl.get(d, []) for d in dj}, sigma, True, False).items()}
     R["rupees_frozen_no_learner"] = {k: v for k, v in S.run(p1, sigma, True, False).items()}
+    # real-life friction on the live-like trader: 15% of days missed at random (200 runs), and fills 0.1% worse
+    live_picks = {d: pl.get(d, []) for d in dj}
+    rng = random.Random(9)
+    ends = sorted(S.run({d: (v if rng.random() > 0.15 else []) for d, v in live_picks.items()}, sigma, True, False)["end_rs"]
+                  for _ in range(200))
+    R["rupees_missed_15pct_days"] = {"median_end_rs": ends[100], "p5_end_rs": ends[10], "p95_end_rs": ends[190]}
+    e0, s0 = S.EXIT_1515, S.STOP_SLIP
+    S.EXIT_1515, S.STOP_SLIP = e0 + 0.001, 0.003
+    R["rupees_worse_fills"] = {k: v for k, v in S.run(live_picks, sigma, True, False).items()}
+    S.EXIT_1515, S.STOP_SLIP = e0, s0
     R["breakdown_S1_frozen"] = breakdown(p1, dj)
     Path(out_path).write_text(json.dumps(R, indent=1, default=str))
     for k in ("S1_frozen", "S1L_as_live", "S2_repick", "S3_no_jev"):
         print(k, json.dumps({a: b for a, b in R[k].items() if a != "by_year"}))
         print("   by year", json.dumps(R[k]["by_year"]))
-    for k in ("rupees_as_live", "rupees_frozen_no_learner"):
+    print("rupees_missed_15pct_days", R["rupees_missed_15pct_days"])
+    for k in ("rupees_as_live", "rupees_frozen_no_learner", "rupees_worse_fills"):
         print(k, json.dumps({a: R[k][a] for a in ("start", "end", "end_rs", "return_pct", "nifty_same_period_pct",
                                                    "max_drawdown_pct", "trades", "win_rate", "worst_day_rs")}))
 
