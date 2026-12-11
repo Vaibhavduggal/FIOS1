@@ -12,6 +12,15 @@ every live day since - by the same day-clustered t-stat as scripts/bt_walkforwar
 re-pick is exactly the process that earned +0.076%/day on months it had not seen (t 2.01), so the
 live rule keeps tracking what works without anyone editing code. The rule only changes once a month,
 never on a single day's result.
+
+Background learning (scripts/sim_learning.py, scripts/stress_learning.py): after every close the result of
+every candidate updates a track record per sector. When the "learner" is on, the day's SELL calls are
+ranked by news velocity x (1 + tilt), tilt = the sector's shrunk past average / 0.5%, clipped to +-1: a
+gentle re-ranking that never removes a call, never adds one, never touches the filters. A frozen copy (the
+plain velocity ranking) runs alongside on paper. On the first visit of each month the learner is switched on
+only if it beat the frozen copy over the previous 60 trading days; within a month it is switched off if it
+falls 2.5% behind (never happened in the backtest). Backtest Mar-Dec 2026: +0.103%/day vs +0.084%, and
+learning from shuffled results did not come close (300 runs, p < 0.004).
 """
 from __future__ import annotations
 
@@ -25,7 +34,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from app.signals import ledger, market
-from app.signals.universe import STOCK_BY_TICKER
+from app.signals.universe import NOT_INTRADAY, STOCK_BY_TICKER
 
 logger = logging.getLogger("fios.pool")
 
@@ -165,7 +174,7 @@ async def settle(now: datetime | None = None, max_days: int = 400) -> int:
     now = now or datetime.now(timezone.utc)
     t = now.astimezone(ledger.IST)
     today = t.strftime("%Y-%m-%d")
-    done_today = (t.hour, t.minute) >= (15, 45)
+    done_today = (t.hour, t.minute) >= (16, 15)  # Yahoo's daily bar can still move just after the 15:30 close
     paths = [p for p in await ledger._list("pool/") if p.endswith(".json") and "/rule-" not in p][-max_days:]
     todo = []
     for p in paths:
@@ -246,13 +255,178 @@ async def learned(now: datetime | None = None) -> dict | None:
             logger.warning("pool settle/load failed: %s", e)
             return None
         days = {**seed().get("days", {}), **live}
-        got = {**pick(days, month), "month": month, "live_days": sum(1 for d in live if d < month),
+        got = {**pick(days, month), "guard": guard(days, month), "month": month, "live_days": sum(1 for d in live if d < month),
                "seed_days": sum(1 for d in seed().get("days", {}) if d < month),
                "picked_at": now.astimezone(ledger.IST).strftime("%Y-%m-%d %H:%M")}
         await ledger._put(path, got)
     _rule[month] = got
     _rule_miss.pop(month, None)
     return got
+
+
+# ───────────────────────── background learning (sector memory, guard) ─────────────────────────
+
+MEM_K0 = 20          # pseudo-trades at the all-candidate mean (shrinkage)
+FULL_TILT = 0.005    # a sector averaging +-0.5% a trade gets the full x2 / x0 tilt
+GUARD_LOOK = 60      # trading days the monthly guard looks back
+GUARD_MIN = 20       # evaluated days needed before the learner may trade
+CATASTROPHE = 0.025  # within a month, learner this far behind the frozen copy (sum of daily returns) -> off
+EVAL_START = "2026-03"  # first month the system is scored on (as in the walk-forward)
+
+
+def sector(ticker: str) -> str:
+    st = STOCK_BY_TICKER.get(ticker)
+    return st.sector if st else "?"
+
+
+def _usable(c: dict) -> bool:
+    return c.get("r_oc") is not None and c.get("t") not in NOT_INTRADAY
+
+
+class Memory:
+    """Shrunk running mean of after-cost short results per sector, from every candidate (traded or not)."""
+
+    def __init__(self, k0: int = MEM_K0):
+        self.k0 = k0
+        self.s: dict[str, float] = {}
+        self.n: dict[str, int] = {}
+        self.S, self.N = 0.0, 0
+
+    def learn(self, day: dict, floor: float = 0.3) -> None:
+        for c in day.get("cands") or []:
+            if _usable(c) and abs(c["net"]) >= floor and c.get("t"):
+                k = sector(c["t"])
+                r = -c["r_oc"] - COST
+                self.s[k] = self.s.get(k, 0.0) + r
+                self.n[k] = self.n.get(k, 0) + 1
+                self.S += r
+                self.N += 1
+
+    def mean(self, sec: str) -> float:
+        prior = self.S / self.N if self.N else 0.0
+        return (self.s.get(sec, 0.0) + self.k0 * prior) / (self.n.get(sec, 0) + self.k0)
+
+    def tilt(self, ticker: str) -> float:
+        return max(-1.0, min(1.0, self.mean(sector(ticker)) / FULL_TILT))
+
+    def table(self) -> list[dict]:
+        return sorted(({"sector": k, "avg_pct": round(self.mean(k) * 100, 3), "n": self.n[k],
+                        "tilt": round(max(-1.0, min(1.0, self.mean(k) / FULL_TILT)), 2)} for k in self.n),
+                      key=lambda r: r["avg_pct"])
+
+
+def _passes(d: dict, p: dict) -> bool:
+    if p["vix"] is not None and d.get("vix_pct") is not None and d["vix_pct"] > p["vix"]:
+        return False
+    if p["ngap"] is not None and d.get("ngap") is not None and d["ngap"] > p["ngap"]:
+        return False
+    if p["trend"] is not None and d.get("nifty_tr5") is not None and d["nifty_tr5"] > p["trend"]:
+        return False
+    return True
+
+
+def _pick_day(d: dict, p: dict, mem: Memory | None) -> list[dict]:
+    """The day's shorts under rule p: plain velocity ranking (mem None) or the learner's tilted ranking.
+    Hard limits: same filters and floor as the rule, shorts only, at most K_CAP."""
+    if not d.get("cands") or not _passes(d, p):
+        return []
+    sel = [c for c in d["cands"] if _usable(c) and abs(c["net"]) >= p["min_net"]]
+    if mem is None:
+        key = lambda c: -(c.get("vel") or 0)  # noqa: E731
+    else:
+        key = lambda c: -(c.get("vel") or 0) * (1 + mem.tilt(c.get("t", "")))  # noqa: E731
+    out = sorted(sel, key=key)[: min(p["k"], K_CAP)]
+    assert len(out) <= K_CAP
+    return out
+
+
+def _avg(sel: list[dict]) -> float:
+    return sum(-c["r_oc"] - COST for c in sel) / len(sel) if sel else 0.0
+
+
+def replay(days: dict[str, dict], rules_by_month: dict[str, dict], only: set[str]) -> dict[str, tuple[float, float]]:
+    """(frozen, learner) result of each day in `only`, with the memory learning from every earlier day."""
+    mem, out = Memory(), {}
+    for d in sorted(days):
+        if d in only:
+            p = rules_by_month[d[:7]]
+            out[d] = (_avg(_pick_day(days[d], p, None)), _avg(_pick_day(days[d], p, mem)))
+        mem.learn(days[d])
+    return out
+
+
+def guard(days: dict[str, dict], month: str, rules_by_month: dict[str, dict] | None = None) -> dict:
+    """Should the learner trade `month`? Only if it beat the frozen copy over the last GUARD_LOOK evaluated days."""
+    ev = [d for d in sorted(days) if EVAL_START <= d[:7] < month]
+    look = ev[-GUARD_LOOK:]
+    if len(ev) < GUARD_MIN:
+        return {"learner_on": False, "days": len(look), "learner_pct": 0.0, "frozen_pct": 0.0,
+                "why": f"needs {GUARD_MIN} scored days first"}
+    rbm = dict(rules_by_month or {})
+    for m in {d[:7] for d in look} - set(rbm):
+        rbm[m] = pick(days, m)["rule"]
+    r = replay(days, rbm, set(look))
+    lp, fp = sum(v[1] for v in r.values()), sum(v[0] for v in r.values())
+    return {"learner_on": lp > fp, "days": len(look), "learner_pct": round(lp * 100, 2), "frozen_pct": round(fp * 100, 2),
+            "why": "learner beat the frozen copy" if lp > fp else "frozen copy did as well or better"}
+
+
+_state: dict[str, dict] = {}
+
+
+async def learning_state(now: datetime | None = None) -> dict | None:
+    """Today's background-learning state: the sector memory (all scored days before today), whether the
+    learner trades (monthly guard, catastrophe switch) and the plain-English log line. Cached per day."""
+    now = now or datetime.now(timezone.utc)
+    t = now.astimezone(ledger.IST)
+    today, month = t.strftime("%Y-%m-%d"), t.strftime("%Y-%m")
+    hit = _state.get(today)
+    if hit and time.time() - hit["_at"] < 1800:
+        return hit
+    lr = await learned(now)
+    if not lr:
+        return None
+    try:
+        live = await live_days()
+    except Exception as e:  # noqa: BLE001
+        logger.warning("pool load failed: %s", e)
+        return None
+    days = {d: v for d, v in {**seed().get("days", {}), **live}.items() if d < today}
+    g = lr.get("guard")
+    if g is None:  # rule files written before background learning existed
+        g = guard(days, month)
+        try:
+            await ledger._put(f"pool/rule-{month}.json", {**lr, "guard": g})
+            _rule[month] = {**lr, "guard": g}
+        except Exception:  # noqa: BLE001
+            pass
+    mem = Memory()
+    for d in sorted(days):
+        mem.learn(days[d])
+    on, killed, gap = bool(g.get("learner_on")), False, 0.0
+    this_month = {d for d in days if d[:7] == month}
+    if on and this_month:
+        r = replay(days, {month: lr["rule"]}, this_month)
+        gap = sum(v[1] - v[0] for v in r.values())
+        killed = gap < -CATASTROPHE
+    tab = mem.table()
+    big = [x for x in tab if x["n"] >= 10]
+    low = ", ".join(f"{x['sector']} {x['avg_pct']:+.2f}% ({x['n']})" for x in big[:2]) or "nothing yet"
+    high = ", ".join(f"{x['sector']} {x['avg_pct']:+.2f}% ({x['n']})" for x in big[::-1][:2]) or "nothing yet"
+    who = "learner" if on and not killed else "frozen copy"
+    text = (f"{month}: the {who} ranks the trades this month. "
+            + (f"Learner switched off: {gap * 100:+.2f}% behind the frozen copy this month. " if killed else "")
+            + f"Last {g.get('days', 0)} scored days: learner {g.get('learner_pct', 0):+.2f}%, frozen {g.get('frozen_pct', 0):+.2f}% "
+            f"({g.get('why', '')}). Least trusted sectors: {low}. Most trusted: {high}.")
+    out = {"_at": time.time(), "date": today, "learner_on": on and not killed, "guard": g, "killed": killed,
+           "month_gap_pct": round(gap * 100, 2), "memory": tab, "log": text, "_mem": mem}
+    _state.clear()
+    _state[today] = out
+    return out
+
+
+def public_state(s: dict | None) -> dict | None:
+    return {k: v for k, v in s.items() if not k.startswith("_")} if s else None
 
 
 def as_rule(lr: dict) -> dict:
@@ -311,7 +485,12 @@ async def summary(days: int = 120) -> dict:
                   "cands": [{**row(c, c["r_oc"]), "group": _group(c), "why": c.get("why")}
                             for c in live[d]["cands"] if c.get("r_oc") is not None],
                   "post": [row(c, c["r_rc"]) for c in live[d].get("post", []) if c.get("r_rc") is not None]}
-    out = {"live_days": len(live), "today": today, "latest": latest, "seed_days": len(seed().get("days", {})), "groups": stats, "rule": lr,
+    try:
+        bg = public_state(await learning_state())
+    except Exception as e:  # noqa: BLE001
+        logger.warning("learning state failed: %s", e or type(e).__name__)
+        bg = None
+    out = {"live_days": len(live), "today": today, "latest": latest, "background": bg, "seed_days": len(seed().get("days", {})), "groups": stats, "rule": lr,
            "how": "Every SELL call FIOS makes is scored at the close, traded or not. On the first visit "
                   "of each month the SELL rule is re-picked on all scored days before that month."}
     _summary = (time.time(), out)

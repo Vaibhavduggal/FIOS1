@@ -50,7 +50,7 @@ function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: numb
         <Record r={c.record} />
         {c.rank && <span className="font-mono" style={{ color: GREEN }}
           title="Only the top calls of the day by how fast their news is spreading held up in the backtest">
-          #{c.rank.position} by news velocity</span>}
+          #{c.rank.position} by news velocity{c.rank.tilt != null ? ` × sector record (${c.rank.tilt > 0 ? "+" : ""}${Math.round(c.rank.tilt * 100)}%)` : ""}</span>}
         <span className="truncate">{c.drivers[0]}</span>
       </div>
       {c.headlines[0] && <div className="mt-0.5 text-[9px] text-fg-muted truncate">“{c.headlines[0]}”</div>}
@@ -198,6 +198,23 @@ function LearningBox() {
       {open && (
         <div className="mt-1 text-fg-dim">
           <div>{l.how} The rule changes at most once a month, never on one day&apos;s result.</div>
+          {l.background && (
+            <div className="mt-1 p-1.5 rounded border border-[#23283a]">
+              <div className="text-fg-muted">
+                Background learning: <b style={{ color: l.background.learner_on ? GREEN : undefined }}>
+                  {l.background.learner_on ? "the learner ranks trades this month" : "the frozen (tested) ranking is in charge this month"}</b>
+              </div>
+              <div className="mt-0.5">{l.background.log}</div>
+              <div className="mt-1 font-mono flex flex-wrap gap-x-3 gap-y-0.5">
+                {l.background.memory.filter((m) => m.n >= 10).map((m) => (
+                  <span key={m.sector} title={`${m.n} candidates scored · tilt ${m.tilt > 0 ? "+" : ""}${m.tilt}`}>
+                    {m.sector} <span style={{ color: m.avg_pct > 0 ? GREEN : RED }}>{pct(m.avg_pct, 2)}</span>
+                  </span>
+                ))}
+              </div>
+              <div className="mt-0.5">After every close each SELL candidate updates its sector&apos;s record. The learner only re-orders the day&apos;s qualifying shorts (news velocity × sector record): it never adds a trade, removes a filter or trades more than 5. A frozen copy runs alongside; the learner trades a month only if it beat the frozen copy over the last 60 scored days, and is switched off if it falls 2.5% behind within a month.</div>
+            </div>
+          )}
           {l.today && <div className="mt-0.5 text-fg-muted">Today: {l.today.candidates} SELL candidates noted at the lock{l.today.rebuilt ? " (rebuilt as of 08:45)" : ""}, {l.today.post_lock} more from news after the lock. All scored after the close.</div>}
           {r && <div className="mt-0.5">Picked {r.picked_at} on {r.days} days (t {r.past_t}, {r.avg_day_pct != null ? `${r.avg_day_pct > 0 ? "+" : ""}${r.avg_day_pct}%/day` : ""}).</div>}
           {Object.keys(l.groups).length === 0 ? <div className="mt-0.5">No live day scored yet: the first scores land after the close.</div> : (

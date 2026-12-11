@@ -34,7 +34,7 @@ def build() -> dict:
         if r["variant"] != "jevsoft" or r["call_h1"] not in ("SELL", "STRONG SELL") or r["r_oc"] is None:
             continue
         v = r.get("velocity")
-        d["cands"].append({"net": round(float(r["net"]), 3), "vel": float(v) if v not in (None, "") else None,
+        d["cands"].append({"t": r["ticker"], "net": round(float(r["net"]), 3), "vel": float(v) if v not in (None, "") else None,
                            "r_oc": round(float(r["r_oc"]), 5)})
     for d, rec in days.items():
         rec["ngap"] = round(ngap[d], 5) if d in ngap else None

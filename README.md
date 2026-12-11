@@ -65,6 +65,18 @@ live day scored since, the same process as `scripts/bt_walkforward.py` (reproduc
 `scripts/build_pool_seed.py`: +0.076%/day out of sample, t 2.01; capped at 5 stocks +0.088%, t 2.27). Ranking
 by signal strength or strength x velocity instead of news velocity was tested and lost with a 5-stock cap.
 
+**Background learning** (`app/signals/pool.py`: `Memory`, `guard`, `learning_state`; tested in
+`scripts/sim_learning.py` and `scripts/stress_learning.py`). After every close, every SELL candidate (traded
+or not) updates a track record per sector. When the learner is on, the day's qualifying shorts are ranked by
+news velocity x (1 + tilt), tilt = the sector's shrunk record / 0.5%, clipped to +-1. It only re-orders: it
+never adds a trade, removes a filter, goes long or trades more than 5. A frozen copy (plain velocity ranking)
+runs alongside on paper; the learner trades a month only if it beat the frozen copy over the last 60 scored
+days, and is switched off if it falls 2.5% behind within a month. Mar-Dec 2026: learner + guard +0.103%/day
+(₹15,000 -> ₹26,375 at 3x) vs frozen +0.084% (-> ₹23,609), same 9.0% worst drawdown. Learning from shuffled
+results did not come close (300 runs, none matched; p < 0.004); all 27 neighbouring settings gained; the
+worst 60-day stretch was 1.0% behind the frozen copy. Not proven: the gain comes from 27 days that ranked
+differently (16 better, 11 worse), all in Aug-Dec.
+
 **Two "fixes" to the news detector were tested and rejected** (`reports/bt_detector_fixes.json`). (1) Making
 the tariff story require the US in the headline, so India-UK whisky or India-EU duty stories stop counting:
 the 330 SELL candidates it removed had made +0.285% a short (t 2.59), and the 251 it added lost; walk-forward

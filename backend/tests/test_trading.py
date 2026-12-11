@@ -170,3 +170,73 @@ async def test_pool_records_settles_and_learns(tmp_path, monkeypatch):
     assert s["latest"]["post"][0]["t"] == "ITC"
     lr = await pool.learned(datetime(2027, 1, 4, 8, 0, tzinfo=ist))
     assert lr["live_days"] == 1 and lr["rule"]["min_net"] in (0.3, 0.5)
+    assert "guard" in lr and lr["guard"]["learner_on"] in (True, False)
+    assert s["background"] and "log" in s["background"] and s["background"]["memory"]
+
+
+def test_background_learning_reproduces_the_simulation():
+    """pool.replay + pool.guard on the backtest year give scripts/sim_learning.py's result (no stops):
+    frozen +0.088%/day, learner alone +0.113%, learner with the monthly guard +0.104%."""
+    from app.signals import pool
+    days = pool.seed()["days"]
+    months = sorted({d[:7] for d in days if d[:7] >= pool.EVAL_START})
+    rbm = {m: pool.pick(days, m)["rule"] for m in months}
+    ev = {d for d in days if d[:7] >= pool.EVAL_START}
+    r = pool.replay(days, rbm, ev)
+    system = []
+    for m in months:
+        on = pool.guard(days, m, rbm)["learner_on"]
+        system += [r[d][1] if on else r[d][0] for d in sorted(x for x in ev if x[:7] == m)]
+    avg = lambda xs: round(sum(xs) / len(xs) * 100, 3)  # noqa: E731
+    assert avg([r[d][0] for d in sorted(ev)]) == 0.088
+    assert avg([r[d][1] for d in sorted(ev)]) == 0.113
+    assert avg(system) == 0.104
+
+
+def test_learner_only_reorders_never_adds_or_removes(monkeypatch):
+    monkeypatch.setattr(playbook.rules, "config", lambda: {"calls": {"SELL 1D": {"rank": {"by": "velocity", "top": 2}},
+                                                                      "BUY 1D": {"rank": {"by": "velocity", "top": 1}}}})
+
+    def rows():
+        r = [{"action": "SELL", "horizon_days": 1, "tradable": True, "blocked_by": [], "edge_sigma": -0.3,
+              "features": {"velocity": v}, "ticker": t} for t, v in (("A", 0.5), ("B", 0.9), ("C", 0.55))]
+        r.append({"action": "SELL", "horizon_days": 1, "tradable": False, "blocked_by": ["VIX"], "edge_sigma": -0.3,
+                  "features": {"velocity": 2.0}, "ticker": "X"})  # filtered out: must stay out
+        r += [{"action": "BUY", "horizon_days": 1, "tradable": True, "blocked_by": [], "edge_sigma": 0.3,
+               "features": {"velocity": v}, "ticker": t} for t, v in (("P", 0.2), ("Q", 0.8))]
+        return r
+    plain, learned = rows(), rows()
+    playbook._apply_rank(plain)
+    playbook._apply_rank(learned, lambda t: {"A": 1.0, "C": -1.0, "X": 1.0, "P": 1.0}.get(t, 0.0))
+    pick = lambda rs, side: {r["ticker"] for r in rs if r["tradable"] and r["action"] == side}  # noqa: E731
+    assert pick(plain, "SELL") == {"B", "C"} and pick(learned, "SELL") == {"A", "B"}   # A boosted past C
+    assert pick(plain, "BUY") == pick(learned, "BUY") == {"Q"}                          # BUY untouched
+    assert not next(r for r in learned if r["ticker"] == "X")["tradable"]                # filters untouched
+    assert len(pick(learned, "SELL")) == 2 and "sector track record" in next(r for r in learned if r["ticker"] == "C")["blocked_by"][-1]
+
+
+async def test_learner_switches_off_when_far_behind(tmp_path, monkeypatch):
+    """The catastrophe switch: learner on by the monthly guard, but 2.5% behind the frozen copy this month."""
+    from app.signals import ledger, pool
+    monkeypatch.setattr(ledger, "LOCAL_DIR", tmp_path)
+    monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
+    pool._mem.clear(); pool._rule.clear(); pool._rule_miss.clear(); pool._state.clear()
+    rule = {"min_net": 0.3, "k": 5, "vix": None, "ngap": None, "trend": None}
+    pool._rule["2027-02"] = {"rule": rule, "guard": {"learner_on": True, "days": 60, "learner_pct": 3.0, "frozen_pct": 1.0, "why": "x"}}
+    monkeypatch.setattr(pool, "seed", lambda: {"days": {}})
+    # A (Financials) has the higher velocity; the memory learns that a whole sector wins as shorts, so the
+    # learner prefers it; then this month that preference loses badly against the frozen pick.
+    hist = {f"2027-01-{i:02d}": {"cands": [{"t": "HDFCBANK", "net": -0.6, "vel": 0.2, "r_oc": -0.02},
+                                            {"t": "TCS", "net": -0.6, "vel": 0.9, "r_oc": 0.0}], "vix_pct": 0.3, "ngap": 0.0}
+            for i in range(4, 30)}
+    feb = {f"2027-02-{i:02d}": {"cands": [{"t": "HDFCBANK", "net": -0.6, "vel": 0.5, "r_oc": 0.01},
+                                           {"t": "TCS", "net": -0.6, "vel": 0.6, "r_oc": -0.01}], "vix_pct": 0.3, "ngap": 0.0}
+           for i in range(1, 4)}
+
+    async def live():
+        return {**hist, **feb}
+    monkeypatch.setattr(pool, "live_days", live)
+    monkeypatch.setattr(pool, "K_CAP", 1)
+    s = await pool.learning_state(datetime(2027, 2, 5, 8, 0, tzinfo=IST))
+    assert s["guard"]["learner_on"] and s["killed"] and not s["learner_on"] and s["month_gap_pct"] < -2.5
+    assert "switched off" in s["log"]

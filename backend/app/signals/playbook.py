@@ -76,6 +76,12 @@ async def build(snap: dict, limit: int = 30) -> dict:
             rules.set_learned(pool.as_rule(lr))
     except Exception as e:  # noqa: BLE001
         logger.warning("learned rule unavailable, using the shipped rule: %s", e or type(e).__name__)
+    learn = None
+    try:  # background learning: sector track records + monthly guard (app.signals.pool.learning_state)
+        from app.signals import pool
+        learn = await asyncio.wait_for(pool.learning_state(), timeout=20)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("learning state unavailable, using the plain ranking: %s", e or type(e).__name__)
     board = [b for b in snap.get("board", []) if b.get("ticker") in STOCK_BY_TICKER and abs(b.get("net") or 0) >= 0.15]
     # display is capped at `limit`, but any stock above the rule's signal floor is still evaluated for a
     # trade (the backtest ranked every stock in the universe, not just the top of the board)
@@ -138,7 +144,7 @@ async def build(snap: dict, limit: int = 30) -> dict:
 
     rows = [r for rs in await asyncio.gather(*[one(b) for b in board], return_exceptions=True)
             if isinstance(rs, list) for r in rs]
-    _apply_rank(rows)
+    _apply_rank(rows, learn["_mem"].tilt if learn and learn.get("learner_on") else None)
     trades = [r for r in rows if r["tradable"]]
     trades.sort(key=lambda r: ((r.get("rank") or {}).get("position", 99), -abs(r["edge_sigma"])))
     acct = None
@@ -171,6 +177,7 @@ async def build(snap: dict, limit: int = 30) -> dict:
         "session": "today" if is_open else next_session(), "context": ctx,
         "rules_period": rules.config().get("period"), "rules_note": rules.config().get("note"),
         "trades": trades, "watch": watch[:25], "all_calls": rows, "capital_plan": plan,
+        "learning": {k: v for k, v in (learn or {}).items() if not k.startswith("_") and k != "memory"} or None,
         "market_condition": next((t["open_condition"] for t in trades if t.get("open_condition")
                                   and "nifty_max_gap_pct" in t["open_condition"]), None),
         "grade": max((t.get("grade", "none") for t in trades), key=["none", "paper", "proven"].index, default="none"),
@@ -220,9 +227,11 @@ def capital_plan(trades: list[dict], equity: float | None = None) -> dict:
                    "official open; put the disaster stop as an SL-M order; square off by 15:15."}
 
 
-def _apply_rank(rows: list[dict]) -> None:
+def _apply_rank(rows: list[dict], tilt=None) -> None:
     """Rules may cap a call type to the top-k calls of the day by a lead-event feature
-    (backtest: SELL 1D, top 3 by news velocity). Calls below the cut become watch-only."""
+    (backtest: SELL 1D, top 5 by news velocity). Calls below the cut become watch-only.
+    tilt: ticker -> [-1, 1] from the background learner (SELL 1D only); ranks by velocity x (1 + tilt).
+    It only reorders calls that already passed every filter: it never adds or removes one."""
     by_type: dict[str, list[dict]] = {}
     for r in rows:
         ct = rules.call_type(r["action"], r["horizon_days"])
@@ -233,13 +242,21 @@ def _apply_rank(rows: list[dict]) -> None:
         if not rk:
             continue
         feat, k = rk["by"], int(rk.get("top", 3))
-        lst.sort(key=lambda r: -((r["features"].get(feat) if feat != "edge" else abs(r["edge_sigma"])) or 0))
+        use = tilt if (tilt and ct == "SELL 1D" and feat == "velocity") else None
+
+        def score(r):
+            v = (r["features"].get(feat) if feat != "edge" else abs(r["edge_sigma"])) or 0
+            return v * (1 + use(r["ticker"])) if use else v
+        lst.sort(key=lambda r: -score(r))
         for i, r in enumerate(lst):
             r["rank"] = {"by": feat, "position": i + 1, "of": len(lst), "top": k,
                          "value": r["features"].get(feat)}
+            if use:
+                r["rank"].update(tilt=round(use(r["ticker"]), 2), score=round(score(r), 3))
             if i >= k:
                 r["tradable"] = False
-                r["blocked_by"] = r["blocked_by"] + [f"ranked #{i + 1} by news {feat} (only the top {k} a day held up in testing)"]
+                how = f"news {feat} x sector track record" if use else f"news {feat}"
+                r["blocked_by"] = r["blocked_by"] + [f"ranked #{i + 1} by {how} (only the top {k} a day held up in testing)"]
 
 
 def seed(s: str) -> int:

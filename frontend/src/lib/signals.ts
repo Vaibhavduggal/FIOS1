@@ -349,7 +349,7 @@ export type PlaybookCall = {
   order?: Order;
   open_condition?: { max_gap_against_pct: number; text: string } | null;
   record?: { test?: { n: number; hit: number; avg_pct: number; t_day: number }; train?: any; verdict?: string } | null;
-  rank?: { by: string; position: number; of: number; top: number; value?: number | null };
+  rank?: { by: string; position: number; of: number; top: number; value?: number | null; tilt?: number; score?: number };
   why: string[];
 };
 export type PlaybookWatch = {
@@ -378,6 +378,9 @@ export const getPlaybook = () => fetchApi<Playbook>("/api/signals/playbook");
 export type Learning = { live_days: number; seed_days: number; how: string;
   today?: { date: string; candidates: number; post_lock: number; recorded_at?: string; rebuilt?: boolean } | null;
   groups: Record<string, { n: number; avg_pct: number; win: number }>;
+  background?: { date: string; learner_on: boolean; killed: boolean; month_gap_pct: number; log: string;
+    guard: { learner_on: boolean; days: number; learner_pct: number; frozen_pct: number; why: string };
+    memory: { sector: string; avg_pct: number; n: number; tilt: number }[] } | null;
   latest?: { date: string; cands: { t: string; net: number; vel: number | null; pct: number; group: string; why: string | null }[];
     post: { t: string; net: number; at?: string; pct: number }[] } | null;
   rule?: { month: string; rule: { min_net: number; k: number; vix: number | null; ngap: number | null; trend: number | null };
