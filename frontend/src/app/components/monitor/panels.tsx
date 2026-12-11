@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  ago, dirColor, eventBias, pct, type BoardRow, type Headline, type IndexRow, type MacroRow, type SignalEvent,
+  GREEN, ago, dirColor, eventBias, pct, type BoardRow, type Headline, type IndexRow, type MacroRow, type SignalEvent,
 } from "@/lib/signals";
 import { Arrow, Panel, Pill, Sparkline, StrengthBar } from "./ui";
 
@@ -18,6 +18,14 @@ export function SignalFeed({ events, selectedId, onSelect, newIds }: {
 }) {
   const [cat, setCat] = useState<string>("all");
   const [latest, setLatest] = useState(false);
+  // report counts per story when the page loaded / last changed, to show "+N new" on each card
+  const seen = useRef<Map<string, number>>(new Map());
+  const [base, setBase] = useState<Map<string, number>>(new Map());
+  useEffect(() => {
+    let changed = false;
+    for (const e of events) if (!seen.current.has(e.id)) { seen.current.set(e.id, e.n_items); changed = true; }
+    if (changed) setBase(new Map(seen.current));
+  }, [events]);
   const cats = ["all", ...Array.from(new Set(events.map((e) => e.category)))];
   const byCat = cat === "all" ? events : events.filter((e) => e.category === cat);
   const shown = latest ? [...byCat].sort((a, b) => (b.last_seen || "").localeCompare(a.last_seen || "")) : byCat;
@@ -53,7 +61,18 @@ export function SignalFeed({ events, selectedId, onSelect, newIds }: {
                 {ago(e.first_seen)} old · new report {ago(e.last_seen)}
               </span>
             </div>
-            <div className="text-[11px] text-fg-muted leading-snug line-clamp-2 pl-3">{e.title}</div>
+            {(() => {
+              const newest = e.items?.[0];
+              const added = e.n_items - (base.get(e.id) ?? e.n_items);
+              return (
+                <div className="text-[11px] text-fg-muted leading-snug line-clamp-2 pl-3">
+                  {added > 0 && <span className="mr-1 px-1 rounded text-[9px] font-mono" style={{ color: GREEN, border: `1px solid ${GREEN}66` }}>+{added} new</span>}
+                  {newest && newest.title !== e.title
+                    ? <><span className="text-fg-dim text-[9px] font-mono mr-1">{ago(newest.published)}</span>{newest.title}</>
+                    : e.title}
+                </div>
+              );
+            })()}
             <div className="flex items-center gap-2 mt-1.5 pl-3 flex-wrap">
               {up.map((s) => <Ticker key={s.ticker} t={s.ticker} d={1} />)}
               {down.map((s) => <Ticker key={s.ticker} t={s.ticker} d={-1} />)}
