@@ -58,6 +58,11 @@ Checked against what really happened over the past year:
 News that breaks during market hours has no tradable edge after costs (`scripts/bt_intraday.py`: 1,771
 fresh signals, gross ~0%, -0.16% a trade net): FIOS trades the overnight/pre-open news only.
 
+Permutation tests (`scripts/bt_permutation.py`, 1,000 shuffled worlds each, the whole monthly re-pick
+re-run in every one): news picking random stocks on the same days beat the real process 0.4% of the
+time (p = 0.004); shuffled calm-market filters did as well 5.9% of the time (p = 0.059, not proven on
+its own); both shuffled, p = 0.015.
+
 ## Layout
 
 ```

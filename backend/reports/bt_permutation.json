@@ -1,0 +1,27 @@
+{
+ "real": {
+  "avg_day_pct": 0.0762,
+  "t": 2.01
+ },
+ "n_perm": 1000,
+ "nulls": {
+  "stocks": {
+   "p_value": 0.004,
+   "null_mean_pct": -0.0039,
+   "null_p95_pct": 0.0442,
+   "null_max_pct": 0.1012
+  },
+  "regime": {
+   "p_value": 0.0589,
+   "null_mean_pct": 0.0032,
+   "null_p95_pct": 0.0806,
+   "null_max_pct": 0.1529
+  },
+  "both": {
+   "p_value": 0.015,
+   "null_mean_pct": -0.0363,
+   "null_p95_pct": 0.043,
+   "null_max_pct": 0.102
+  }
+ }
+}
