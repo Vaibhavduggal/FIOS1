@@ -1,0 +1,59 @@
+{
+ "exit_1515_vs_close": {
+  "n": 59,
+  "days": 13,
+  "avg_pct": -0.047,
+  "t": -0.77,
+  "avg_abs_pct": 0.279,
+  "note": "+ means squaring off at 15:15 did better than the close the backtest used"
+ },
+ "entry_0920_market_vs_auction": {
+  "n": 59,
+  "avg_pct": 0.033,
+  "avg_abs_pct": 0.532,
+  "note": "+ means waiting for 09:20 would have shorted higher than the auction"
+ },
+ "charges": {
+  "Rs 5,000": {
+   "pct_capped_0.03": {
+    "rs": 5.3,
+    "pct": 0.106
+   },
+   "flat_rs20": {
+    "rs": 48.96,
+    "pct": 0.979
+   }
+  },
+  "Rs 8,364": {
+   "pct_capped_0.03": {
+    "rs": 8.87,
+    "pct": 0.106
+   },
+   "flat_rs20": {
+    "rs": 50.15,
+    "pct": 0.6
+   }
+  },
+  "Rs 15,000": {
+   "pct_capped_0.03": {
+    "rs": 15.91,
+    "pct": 0.106
+   },
+   "flat_rs20": {
+    "rs": 52.49,
+    "pct": 0.35
+   }
+  },
+  "Rs 25,000": {
+   "pct_capped_0.03": {
+    "rs": 26.51,
+    "pct": 0.106
+   },
+   "flat_rs20": {
+    "rs": 56.01,
+    "pct": 0.224
+   }
+  }
+ },
+ "backtest_cost_pct": 0.136
+}

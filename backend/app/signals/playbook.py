@@ -193,6 +193,22 @@ async def build(snap: dict, limit: int = 30) -> dict:
     return out
 
 
+def charges(value: float) -> float:
+    """Rupee charges for one intraday short of `value` (sell at the open, buy back by 15:15), 2026 NSE rates.
+    Brokerage per order = min(FIOS_BROKERAGE_CAP, FIOS_BROKERAGE_PCT% of the order): 0.03% capped at Rs 20
+    by default (discount-broker intraday plans). A flat Rs 20 per order broker: FIOS_BROKERAGE_PCT=100."""
+    import os
+    pct = float(os.getenv("FIOS_BROKERAGE_PCT", "0.03")) / 100
+    cap = float(os.getenv("FIOS_BROKERAGE_CAP", "20"))
+    brk = 2 * min(cap, pct * value)
+    txn, sebi = 0.0000297 * 2 * value, 0.000001 * 2 * value   # NSE transaction charge, SEBI fee
+    stt, stamp = 0.00025 * value, 0.00003 * value             # STT on the sell, stamp duty on the buy
+    return brk + stt + txn + sebi + stamp + 0.18 * (brk + txn + sebi)
+
+
+COST_BUDGET_PCT = 0.186  # backtest charges 0.136%; FIOS's edge still held with 0.05% more (scripts/bt_final.py)
+
+
 def capital_plan(trades: list[dict], equity: float | None = None) -> dict:
     """Exact orders for the account at 3x intraday margin (FIOS_LEVERAGE). Capital = the account's current
     equity (₹15,000 start + closed-trade P&L from the ledger), so position size grows as it earns.
@@ -221,14 +237,24 @@ def capital_plan(trades: list[dict], equity: float | None = None) -> dict:
             sp = (t["plan"].get("stop_pct") or 0) / 100
             o["stop_price"] = round(px * (1 + sp) if side == "SELL" else px * (1 - sp), 2)
             o["max_loss_rs"] = round(qty * px * sp)
+            o["charges_rs"] = round(charges(qty * px), 2)
         t["order"] = o
         orders.append(o)
     live = [o for o in orders if not o.get("skip")]
-    return {"capital": capital, "leverage": lev, "buying_power": capital * lev, "margin_use": use, "per_trade": round(alloc),
+    val = sum(o["value"] for o in live)
+    chg = sum(o.get("charges_rs", 0) for o in live)
+    chg_pct = round(chg / val * 100, 3) if val else None
+    cost_check = None
+    if chg_pct is not None and chg_pct > COST_BUDGET_PCT:
+        cost_check = (f"Your broker's charges are {chg_pct:.2f}% a trade; FIOS's edge only survives up to about "
+                      f"{COST_BUDGET_PCT:.2f}% (backtest). Use an intraday plan charging 0.03% capped at Rs 20 per "
+                      f"order, or these trades lose money on average.")
+    return {"charges_rs": round(chg, 2), "charges_pct": chg_pct, "cost_check": cost_check,
+            "capital": capital, "leverage": lev, "buying_power": capital * lev, "margin_use": use, "per_trade": round(alloc),
             "orders": orders, "exposure": sum(o["value"] for o in live),
             "worst_case_rs": sum(o.get("max_loss_rs", 0) for o in live),
             "how": "Place MIS (intraday) market orders in the 09:00-09:08 pre-open auction so you fill at the "
-                   "official open; put the disaster stop as an SL-M order; square off by 15:15."}
+                   "official open; put the disaster stop as an SL-M order; square off by 15:15. The day's charges are shown per order."}
 
 
 def _apply_rank(rows: list[dict], tilt=None) -> None:
@@ -317,6 +343,9 @@ def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -
     out["skip_if_nifty_above"] = round(pc * (1 + lim), 1) if (pc and lim is not None) else None
     gap_note = (f" One check first: if Nifty's pre-open price (09:07) is above {out['skip_if_nifty_above']:,} "
                 f"(+{lim * 100:.1f}% on yesterday's {pc:,}), skip the day." if out["skip_if_nifty_above"] else "")
+    cost = (pb.get("capital_plan") or {}).get("cost_check")
+    if cost:
+        gap_note += " WARNING: " + cost
     if hm < (8, 45):
         return {**out, "state": "provisional", "headline": f"{len(orders)} trades lined up (provisional)",
                 "detail": "The list can still change with news until 08:45, then it locks. Come back at 08:45." + gap_note}
@@ -331,7 +360,7 @@ def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -
     if hm < LATE_OK:
         return {**out, "state": "late_ok", "headline": f"LATE but still fine: enter the {len(orders)} shorts now",
                 "detail": "Entered by 09:30 the list kept most of its edge in testing. Market orders now, SL-M stops "
-                          "from your fill price, square off by 15:15."}
+                          "from your fill price, square off by 15:15. The day's charges are shown per order."}
     if hm < LATE_LAST:
         return {**out, "state": "late_small", "headline": "LATE: most of the edge is gone",
                 "detail": "Entered between 09:30 and 09:45 the list kept only a small edge in testing. Enter only if "
@@ -339,6 +368,6 @@ def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -
     if hm < (15, 15):
         return {**out, "state": "too_late", "headline": "TOO LATE to enter today",
                 "detail": "Entered after 09:45 the morning list had no edge in testing (after 11:00 it lost). "
-                          "If you already hold today's positions: keep the stops and square off by 15:15."}
+                          "If you already hold today's positions: keep the stops and square off by 15:15. The day's charges are shown per order."}
     return {**out, "state": "too_late", "headline": "Square off now",
             "detail": "Close all of today's intraday positions before 15:20."}

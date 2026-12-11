@@ -243,3 +243,19 @@ async def test_learner_switches_off_when_far_behind(tmp_path, monkeypatch):
     s = await pool.learning_state(datetime(2027, 2, 5, 8, 0, tzinfo=IST))
     assert s["guard"]["learner_on"] and s["killed"] and not s["learner_on"] and s["month_gap_pct"] < -2.5
     assert "switched off" in s["log"]
+
+
+def test_charges_match_nse_rates_and_flag_flat_brokerage(monkeypatch):
+    """0.03%-capped intraday brokerage: ~0.106% a round trip, inside the backtest's 0.136%. A flat Rs 20
+    per order broker costs ~0.6% on FIOS's trade size and wipes out the edge: the plan must say so."""
+    monkeypatch.delenv("FIOS_BROKERAGE_PCT", raising=False)
+    monkeypatch.delenv("FIOS_BROKERAGE_CAP", raising=False)
+    assert abs(playbook.charges(8364) / 8364 * 100 - 0.106) < 0.002
+    five = [{"ticker": f"S{i}", "action": "SELL", "horizon_days": 1, "price": 1000.0, "plan": {"stop_pct": 3.0}}
+            for i in range(5)]  # a normal day: five shorts of about Rs 8,500
+    plan = playbook.capital_plan([dict(t) for t in five], 15000)
+    assert plan["charges_pct"] < playbook.COST_BUDGET_PCT and plan["cost_check"] is None
+    assert plan["orders"][0]["charges_rs"] > 0
+    monkeypatch.setenv("FIOS_BROKERAGE_PCT", "100")  # flat Rs 20 per order
+    plan = playbook.capital_plan([dict(t) for t in five], 15000)
+    assert plan["charges_pct"] > 0.4 and "0.03% capped" in plan["cost_check"]

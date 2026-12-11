@@ -116,6 +116,8 @@ export function PlaybookPanel({ onOpen }: { onOpen: (ticker: string, horizon: nu
                 {pb.capital_plan.account.realised_pnl >= 0 ? "+" : "−"}₹{Math.abs(Math.round(pb.capital_plan.account.realised_pnl)).toLocaleString("en-IN")}</span> from closed trades (size grows as it earns)</div>}
               ₹{Math.round(pb.capital_plan.capital).toLocaleString("en-IN")} × {pb.capital_plan.leverage} = ₹{(pb.capital_plan.buying_power || 0).toLocaleString("en-IN")} buying power ·
               {" "}₹{(pb.capital_plan.per_trade || 0).toLocaleString("en-IN")} a trade · worst case if every stop hits <span style={{ color: RED }}>₹{(pb.capital_plan.worst_case_rs || 0).toLocaleString("en-IN")}</span>
+              {pb.capital_plan.charges_pct != null && <div>Broker + exchange charges ₹{pb.capital_plan.charges_rs} today ({pb.capital_plan.charges_pct}% a trade; the backtest allowed 0.136%)</div>}
+              {pb.capital_plan.cost_check && <div className="font-sans" style={{ color: RED }}>{pb.capital_plan.cost_check}</div>}
               <div className="text-fg-muted font-sans">{pb.capital_plan.how}</div>
             </div>
           )}
@@ -167,7 +169,7 @@ function DecisionBanner({ d }: { d: NonNullable<Playbook["decision"]> }) {
         <div className={`mt-1.5 text-[11px] font-mono ${d.state === "too_late" || d.state === "closed" ? "opacity-60" : ""}`}>
           {d.orders.map((o) => (
             <div key={o.ticker}>
-              {o.side} {o.ticker} × {o.qty} @ ~₹{o.price} · SL-M stop ₹{o.stop_price}{o.stop_pct != null && ` (fill ${o.side === "SELL" ? "+" : "−"}${o.stop_pct}%)`} · max loss ₹{o.max_loss_rs}
+              {o.side} {o.ticker} × {o.qty} @ ~₹{o.price} · SL-M stop ₹{o.stop_price}{o.stop_pct != null && ` (fill ${o.side === "SELL" ? "+" : "−"}${o.stop_pct}%)`} · max loss ₹{o.max_loss_rs}{o.charges_rs != null && ` · charges ₹${o.charges_rs}`}
             </div>
           ))}
         </div>

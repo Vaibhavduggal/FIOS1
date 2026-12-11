@@ -364,6 +364,7 @@ export type Playbook = {
   grade?: "proven" | "paper" | "none"; grade_note?: Record<string, string>;
   capital_plan?: { capital: number; leverage: number; buying_power?: number; per_trade?: number; orders: Order[];
     exposure?: number; worst_case_rs?: number; how?: string; note?: string;
+    charges_rs?: number; charges_pct?: number | null; cost_check?: string | null;
     account?: { start: number; realised_pnl: number; equity: number } };
   market_condition?: { text: string; nifty_max_gap_pct?: number } | null;
   plan_status?: PlanStatus;
@@ -373,7 +374,7 @@ export type Decision = { state: "trade" | "late_ok" | "late_small" | "too_late" 
   headline: string; detail: string; orders: Order[]; count: number; final: boolean; locked_at?: string;
   skip_if_nifty_above?: number | null };
 export type Order = { ticker: string; side: string; qty: number; price: number; value: number; stop_pct?: number;
-  stop_price?: number; max_loss_rs?: number; skip?: string };
+  stop_price?: number; max_loss_rs?: number; charges_rs?: number; skip?: string };
 export const getPlaybook = () => fetchApi<Playbook>("/api/signals/playbook");
 export type Learning = { live_days: number; seed_days: number; how: string;
   today?: { date: string; candidates: number; post_lock: number; recorded_at?: string; rebuilt?: boolean } | null;
