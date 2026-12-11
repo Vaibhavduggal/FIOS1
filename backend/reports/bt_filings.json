@@ -1,0 +1,141 @@
+{
+ "filings": 3214,
+ "stocks_with_filings": 164,
+ "codes": {
+  "A": 437,
+  "CU": 10,
+  "M": 784,
+  "N": 427,
+  "O": 309,
+  "R": 658,
+  "T": 589
+ },
+ "seed_stocks_without_filings_data": [],
+ "results_skip": {
+  "candidates_flagged": 31,
+  "candidates_total": 1698,
+  "frozen_shorts_on_results_days": {
+   "n": 6,
+   "avg_pct": 1.243,
+   "t": 1.36
+  },
+  "frozen_shorts_other_days": {
+   "n": 240,
+   "avg_pct": 0.216,
+   "t": 2.43
+  },
+  "system_base_pct_per_day": 0.104,
+  "system_skip_pct_per_day": 0.096,
+  "system_diff_pct_per_day": -0.008,
+  "system_diff_t": -1.06,
+  "days_changed": 9,
+  "frozen_same_rules_gain_pct_total": -2.03,
+  "frozen_repicked_gain_pct_total": -0.62,
+  "perm_p_random_drop_beats_skip": 0.964,
+  "perm_null_median_pct_total": -0.06
+ },
+ "baseline_avg_abs_oc_pct": 1.216,
+ "describe": {
+  "A": {
+   "n": 408,
+   "avg_oc_vs_nifty_pct": -0.241,
+   "avg_abs_oc_pct": 1.377,
+   "avg_gap_pct": 0.158,
+   "avg_abs_gap_pct": 0.834
+  },
+  "CU": {
+   "n": 9,
+   "avg_oc_vs_nifty_pct": 1.013,
+   "avg_abs_oc_pct": 1.553,
+   "avg_gap_pct": 0.163,
+   "avg_abs_gap_pct": 0.758
+  },
+  "M": {
+   "n": 656,
+   "avg_oc_vs_nifty_pct": -0.093,
+   "avg_abs_oc_pct": 1.421,
+   "avg_gap_pct": -0.06,
+   "avg_abs_gap_pct": 0.95
+  },
+  "N": {
+   "n": 399,
+   "avg_oc_vs_nifty_pct": -0.259,
+   "avg_abs_oc_pct": 1.142,
+   "avg_gap_pct": 0.037,
+   "avg_abs_gap_pct": 0.587
+  },
+  "O": {
+   "n": 300,
+   "avg_oc_vs_nifty_pct": -0.116,
+   "avg_abs_oc_pct": 1.297,
+   "avg_gap_pct": 0.261,
+   "avg_abs_gap_pct": 0.89
+  },
+  "R": {
+   "n": 635,
+   "avg_oc_vs_nifty_pct": -0.431,
+   "avg_abs_oc_pct": 2.38,
+   "avg_gap_pct": -0.074,
+   "avg_abs_gap_pct": 1.937
+  },
+  "T": {
+   "n": 587,
+   "avg_oc_vs_nifty_pct": -0.116,
+   "avg_abs_oc_pct": 1.156,
+   "avg_gap_pct": 0.09,
+   "avg_abs_gap_pct": 0.618
+  }
+ },
+ "trades": {
+  "CU": {
+   "side": "long",
+   "n": 9,
+   "avg_pct": 0.877,
+   "t": 1.43,
+   "calm_days": {
+    "n": 4,
+    "avg_pct": 0.807,
+    "t": 1.22
+   },
+   "family_p": 0.044
+  },
+  "M": {
+   "side": "short",
+   "n": 656,
+   "avg_pct": -0.043,
+   "t": -0.52,
+   "calm_days": {
+    "n": 291,
+    "avg_pct": -0.064,
+    "t": -0.61
+   },
+   "family_p": 0.748
+  },
+  "N": {
+   "side": "short",
+   "n": 399,
+   "avg_pct": 0.123,
+   "t": 1.48,
+   "calm_days": {
+    "n": 212,
+    "avg_pct": 0.039,
+    "t": 0.33
+   },
+   "family_p": 0.041
+  },
+  "O": {
+   "side": "long",
+   "n": 300,
+   "avg_pct": -0.252,
+   "t": -2.29,
+   "calm_days": {
+    "n": 150,
+    "avg_pct": -0.199,
+    "t": -1.64
+   },
+   "family_p": 1.0
+  }
+ },
+ "family_best_t": 1.48,
+ "family_null_t95": 1.37
+}
