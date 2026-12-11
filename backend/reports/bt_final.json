@@ -1,0 +1,112 @@
+{
+ "scored_days": 190,
+ "period": [
+  "2026-03-02",
+  "2026-12-09"
+ ],
+ "avg_pct_day": 0.104,
+ "t": 2.68,
+ "days_traded": 61,
+ "win_days_of_traded": 0.639,
+ "forecast": {
+  "1m": {
+   "backtest_edge": {
+    "p_up": 0.804,
+    "median_rs": 830,
+    "bad_case_5pct_rs": -312,
+    "good_case_95pct_rs": 2879,
+    "median_worst_drawdown_pct": 1.9,
+    "bad_worst_drawdown_pct": 8.6
+   },
+   "half_edge": {
+    "p_up": 0.657,
+    "median_rs": 362,
+    "bad_case_5pct_rs": -820,
+    "good_case_95pct_rs": 2139,
+    "median_worst_drawdown_pct": 2.6,
+    "bad_worst_drawdown_pct": 10.3
+   }
+  },
+  "3m": {
+   "backtest_edge": {
+    "p_up": 0.967,
+    "median_rs": 2832,
+    "bad_case_5pct_rs": 230,
+    "good_case_95pct_rs": 6797,
+    "median_worst_drawdown_pct": 4.4,
+    "bad_worst_drawdown_pct": 10.2
+   },
+   "half_edge": {
+    "p_up": 0.83,
+    "median_rs": 1295,
+    "bad_case_5pct_rs": -921,
+    "good_case_95pct_rs": 4392,
+    "median_worst_drawdown_pct": 5.7,
+    "bad_worst_drawdown_pct": 13.6
+   }
+  },
+  "6m": {
+   "backtest_edge": {
+    "p_up": 0.994,
+    "median_rs": 6415,
+    "bad_case_5pct_rs": 1951,
+    "good_case_95pct_rs": 13221,
+    "median_worst_drawdown_pct": 6.4,
+    "bad_worst_drawdown_pct": 12.0
+   },
+   "half_edge": {
+    "p_up": 0.906,
+    "median_rs": 2873,
+    "bad_case_5pct_rs": -609,
+    "good_case_95pct_rs": 7775,
+    "median_worst_drawdown_pct": 8.2,
+    "bad_worst_drawdown_pct": 16.7
+   }
+  }
+ },
+ "extra_cost": {
+  "+0.05%": {
+   "avg_pct_day": 0.083,
+   "t": 2.24
+  },
+  "+0.10%": {
+   "avg_pct_day": 0.068,
+   "t": 1.85
+  },
+  "+0.20%": {
+   "avg_pct_day": 0.043,
+   "t": 1.26
+  }
+ },
+ "months_pct": {
+  "2026-03": 0.0,
+  "2026-04": 0.0,
+  "2026-05": 0.0,
+  "2026-06": 4.96,
+  "2026-07": 2.19,
+  "2026-08": 7.42,
+  "2026-09": 4.12,
+  "2026-10": 0.0,
+  "2026-11": 0.0,
+  "2026-12": 1.05
+ },
+ "losing_months": 0,
+ "D1_size_by_strength": {
+  "base_pct_day": 0.104,
+  "new_pct_day": 0.098,
+  "diff_pct_day": -0.006,
+  "diff_t": -0.77,
+  "first_half_diff_pct": -0.26,
+  "second_half_diff_pct": -0.92,
+  "passes_bar": false
+ },
+ "D2_three_shorts": {
+  "base_pct_day": 0.104,
+  "new_pct_day": 0.095,
+  "diff_pct_day": -0.009,
+  "diff_t": -0.68,
+  "first_half_diff_pct": 0.0,
+  "second_half_diff_pct": -1.62,
+  "passes_bar": false
+ }
+}
