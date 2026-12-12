@@ -348,7 +348,7 @@ def walk(data, groups, first=R.FIRST, alpha=LL.ALPHA, k=K, sides=(1, -1)):
 
 # ───────────────────────── account simulation (long and short) ─────────────────────────
 
-def sim(books, lev=2.0, month_cap=0.06, worse=0.0, shares=None, first=R.FIRST):
+def sim(books, lev=2.0, month_cap=0.06, worse=0.0, shares=None, first=R.FIRST, last="9999", stop_k=2.5):
     """books: name -> day -> [{t, side, lim, m}] (m: pc, sig, o, h, l, c). Same account rules as live and as
     scripts/bt_live_split.py: buying power split across books, then across the book's orders placed; a limit
     that is not reached is no trade; SL-M at max(2.5 sigma, 1%) from the fill; exit 15:15; charges; per-book kill
@@ -359,7 +359,7 @@ def sim(books, lev=2.0, month_cap=0.06, worse=0.0, shares=None, first=R.FIRST):
     wins = {b: [] for b in books}
     m_cur, m_start, m_stop = None, eq, False
     trades = won = filled = placed = 0
-    all_days = sorted({d for b in books.values() for d in b if d[:7] >= first})
+    all_days = sorted({d for b in books.values() for d in b if first <= d[:7] <= last})
     for d in all_days:
         if d[:7] != m_cur:
             m_cur, m_start, m_stop = d[:7], eq, False
@@ -374,7 +374,7 @@ def sim(books, lev=2.0, month_cap=0.06, worse=0.0, shares=None, first=R.FIRST):
                 if o["lim"] and ((side < 0 and op < o["lim"] - 1e-9) or (side > 0 and op > o["lim"] + 1e-9)):
                     continue
                 filled += 1
-                sp = max(2.5 * m["sig"], 0.01)
+                sp = max(stop_k * m["sig"], 0.01)
                 stop = op * (1 - side * sp)
                 if (side < 0 and hi >= stop) or (side > 0 and lo <= stop):
                     ex = stop * (1 - side * (R.STOP_SLIP + worse))
@@ -383,7 +383,7 @@ def sim(books, lev=2.0, month_cap=0.06, worse=0.0, shares=None, first=R.FIRST):
                 wins[b].append(side * (ex - op) / op > 0.00106)
                 if kill or m_stop:
                     continue
-                qty = int(eq * lev * 0.95 * shares[b] / len(day) // m["pc"])
+                qty = int(eq * lev * 0.95 * shares[b] * o.get("w", 1.0) / len(day) // m["pc"])
                 if qty < 1:
                     continue
                 p = side * qty * (ex - op) - playbook.charges(qty * op)
