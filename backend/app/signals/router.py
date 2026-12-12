@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from app.signals import intel, ledger, market, montecarlo, outlook, physical, playbook, pool, rules
+from app.signals import intel, ledger, market, minutes, montecarlo, outlook, physical, playbook, pool, rules
 from app.signals.drivers import DRIVER_BY_ID, DRIVERS
 from app.signals.engine import build_events, expand_signals, simulate
 from app.signals.geo import locate
@@ -139,6 +139,21 @@ async def ledger_record_route():
     except Exception as e:  # noqa: BLE001
         logger.warning("pool settle failed: %s", e or type(e).__name__)
     return {"window": ledger.session_window(), "recorded": rec, "storage": ledger.storage(), "pool_settled": settled}
+
+
+@router.get("/minutes/collect")
+async def minutes_collect_route(interval: str = "1m", rng: str = ""):
+    """Daily cron after the close: save finished sessions' minute bars (Yahoo keeps 1m only ~7 days).
+    interval 1m (rng 5d|8d) or 5m (rng 5d|60d); days already saved are skipped."""
+    try:
+        return await minutes.collect(interval, rng or None)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.get("/minutes/status")
+async def minutes_status_route():
+    return await minutes.status()
 
 
 @router.get("/learning")

@@ -16,6 +16,10 @@
   {
    "path": "/api/signals/ledger/record",
    "schedule": "0 4 * * 1-5"
+  },
+  {
+   "path": "/api/signals/minutes/collect",
+   "schedule": "15 11 * * 1-5"
   }
  ],
  "rewrites": [
