@@ -1,0 +1,329 @@
+{
+ "diagnostic": {
+  "stocks_with_data": 6,
+  "dev_orders": 2047,
+  "dev_orders_with_dr": 943,
+  "cuts": [
+   0.893,
+   1.067
+  ],
+  "dev_short_profit_pct_by_tercile": {
+   "low": {
+    "n": 316,
+    "avg_short_pct": -0.17
+   },
+   "mid": {
+    "n": 312,
+    "avg_short_pct": -0.086
+   },
+   "high": {
+    "n": 315,
+    "avg_short_pct": -0.063
+   }
+  }
+ },
+ "dev": {
+  "live": {
+   "dev": {
+    "end_rs": 17294,
+    "max_dd_pct": 14.0,
+    "months_up": 0.53,
+    "median_month_pct": 1.77,
+    "worst_month_pct": -7.2,
+    "trades": 1432,
+    "win_rate": 0.539,
+    "fill_rate": 0.71,
+    "by_year_pct": {
+     "2022": -12.5,
+     "2023": 18.2,
+     "2024": 11.5
+    }
+   },
+   "dev_worse": {
+    "end_rs": 15067,
+    "max_dd_pct": 16.9,
+    "months_up": 0.57,
+    "median_month_pct": 1.13,
+    "worst_month_pct": -6.4,
+    "trades": 1242,
+    "win_rate": 0.522,
+    "fill_rate": 0.71,
+    "by_year_pct": {
+     "2022": -16.6,
+     "2023": 13.0,
+     "2024": 6.7
+    }
+   },
+   "h1": {
+    "end_rs": 15510,
+    "max_dd_pct": 14.0,
+    "months_up": 0.5,
+    "median_month_pct": 0.17,
+    "worst_month_pct": -6.8,
+    "trades": 826,
+    "win_rate": 0.525,
+    "fill_rate": 0.64,
+    "by_year_pct": {
+     "2022": -12.5,
+     "2023": 18.2
+    }
+   },
+   "h2": {
+    "end_rs": 16814,
+    "max_dd_pct": 11.1,
+    "months_up": 0.58,
+    "median_month_pct": 2.69,
+    "worst_month_pct": -7.2,
+    "trades": 601,
+    "win_rate": 0.561,
+    "fill_rate": 0.82,
+    "by_year_pct": {
+     "2024": 12.1
+    }
+   }
+  },
+  "LO-half": {
+   "dev": {
+    "end_rs": 16876,
+    "max_dd_pct": 13.9,
+    "months_up": 0.53,
+    "median_month_pct": 0.36,
+    "worst_month_pct": -7.5,
+    "trades": 1367,
+    "win_rate": 0.537,
+    "fill_rate": 0.71,
+    "by_year_pct": {
+     "2022": -11.7,
+     "2023": 16.5,
+     "2024": 9.3
+    }
+   },
+   "dev_worse": {
+    "end_rs": 14303,
+    "max_dd_pct": 18.0,
+    "months_up": 0.47,
+    "median_month_pct": -0.11,
+    "worst_month_pct": -7.1,
+    "trades": 1203,
+    "win_rate": 0.518,
+    "fill_rate": 0.71,
+    "by_year_pct": {
+     "2022": -16.6,
+     "2023": 10.4,
+     "2024": 3.6
+    }
+   },
+   "h1": {
+    "end_rs": 15433,
+    "max_dd_pct": 13.0,
+    "months_up": 0.56,
+    "median_month_pct": 0.36,
+    "worst_month_pct": -6.4,
+    "trades": 790,
+    "win_rate": 0.522,
+    "fill_rate": 0.64,
+    "by_year_pct": {
+     "2022": -11.7,
+     "2023": 16.5
+    }
+   },
+   "h2": {
+    "end_rs": 16339,
+    "max_dd_pct": 11.6,
+    "months_up": 0.5,
+    "median_month_pct": 1.81,
+    "worst_month_pct": -7.7,
+    "trades": 574,
+    "win_rate": 0.557,
+    "fill_rate": 0.82,
+    "by_year_pct": {
+     "2024": 8.9
+    }
+   },
+   "passed": false
+  },
+  "LO-skip": {
+   "dev": {
+    "end_rs": 16528,
+    "max_dd_pct": 14.6,
+    "months_up": 0.53,
+    "median_month_pct": 0.64,
+    "worst_month_pct": -7.6,
+    "trades": 1223,
+    "win_rate": 0.532,
+    "fill_rate": 0.71,
+    "by_year_pct": {
+     "2022": -11.3,
+     "2023": 16.2,
+     "2024": 6.9
+    }
+   },
+   "dev_worse": {
+    "end_rs": 14145,
+    "max_dd_pct": 18.2,
+    "months_up": 0.47,
+    "median_month_pct": -0.12,
+    "worst_month_pct": -6.9,
+    "trades": 1077,
+    "win_rate": 0.514,
+    "fill_rate": 0.71,
+    "by_year_pct": {
+     "2022": -16.2,
+     "2023": 10.3,
+     "2024": 2.0
+    }
+   },
+   "h1": {
+    "end_rs": 15461,
+    "max_dd_pct": 12.4,
+    "months_up": 0.56,
+    "median_month_pct": 0.64,
+    "worst_month_pct": -6.0,
+    "trades": 705,
+    "win_rate": 0.521,
+    "fill_rate": 0.64,
+    "by_year_pct": {
+     "2022": -11.3,
+     "2023": 16.2
+    }
+   },
+   "h2": {
+    "end_rs": 15913,
+    "max_dd_pct": 12.4,
+    "months_up": 0.5,
+    "median_month_pct": 1.39,
+    "worst_month_pct": -7.6,
+    "trades": 508,
+    "win_rate": 0.549,
+    "fill_rate": 0.82,
+    "by_year_pct": {
+     "2024": 6.1
+    }
+   },
+   "passed": false
+  },
+  "HI-half": {
+   "dev": {
+    "end_rs": 17071,
+    "max_dd_pct": 15.7,
+    "months_up": 0.53,
+    "median_month_pct": 0.48,
+    "worst_month_pct": -7.1,
+    "trades": 1382,
+    "win_rate": 0.541,
+    "fill_rate": 0.71,
+    "by_year_pct": {
+     "2022": -14.7,
+     "2023": 19.4,
+     "2024": 11.7
+    }
+   },
+   "dev_worse": {
+    "end_rs": 14682,
+    "max_dd_pct": 18.0,
+    "months_up": 0.53,
+    "median_month_pct": 0.57,
+    "worst_month_pct": -7.0,
+    "trades": 1212,
+    "win_rate": 0.521,
+    "fill_rate": 0.71,
+    "by_year_pct": {
+     "2022": -17.2,
+     "2023": 12.6,
+     "2024": 4.9
+    }
+   },
+   "h1": {
+    "end_rs": 15282,
+    "max_dd_pct": 15.7,
+    "months_up": 0.5,
+    "median_month_pct": 0.33,
+    "worst_month_pct": -6.9,
+    "trades": 794,
+    "win_rate": 0.525,
+    "fill_rate": 0.64,
+    "by_year_pct": {
+     "2022": -14.7,
+     "2023": 19.4
+    }
+   },
+   "h2": {
+    "end_rs": 16794,
+    "max_dd_pct": 11.6,
+    "months_up": 0.58,
+    "median_month_pct": 2.24,
+    "worst_month_pct": -7.3,
+    "trades": 585,
+    "win_rate": 0.566,
+    "fill_rate": 0.82,
+    "by_year_pct": {
+     "2024": 12.0
+    }
+   },
+   "passed": false
+  },
+  "HI-skip": {
+   "dev": {
+    "end_rs": 16432,
+    "max_dd_pct": 16.9,
+    "months_up": 0.5,
+    "median_month_pct": 0.26,
+    "worst_month_pct": -7.4,
+    "trades": 1208,
+    "win_rate": 0.541,
+    "fill_rate": 0.71,
+    "by_year_pct": {
+     "2022": -15.3,
+     "2023": 17.8,
+     "2024": 9.9
+    }
+   },
+   "dev_worse": {
+    "end_rs": 13652,
+    "max_dd_pct": 20.4,
+    "months_up": 0.47,
+    "median_month_pct": -0.14,
+    "worst_month_pct": -7.6,
+    "trades": 1066,
+    "win_rate": 0.521,
+    "fill_rate": 0.71,
+    "by_year_pct": {
+     "2022": -17.3,
+     "2023": 10.2,
+     "2024": -0.1
+    }
+   },
+   "h1": {
+    "end_rs": 14958,
+    "max_dd_pct": 16.9,
+    "months_up": 0.5,
+    "median_month_pct": 0.26,
+    "worst_month_pct": -7.0,
+    "trades": 687,
+    "win_rate": 0.527,
+    "fill_rate": 0.64,
+    "by_year_pct": {
+     "2022": -15.3,
+     "2023": 17.8
+    }
+   },
+   "h2": {
+    "end_rs": 16437,
+    "max_dd_pct": 12.1,
+    "months_up": 0.5,
+    "median_month_pct": 2.24,
+    "worst_month_pct": -7.4,
+    "trades": 519,
+    "win_rate": 0.565,
+    "fill_rate": 0.82,
+    "by_year_pct": {
+     "2024": 9.6
+    }
+   },
+   "passed": false
+  }
+ },
+ "frozen": null,
+ "test": null,
+ "adopt": false
+}

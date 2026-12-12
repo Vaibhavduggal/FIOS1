@@ -39,6 +39,8 @@ def load():
         f = DELIV / f"{st.yahoo.removesuffix('.NS')}.json"
         if f.exists():
             s = json.loads(f.read_text())
+            if not s.get("done"):          # partly fetched: would cover only recent months
+                continue
             rows = sorted((d, r[2]) for d, r in s["rows"].items() if isinstance(r[2], (int, float)) and r[2] > 0)
             if rows:
                 out[t] = ([d for d, _ in rows], [v for _, v in rows])
