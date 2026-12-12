@@ -380,7 +380,7 @@ export type Decision = { state: "trade" | "late_ok" | "late_small" | "too_late" 
 export type Order = { ticker: string; side: string; qty: number; price: number; value: number; stop_pct?: number;
   stop_price?: number; max_loss_rs?: number; charges_rs?: number; skip?: string;
   order_type?: "LIMIT"; limit_price?: number; limit_gap_pct?: number; any_open?: boolean;
-  book?: "rule" | "learner"; paper?: boolean };
+  book?: "rule" | "learner"; paper?: boolean; size?: number; size_why?: string };
 export const getPlaybook = () => fetchApi<Playbook>("/api/signals/playbook");
 export type Learning = { live_days: number; seed_days: number; how: string;
   today?: { date: string; candidates: number; post_lock: number; recorded_at?: string; rebuilt?: boolean } | null;

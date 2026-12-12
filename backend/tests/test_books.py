@@ -114,3 +114,24 @@ def test_kill_switch_per_book_and_month_pnl(monkeypatch):
     assert e["month_pnl"] == -600.0 and e["month_pct"] == round(-600 / 15100 * 100, 2)
     assert e["kill"]["rule"]["on"]
     assert ledger.book_of({"model": "learner"}) == "learner" and ledger.book_of({}) == "rule"
+
+
+def test_downtrend_half_size_leaves_the_rest_unused(monkeypatch):
+    monkeypatch.delenv("FIOS_LEVERAGE", raising=False)
+    monkeypatch.delenv("FIOS_RULE_SHARE", raising=False)
+    rows = [_row("A", True, False), _row("B", True, False)]
+    playbook._merge_books(rows)
+    rows[0]["downtrend"] = True
+    p = playbook.capital_plan(rows, 15000)
+    a, b = rows[0]["orders"][0], rows[1]["orders"][0]
+    assert p["per_trade_by_book"]["rule"] == 7125
+    assert a["qty"] == 35 and a["size"] == 0.5 and "downtrend" in a["size_why"]  # half of the 7,125 slice
+    assert b["qty"] == 71 and "size" not in b                                    # not given A's unused half
+
+
+def test_is_downtrend():
+    up = [100 + i for i in range(80)]
+    down = [200 - i for i in range(80)]
+    assert playbook.is_downtrend(up) is False
+    assert playbook.is_downtrend(down) is True
+    assert playbook.is_downtrend(down[:30]) is None

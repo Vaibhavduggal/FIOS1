@@ -42,6 +42,7 @@ function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: numb
         ? <div key={i} className="mt-1 text-[10px] text-fg-dim"><BookTag b={o.book} /> {o.paper ? "PAPER" : "skip"} ({o.skip})</div>
         : <div key={i} className="mt-1 text-[10px] font-mono">
             <BookTag b={o.book} /> <span className="text-fg">{o.side} {o.qty} sh</span>
+            {o.size != null && o.size < 1 && <span title={o.size_why} className="text-fg-dim"> (½ size: downtrend)</span>}
             {o.order_type === "LIMIT" && !o.any_open && <span style={{ color: GREEN }}> LIMIT ₹{o.limit_price}</span>}
             <span className="text-fg-dim"> ≈ ₹{o.value.toLocaleString("en-IN")} · MIS · SL-M </span>
             <span style={{ color: RED }}>₹{o.stop_price}</span>
@@ -177,7 +178,7 @@ function DecisionBanner({ d }: { d: NonNullable<Playbook["decision"]> }) {
         <div className={`mt-1.5 text-[11px] font-mono ${d.state === "too_late" || d.state === "closed" ? "opacity-60" : ""}`}>
           {d.orders.map((o) => (
             <div key={`${o.ticker}-${o.book || ""}`}>
-              <BookTag b={o.book} /> {o.side} {o.ticker} × {o.qty} {o.order_type === "LIMIT" && !o.any_open ? `LIMIT ₹${o.limit_price}` : `@ ~₹${o.price}`} · SL-M stop ₹{o.stop_price}{o.stop_pct != null && ` (fill ${o.side === "SELL" ? "+" : "−"}${o.stop_pct}%)`} · max loss ₹{o.max_loss_rs}{o.charges_rs != null && ` · charges ₹${o.charges_rs}`}
+              <BookTag b={o.book} /> {o.side} {o.ticker} × {o.qty}{o.size != null && o.size < 1 ? " (½ size: downtrend)" : ""} {o.order_type === "LIMIT" && !o.any_open ? `LIMIT ₹${o.limit_price}` : `@ ~₹${o.price}`} · SL-M stop ₹{o.stop_price}{o.stop_pct != null && ` (fill ${o.side === "SELL" ? "+" : "−"}${o.stop_pct}%)`} · max loss ₹{o.max_loss_rs}{o.charges_rs != null && ` · charges ₹${o.charges_rs}`}
             </div>
           ))}
         </div>

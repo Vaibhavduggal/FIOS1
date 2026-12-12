@@ -179,6 +179,10 @@ async def build(snap: dict, limit: int = 30) -> dict:
         acct = await asyncio.wait_for(ledger.equity(), timeout=8)
     except Exception:  # noqa: BLE001
         pass
+    try:
+        await asyncio.wait_for(mark_downtrends(trades), timeout=15)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("downtrend check unavailable, full size: %s", e or type(e).__name__)
     plan = capital_plan(trades, (acct or {}).get("equity"), paused_books(acct))
     if acct:
         plan["account"] = acct
@@ -363,6 +367,40 @@ def paused_books(acct: dict | None) -> dict[str, str]:
     return out
 
 
+DOWNTREND_SIZE = 0.5
+DOWNTREND_WHY = ("half size: the stock is already in a downtrend (yesterday's close < 20-day average < 50-day "
+                 "average); shorting a stock that has already fallen lost money in 2022-24, and half size kept the "
+                 "same profit with about a third less worst fall on Jan 2025 - Dec 2026 (scripts/bt_meta.py)")
+
+
+def is_downtrend(closes: list[float]) -> bool | None:
+    """Close < EMA20 < EMA50 at the last close given (as scripts/bt_fullfeed.Px; None under 60 closes)."""
+    if len(closes) < 60:
+        return None
+    e20 = e50 = None
+    for c in closes:
+        e20 = c if e20 is None else e20 + 2 / 21 * (c - e20)
+        e50 = c if e50 is None else e50 + 2 / 51 * (c - e50)
+    return closes[-1] < e20 < e50
+
+
+async def mark_downtrends(trades: list[dict]) -> None:
+    """Set t['downtrend'] on SELL 1D trades from daily closes before today (IST)."""
+    today = datetime.now(IST).date().isoformat()
+    day = [t for t in trades if t.get("horizon_days") == 1 and "SELL" in t.get("action", "")]
+
+    async def one(t):
+        st = STOCK_BY_TICKER.get(t["ticker"])
+        if not st:
+            return
+        async with market._client() as client:
+            res = await market._chart(client, st.yahoo, "2y", "1d", 3 * 3600)
+        if res:
+            t["downtrend"] = is_downtrend([c for d, c in market._dated_closes(res) if d < today])
+
+    await asyncio.gather(*[one(t) for t in day], return_exceptions=True)
+
+
 def capital_plan(trades: list[dict], equity: float | None = None, paused: dict[str, str] | None = None) -> dict:
     """Exact orders for the account at 2x intraday margin (FIOS_LEVERAGE). Capital = the account's current
     equity (₹15,000 start + closed-trade P&L from the ledger), so position size grows as it earns.
@@ -398,16 +436,19 @@ def capital_plan(trades: list[dict], equity: float | None = None, paused: dict[s
         allocs[b] = round(alloc)
         for t in lst:
             px = t.get("price") or 0
-            qty = int(alloc // px) if px else 0
+            w = DOWNTREND_SIZE if t.get("downtrend") and "SELL" in t["action"] else 1.0
+            qty = int(alloc * w // px) if px else 0
             side = "SELL" if "SELL" in t["action"] else "BUY"
             o = {"ticker": t["ticker"], "side": side, "qty": qty, "price": px, "book": b,
                  "value": round(qty * px), "stop_pct": t["plan"].get("stop_pct")}
+            if w < 1:
+                o["size"], o["size_why"] = w, DOWNTREND_WHY
             lim = t.get("limit") if b == "learner" else None
             if lim:
                 o.update(order_type="LIMIT", limit_price=lim["price"], limit_gap_pct=lim["gap_pct"],
                          any_open=lim.get("any_open", False))
             if qty < 1:
-                o["skip"] = f"one share (₹{px:,.0f}) costs more than this trade's ₹{alloc:,.0f} slice"
+                o["skip"] = f"one share (₹{px:,.0f}) costs more than this trade's ₹{alloc * w:,.0f} slice"
             else:
                 sp = (t["plan"].get("stop_pct") or 0) / 100
                 base = max(px, lim["price"]) if lim and not lim.get("any_open") else px
@@ -444,7 +485,8 @@ def capital_plan(trades: list[dict], equity: float | None = None, paused: dict[s
 RULE_HOW = ("OLD RULE orders: MIS (intraday) market sell orders in the 09:00-09:08 pre-open auction so you fill at "
             "the official open; SL-M stop at the shown price; square off by 15:15.")
 SPLIT_HOW = ("Money: half of the buying power goes to the old rule's picks, half to the self-learning model's; a book "
-             "with no pick today leaves its half unused (as tested). A stock both books pick gets two orders.")
+             "with no pick today leaves its half unused (as tested). A stock both books pick gets two orders. A stock "
+             "already in a downtrend gets half its slice; the other half stays unused.")
 
 
 def _apply_rank(rows: list[dict], tilt=None) -> None:
