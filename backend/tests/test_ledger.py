@@ -191,3 +191,55 @@ def test_locked_record_keeps_the_fear_day_paper_basket():
     calm = asyncio.run(ledger.maybe_record({**_pb(["A"]), "fear_paper": {"active": False, "picks": []}},
                                    datetime(2026, 12, 17, 8, 50, tzinfo=IST)))
     assert "fear_buys" not in calm
+
+
+def test_locked_today_reads_the_stored_record():
+    run = asyncio.run
+    day = datetime(2026, 12, 11, 8, 50, tzinfo=IST)
+    assert run(ledger.locked_today(day)) is False
+    run(ledger.maybe_record(_pb(["A"]), day))  # first look after 08:45 locks
+    ledger._mem.clear()  # another instance: only the stored record says it is locked
+    assert run(ledger.locked_today(day)) is True
+
+
+@pytest.mark.parametrize("added, expect", [(11, "rebuilt"), (0, "live")])
+def test_lock_on_a_cold_instance_waits_for_the_whole_day_of_news(monkeypatch, added, expect):
+    """A cold instance has only part of the last 24h of GDELT. Before locking, FIOS finishes the backfill; if it
+    had to add any, the locked list is rebuilt as of 08:45 (as the backtest builds it), not the partial live one."""
+    from app.signals import pool, router, runner
+
+    class FakeRunner:
+        async def complete_gdelt(self):
+            return added
+
+    async def fake_build(snap, limit):
+        return snap
+
+    async def fake_snapshot(r, as_of):
+        return {"src": "rebuilt"}
+
+    async def no_observe(pb, rebuild):
+        return None
+
+    async def not_locked(now=None):
+        return False
+
+    async def no_rebuild(now=None):
+        return False
+
+    got = {}
+
+    async def fake_record(pb, now=None, rebuilt=False):
+        got.update(src=pb["src"], rebuilt=rebuilt)
+        return pb
+
+    monkeypatch.setattr(router, "get_runner", lambda: FakeRunner())
+    monkeypatch.setattr(runner, "plan_snapshot", fake_snapshot)
+    monkeypatch.setattr(router.playbook, "build", fake_build)
+    monkeypatch.setattr(pool, "observe", no_observe)
+    monkeypatch.setattr(ledger, "session_window", lambda now=None: "final")
+    monkeypatch.setattr(ledger, "locked_today", not_locked)
+    monkeypatch.setattr(ledger, "needs_rebuild", no_rebuild)
+    monkeypatch.setattr(ledger, "maybe_record", fake_record)
+    asyncio.run(router._record({"src": "live"}))
+    assert got == {"src": expect, "rebuilt": expect == "rebuilt"}

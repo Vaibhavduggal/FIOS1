@@ -24,9 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
-from collections import defaultdict
 from pathlib import Path
 
 import lightgbm as lgb
@@ -199,7 +197,6 @@ def main():
     m = fit(data, feats, train, valid)
     data["_s"] = m.predict(data[feats], num_iteration=m.best_iteration)
     print(f"LightGBM trained on {train}, early stop on {valid}: {m.best_iteration} trees", flush=True)
-    score = {(d, t): s for d, t, s in zip(data["_d"], data["_t"], data["_s"])}
     pct = data.groupby("_d")["_s"].rank(pct=True)
     pctmap = {(d, t): p for d, t, p in zip(data["_d"], data["_t"], pct)}
 

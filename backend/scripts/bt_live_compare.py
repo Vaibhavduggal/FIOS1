@@ -1,5 +1,5 @@
 """Compare live learner vs old frozen rule vs mixes in the live replay (run after bt_live_replay)."""
-import sys, json
+import sys
 sys.path.insert(0,'/home/user/FIOS1/backend/scripts'); sys.path.insert(0,'/home/user/FIOS1/backend')
 import bt_learn as L, bt_live_replay as R
 from app.signals import limitlearn as LL

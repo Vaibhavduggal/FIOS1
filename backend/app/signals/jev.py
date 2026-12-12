@@ -395,8 +395,3 @@ async def weigher(items: list, now, mode: str | None = None, budget_s: float = 9
             return soft_weight(ans, h.direction)
         return direction_weight(ans, h.direction)
     return weigh
-
-
-def notes_for(title: str, driver: str, direction: int) -> list[str]:
-    ans = _answers.get(_key(title, driver, direction))
-    return verdict(ans, driver, direction)[1] if ans else []

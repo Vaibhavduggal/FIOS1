@@ -21,7 +21,6 @@ Design fixed before any result was seen (12 Dec 2026), hourly Yahoo bars (cache/
 from __future__ import annotations
 
 import json
-import math
 import statistics as st
 import sys
 from pathlib import Path

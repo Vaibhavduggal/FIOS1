@@ -297,10 +297,3 @@ MACRO: dict[str, tuple[str, str]] = {
 
 def stocks_with_tag(tag: str) -> list[Stock]:
     return [s for s in STOCKS if tag in s.tags]
-
-
-def all_tags() -> set[str]:
-    out: set[str] = set()
-    for s in STOCKS:
-        out.update(s.tags)
-    return out

@@ -142,7 +142,7 @@ async def daily_returns(symbol: str, rng: str = "1y") -> dict[str, float]:
     return out
 
 
-def beta_stats(y: dict[str, float], x: dict[str, float], lag_days: int = 0) -> dict | None:
+def beta_stats(y: dict[str, float], x: dict[str, float]) -> dict | None:
     """OLS beta of y on x over common dates. Returns beta, corr, n, t-stat."""
     days = sorted(set(y) & set(x))
     if len(days) < 60:

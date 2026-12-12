@@ -33,8 +33,6 @@ Thumbs.db
 # Build artifacts
 frontend/tsconfig.tsbuildinfo
 
-# Alembic
-backend/alembic/versions/*.pyc
 
 # Tests
 .coverage

@@ -81,8 +81,14 @@ async def _record(pb: dict) -> dict | None:
         return built["pb"]
 
     rec = None
+    partial = False
+    try:  # about to lock: the list must see the whole last 24h of news, as in the backtest
+        if ledger.session_window() in ("final", "late") and not await ledger.locked_today():
+            partial = await get_runner().complete_gdelt() > 0
+    except Exception as e:  # noqa: BLE001
+        logger.warning("GDELT top-up before the lock: %s", e or type(e).__name__)
     try:
-        if await ledger.needs_rebuild():
+        if partial or await ledger.needs_rebuild():
             rec = await ledger.maybe_record(await rebuild(), rebuilt=True)
         else:
             rec = await ledger.maybe_record(pb)

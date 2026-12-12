@@ -67,7 +67,6 @@ def main(first="2024-01", last="2025-06"):
         if a is None or b is None:
             continue
         pool = a + b
-        prevc = {}
         for H in HOURS:
             now = datetime.strptime(f"{D} {H}", "%Y-%m-%d %H:%M").replace(tzinfo=IST).astimezone(timezone.utc)
             cut = now - timedelta(minutes=15)

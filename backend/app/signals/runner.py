@@ -297,18 +297,19 @@ class SignalRunner:
         except Exception as e:  # noqa: BLE001
             logger.warning("GDELT backfill failed: %s", e)
 
-    async def _backfill_gdelt(self, budget_s: float | None = None) -> None:
+    async def _backfill_gdelt(self, budget_s: float | None = None) -> int:
         """Fill in the whole last 24h of GDELT 15-min files (the window the engine and backtest use),
-        a time-boxed chunk per refresh, so a fresh serverless instance catches up within a few requests."""
+        a time-boxed chunk per refresh, so a fresh serverless instance catches up within a few requests.
+        Returns the number of 15-min files added (0 when the 24h were already complete)."""
         budget_s = budget_s or float(os.getenv("SIGNALS_GDELT_BACKFILL_SEC", "20"))
         newest = self.store.get("gdelt_slot")
         if not newest:
-            return
+            return 0
         want = sources.slot_range(newest, 96)
         loaded = set(self.store.get("gdelt_loaded", []) or [])
         missing = [s for s in want if s not in loaded]
         if not missing:
-            return
+            return 0
         t0 = time.time()
         sem = asyncio.Semaphore(8)
         got = 0
@@ -332,6 +333,15 @@ class SignalRunner:
         self.store.set("gdelt_loaded", sorted(loaded)[-120:])
         cover = len([s for s in want if s in loaded])
         self.status["gdelt"]["coverage"] = f"{cover}/96 slots of the last 24h"
+        return got
+
+    async def complete_gdelt(self, budget_s: float = 60.0) -> int:
+        """Before the day's list locks: finish the 24h GDELT backfill (a cold instance has ~85/96 files after its
+        first refresh; the rest takes a few seconds). Returns the files added; > 0 means the live board was built
+        on part of the day's news."""
+        if not self.store.get("gdelt_slot"):
+            await self._poll_gdelt()
+        return await self._backfill_gdelt(budget_s=budget_s)
 
     async def _poll_x(self) -> None:
         try:

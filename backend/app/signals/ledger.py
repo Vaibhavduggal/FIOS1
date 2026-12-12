@@ -225,6 +225,21 @@ async def needs_rebuild(now: datetime | None = None) -> bool:
     return not rec
 
 
+async def locked_today(now: datetime | None = None) -> bool:
+    """Is today's list already locked (by this instance or another)?"""
+    now = now or datetime.now(timezone.utc)
+    day = now.astimezone(IST).strftime("%Y-%m-%d")
+    rec = _mem.get(day)
+    if rec is None or not rec.get("locked"):
+        try:
+            rec = await _get(f"ledger/{day}.json")
+        except Exception:  # noqa: BLE001
+            return False
+        if rec:
+            _mem[day] = rec
+    return bool(rec and rec.get("locked"))
+
+
 async def maybe_record(pb: dict, now: datetime | None = None, rebuilt: bool = False) -> dict | None:
     """Write today's plan if we are in the recording window. Returns the record written, if any."""
     now = now or datetime.now(timezone.utc)

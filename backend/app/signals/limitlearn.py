@@ -25,8 +25,6 @@ from pathlib import Path
 
 import numpy as np
 
-from app.signals.universe import STOCK_BY_TICKER
-
 DATA = Path(__file__).parent / "data" / "limit_model.json"
 COST = 0.00136
 CLIP = 0.05
@@ -95,9 +93,6 @@ class Sums:
         s.sx, s.sxx, s.sxy = np.array(d["sx"]), np.array(d["sxx"]), np.array(d["sxy"])
         return s
 
-    def copy(self) -> Sums:
-        return Sums.from_json(self.to_json())
-
     def fit(self, alpha: float = ALPHA) -> Model:
         n = self.n
         mu = self.sx / n
@@ -146,11 +141,6 @@ def shipped() -> dict:
     if not _base:
         _base.update(json.loads(DATA.read_text()))
     return _base
-
-
-def sector_of(ticker: str) -> str:
-    st = STOCK_BY_TICKER.get(ticker)
-    return st.sector if st else "?"
 
 
 def model_from(extra_rows: list[tuple[dict, float]]) -> tuple[Model, dict]:
