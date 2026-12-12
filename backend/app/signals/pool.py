@@ -279,6 +279,10 @@ GUARD_LOOK = 60      # trading days the monthly guard looks back
 GUARD_MIN = 20       # evaluated days needed before the learner may trade
 CATASTROPHE = 0.025  # within a month, learner this far behind the frozen copy (sum of daily returns) -> off
 EVAL_START = "2026-03"  # first month the system is scored on (as in the walk-forward)
+# Off since 12 Dec 2026: on 2022-23, 2024-25 and 2026 (scripts/bt_improve.py) the sector tilt lowered the
+# average day in every period (2024-25: Rs15k -> Rs15.4k vs Rs36.3k frozen). The memory still records,
+# so its table stays visible, but the plain velocity ranking trades.
+LEARNER_ENABLED = False
 
 
 def sector(ticker: str) -> str:
@@ -410,7 +414,7 @@ async def learning_state(now: datetime | None = None) -> dict | None:
     mem = Memory()
     for d in sorted(days):
         mem.learn(days[d])
-    on, killed, gap = bool(g.get("learner_on")), False, 0.0
+    on, killed, gap = bool(g.get("learner_on")) and LEARNER_ENABLED, False, 0.0
     this_month = {d for d in days if d[:7] == month}
     if on and this_month:
         r = replay(days, {month: lr["rule"]}, this_month)
@@ -422,6 +426,7 @@ async def learning_state(now: datetime | None = None) -> dict | None:
     high = ", ".join(f"{x['sector']} {x['avg_pct']:+.2f}% ({x['n']})" for x in big[::-1][:2]) or "nothing yet"
     who = "learner" if on and not killed else "frozen copy"
     text = (f"{month}: the {who} ranks the trades this month. "
+            + ("" if LEARNER_ENABLED else "Sector learner is switched off (it lost to the plain ranking on 2022-25 and 2026). ")
             + (f"Learner switched off: {gap * 100:+.2f}% behind the frozen copy this month. " if killed else "")
             + f"Last {g.get('days', 0)} scored days: learner {g.get('learner_pct', 0):+.2f}%, frozen {g.get('frozen_pct', 0):+.2f}% "
             f"({g.get('why', '')}). Least trusted sectors: {low}. Most trusted: {high}.")

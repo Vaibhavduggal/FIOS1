@@ -240,6 +240,7 @@ async def test_learner_switches_off_when_far_behind(tmp_path, monkeypatch):
         return {**hist, **feb}
     monkeypatch.setattr(pool, "live_days", live)
     monkeypatch.setattr(pool, "K_CAP", 1)
+    monkeypatch.setattr(pool, "LEARNER_ENABLED", True)
     s = await pool.learning_state(datetime(2027, 2, 5, 8, 0, tzinfo=IST))
     assert s["guard"]["learner_on"] and s["killed"] and not s["learner_on"] and s["month_gap_pct"] < -2.5
     assert "switched off" in s["log"]
@@ -320,3 +321,23 @@ def test_fear_basket_scored_after_five_sessions_with_delivery_charges():
     open_b = ledger.score_basket({**rec, "date": "2026-12-04"}, bars, sessions)
     assert open_b["status"] == "open" and open_b.get("exit_day") is None
     assert ledger.score_basket({"date": "2026-12-01", "fear_buys": []}, bars, sessions)["status"] == "none"
+
+
+async def test_sector_learner_is_switched_off(tmp_path, monkeypatch):
+    """Turned off after the 2022-25 test: even when the monthly guard says on, the plain ranking trades."""
+    from app.signals import ledger, pool
+    assert pool.LEARNER_ENABLED is False
+    monkeypatch.setattr(ledger, "LOCAL_DIR", tmp_path)
+    monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
+    pool._mem.clear(); pool._rule.clear(); pool._rule_miss.clear(); pool._state.clear()
+    rule = {"min_net": 0.3, "k": 5, "vix": None, "ngap": None, "trend": None}
+    pool._rule["2027-02"] = {"rule": rule, "guard": {"learner_on": True, "days": 60, "learner_pct": 3.0, "frozen_pct": 1.0, "why": "x"}}
+    monkeypatch.setattr(pool, "seed", lambda: {"days": {}})
+    days = {f"2027-01-{i:02d}": {"cands": [{"t": "TCS", "net": -0.6, "vel": 0.9, "r_oc": 0.0}], "vix_pct": 0.3, "ngap": 0.0}
+            for i in range(4, 30)}
+
+    async def live():
+        return days
+    monkeypatch.setattr(pool, "live_days", live)
+    s = await pool.learning_state(datetime(2027, 2, 5, 8, 0, tzinfo=IST))
+    assert s["learner_on"] is False and "switched off" in s["log"]
