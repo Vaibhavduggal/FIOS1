@@ -1,0 +1,196 @@
+{
+ "2024": {
+  "A_learner_daily": {
+   "avg_day_pct": -0.092,
+   "t": -1.09,
+   "traded_days": 212,
+   "win_days": 0.467,
+   "end_rs_3x": [
+    7107,
+    57.9
+   ],
+   "end_rs_2x": [
+    9654,
+    42.4
+   ],
+   "end_rs_3x_fills_0.1pct_worse": [
+    5882,
+    63.4
+   ]
+  },
+  "F_frozen_1015": {
+   "avg_day_pct": -0.026,
+   "t": -0.81,
+   "traded_days": 71,
+   "win_days": 0.493,
+   "end_rs_3x": [
+    16100,
+    14.3
+   ],
+   "end_rs_2x": [
+    15744,
+    9.5
+   ],
+   "end_rs_3x_fills_0.1pct_worse": [
+    14005,
+    16.0
+   ]
+  }
+ },
+ "2025": {
+  "A_learner_daily": {
+   "avg_day_pct": -0.172,
+   "t": -2.58,
+   "traded_days": 191,
+   "win_days": 0.424,
+   "end_rs_3x": [
+    6873,
+    56.1
+   ],
+   "end_rs_2x": [
+    9145,
+    40.9
+   ],
+   "end_rs_3x_fills_0.1pct_worse": [
+    6570,
+    57.1
+   ]
+  },
+  "B_learner_hourly": {
+   "avg_day_pct": -0.121,
+   "t": -1.62,
+   "traded_days": 127,
+   "win_days": 0.425,
+   "end_rs_3x": [
+    6984,
+    53.4
+   ],
+   "end_rs_2x": [
+    9119,
+    39.2
+   ],
+   "end_rs_3x_fills_0.1pct_worse": [
+    8817,
+    45.8
+   ]
+  },
+  "F_frozen_1015": {
+   "avg_day_pct": -0.06,
+   "t": -1.3,
+   "traded_days": 118,
+   "win_days": 0.424,
+   "end_rs_3x": [
+    13182,
+    20.0
+   ],
+   "end_rs_2x": [
+    13841,
+    12.9
+   ],
+   "end_rs_3x_fills_0.1pct_worse": [
+    10046,
+    37.6
+   ]
+  }
+ },
+ "2026": {
+  "A_learner_daily": {
+   "avg_day_pct": -0.084,
+   "t": -1.51,
+   "traded_days": 207,
+   "win_days": 0.478,
+   "end_rs_3x": [
+    10347,
+    40.7
+   ],
+   "end_rs_2x": [
+    12048,
+    27.1
+   ],
+   "end_rs_3x_fills_0.1pct_worse": [
+    8082,
+    52.0
+   ]
+  },
+  "B_learner_hourly": {
+   "avg_day_pct": 0.022,
+   "t": 0.41,
+   "traded_days": 133,
+   "win_days": 0.519,
+   "end_rs_3x": [
+    19828,
+    15.2
+   ],
+   "end_rs_2x": [
+    18268,
+    9.6
+   ],
+   "end_rs_3x_fills_0.1pct_worse": [
+    13597,
+    36.4
+   ]
+  },
+  "F_frozen_1015": {
+   "avg_day_pct": 0.023,
+   "t": 0.63,
+   "traded_days": 106,
+   "win_days": 0.472,
+   "end_rs_3x": [
+    15622,
+    15.3
+   ],
+   "end_rs_2x": [
+    15414,
+    9.5
+   ],
+   "end_rs_3x_fills_0.1pct_worse": [
+    10636,
+    33.0
+   ]
+  }
+ },
+ "2025-2026 one account": {
+  "A_learner_daily": {
+   "3x": [
+    4678,
+    69.8
+   ],
+   "2x": [
+    7380,
+    51.9
+   ],
+   "3x worse fills": [
+    3639,
+    76.3
+   ]
+  },
+  "B_learner_hourly": {
+   "3x": [
+    8933,
+    53.4
+   ],
+   "2x": [
+    10578,
+    39.2
+   ],
+   "3x worse fills": [
+    7814,
+    47.9
+   ]
+  },
+  "F_frozen_1015": {
+   "3x": [
+    14464,
+    23.2
+   ],
+   "2x": [
+    14524,
+    15.5
+   ],
+   "3x worse fills": [
+    7668,
+    53.4
+   ]
+  }
+ }
+}
