@@ -85,7 +85,8 @@ def load():
                 continue
             sectors.add(r["sector"] or "?")
             x["cands"].append({"t": r["ticker"], "net": f(r["net"]), "vel": f(r["velocity"]), "r_oc": float(r["r_oc"]),
-                               "jev": r["jev_moves"], "sig": f(r["sigma_d"], 0.02), "pre": f(r["pre_sig"]) - (f(r["gap_sig"]) if STRICT else 0.0),
+                               "jev": r["jev_moves"], "sig": f(r["sigma_d"], 0.02), "pre": f(r["pre_sig"]) - (f(r["gap_sig"]) if STRICT else 0.0), "gsig": f(r["gap_sig"]),
+                               "day": d, "pc": None,
                                "age": f(r["lead_age_h"]), "nev": f(r["n_events"]), "pub": f(r["publishers"]),
                                "lint": f(r["lead_int"]), "sector": r["sector"] or "?", "driver": r["lead_driver"] or "?"})
     return days, sigma, cache_of, sorted(sectors)

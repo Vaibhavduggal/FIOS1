@@ -111,7 +111,11 @@ def pick(days: dict[str, dict], before: str | None = None) -> dict:
 # ───────────────────────── live recording ─────────────────────────
 
 def _cand(r: dict) -> dict:
-    return {"t": r["ticker"], "net": round(r["signal"]["net"], 3), "vel": r["features"].get("velocity"),
+    lx = r.get("learn")
+    extra = {"lx": {k: (round(v, 5) if isinstance(v, float) else v) for k, v in lx.items()}} if lx else {}
+    if r.get("learner"):
+        extra["lp"] = r["learner"]
+    return {"t": r["ticker"], "net": round(r["signal"]["net"], 3), "vel": r["features"].get("velocity"), **extra,
             "ref": r.get("price"), "tradable": r.get("tradable"),
             "why": (r.get("blocked_by") or [None])[0]}
 
@@ -218,6 +222,10 @@ async def settle(now: datetime | None = None, max_days: int = 400) -> int:
             if not b or not b[0] or not b[3]:
                 continue
             c["r_oc"] = round(b[3] / b[0] - 1, 5)
+            days_c = sorted(bars[c["t"]])
+            j = days_c.index(day)
+            if j > 0 and bars[c["t"]][days_c[j - 1]][3]:
+                c["o"], c["pc"] = round(b[0], 4), round(bars[c["t"]][days_c[j - 1]][3], 4)
             if c.get("at") and c.get("ref"):
                 c["r_rc"] = round(b[3] / c["ref"] - 1, 5)
         rec["settled"] = True
@@ -225,6 +233,41 @@ async def settle(now: datetime | None = None, max_days: int = 400) -> int:
         _mem[day] = rec
         n += 1
     return n
+
+
+_limit: dict[str, tuple] = {}
+
+
+def _learn_rows(days: dict[str, dict], after: str, before: str) -> list[tuple[dict, float]]:
+    """Settled SELL calls with the model's inputs, for retraining: 'pre' moved on to the official open (the
+    training data measured the move since the news up to the open: a short gains as the open falls)."""
+    out = []
+    for d in sorted(days):
+        if not (after < d < before):
+            continue
+        for c in days[d].get("cands") or []:
+            lx, r = c.get("lx"), c.get("r_oc")
+            if not lx or r is None or c.get("t") in NOT_INTRADAY or not c.get("o") or not c.get("pc"):
+                continue
+            sig = max(float(lx.get("sig") or 0.02), 0.003)
+            raw = {**lx, "pre": float(lx.get("pre") or 0.0) - math.log(c["o"] / c["pc"]) / sig}
+            out.append((raw, r))
+    return out
+
+
+async def limit_model(now: datetime | None = None):
+    """This month's SELL 1D model: the shipped sums plus every settled live call before the month (cached)."""
+    from app.signals import limitlearn
+    now = now or datetime.now(timezone.utc)
+    month = now.astimezone(ledger.IST).strftime("%Y-%m")
+    if month in _limit:
+        return _limit[month]
+    base = limitlearn.shipped()["trained_through"]
+    rows = _learn_rows(await live_days(), base, month + "-01")
+    res = limitlearn.model_from(rows)
+    _limit.clear()
+    _limit[month] = res
+    return res
 
 
 async def live_days() -> dict[str, dict]:

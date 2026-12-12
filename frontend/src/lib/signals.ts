@@ -350,6 +350,8 @@ export type PlaybookCall = {
   open_condition?: { max_gap_against_pct: number; text: string } | null;
   record?: { test?: { n: number; hit: number; avg_pct: number; t_day: number }; train?: any; verdict?: string } | null;
   rank?: { by: string; position: number; of: number; top: number; value?: number | null; tilt?: number; score?: number };
+  limit?: { price: number; gap_pct: number; any_open: boolean; prev_close: number; text: string } | null;
+  learner?: { pred_pct: number; limit_gap_pct: number | null } | null;
   why: string[];
 };
 export type PlaybookWatch = {
@@ -374,7 +376,8 @@ export type Decision = { state: "trade" | "late_ok" | "late_small" | "too_late" 
   headline: string; detail: string; orders: Order[]; count: number; final: boolean; locked_at?: string;
   skip_if_nifty_above?: number | null; idle_tip?: string };
 export type Order = { ticker: string; side: string; qty: number; price: number; value: number; stop_pct?: number;
-  stop_price?: number; max_loss_rs?: number; charges_rs?: number; skip?: string };
+  stop_price?: number; max_loss_rs?: number; charges_rs?: number; skip?: string;
+  order_type?: "LIMIT"; limit_price?: number; limit_gap_pct?: number; any_open?: boolean };
 export const getPlaybook = () => fetchApi<Playbook>("/api/signals/playbook");
 export type Learning = { live_days: number; seed_days: number; how: string;
   today?: { date: string; candidates: number; post_lock: number; recorded_at?: string; rebuilt?: boolean } | null;
@@ -434,7 +437,7 @@ export type Live = { ts: string; market: { open: boolean; label: string }; price
 export const getLive = (tickers: string[] = []) => fetchApi<Live>(`/api/signals/live?tickers=${encodeURIComponent(tickers.join(","))}`);
 
 export type LedgerTrade = { ticker: string; name: string; action: string; side: number; net: number; rank?: number;
-  plan?: { stop_pct?: number; target_pct?: number }; status: "pending" | "live" | "closed"; entry?: number; exit?: number;
+  plan?: { stop_pct?: number; target_pct?: number }; status: "pending" | "live" | "closed" | "not_filled" | "skipped"; entry?: number | null; exit?: number; open?: number; why?: string; limit_price?: number;
   pnl_pct?: number; vs_nifty_pct?: number; win?: boolean; stop_touched?: boolean; target_touched?: boolean; drivers?: string[];
   qty?: number | null; pnl_rs?: number };
 export type LedgerDay = { date: string; recorded_at: string; when: "preopen" | "late"; trades: LedgerTrade[]; day_pnl_pct?: number | null };

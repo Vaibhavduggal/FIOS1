@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 
-from app.signals import jev, market, montecarlo, rules, tradingdays
+from app.signals import jev, limitlearn, market, montecarlo, rules, tradingdays
 from app.signals.universe import STOCK_BY_TICKER, intraday_block
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -81,9 +81,12 @@ async def build(snap: dict, limit: int = 30) -> dict:
     board = [b for b in snap.get("board", []) if b.get("ticker") in STOCK_BY_TICKER and abs(b.get("net") or 0) >= 0.15]
     # display is capped at `limit`, but any stock above the rule's signal floor is still evaluated for a
     # trade (the backtest ranked every stock in the universe, not just the top of the board)
-    board = board[:limit] + [b for b in board[limit:] if abs(b.get("net") or 0) >= 0.3][:80]
+    # (the self-learning SELL 1D model weighs every SELL call down to |net| 0.15, as in its training data)
+    board = board[:limit] + board[limit:][:80]
     ev_titles = {e["id"]: [i["title"] for i in e.get("items", [])[:2]] for e in snap.get("events", [])}
     ev_vel = {e["id"]: e.get("velocity") for e in snap.get("events", [])}
+    ev_full = {e["id"]: e for e in snap.get("events", [])}
+    now_utc = datetime.now(timezone.utc)
     seed_key = str(snap.get("generated_at"))[:13]
     jh = snap.get("jev") or {"on": False, "judged": 0, "wanted": 0, "ok": False}  # no Jev info: fail closed
     jev_why = None if jh["ok"] else (
@@ -125,9 +128,14 @@ async def build(snap: dict, limit: int = 30) -> dict:
             if why_not and h <= 2:
                 chk["tradable"] = False
                 chk["blocked_by"] = chk["blocked_by"] + [why_not]
+            hard = [jev_why] if jev_why else []
+            if why_not and h <= 2:
+                hard.append(why_not)
             if (b.get("satellite_share") or 0) > 0.5:
+                sat = "driven by satellite / commodity-outlook data, not yet backtested at stock level"
                 chk["tradable"] = False
-                chk["blocked_by"] = chk["blocked_by"] + ["driven by satellite / commodity-outlook data, not yet backtested at stock level"]
+                chk["blocked_by"] = chk["blocked_by"] + [sat]
+                hard.append(sat)
             out.append({
                 "ticker": b["ticker"], "name": res["name"], "sector": res["sector"], "horizon_days": h,
                 "action": res["action"], "p_up": res["p_up"], "edge_sigma": res["edge_sigma"],
@@ -140,12 +148,24 @@ async def build(snap: dict, limit: int = 30) -> dict:
                 "tradable": chk["tradable"], "blocked_by": chk["blocked_by"], "grade": chk.get("grade", "none"),
                 "open_condition": chk["open_condition"] if not is_open else None,
                 "record": chk.get("record"), "why": res["why"],
+                "hard_blocked_by": hard,
+                "learn": _learn_raw(b, ev_full.get(b["events"][0]["event_id"]) if b.get("events") else None,
+                                    ctx, sigma_d, f.get("pre_sig"), now_utc) if h == 1 and "SELL" in res["action"] else None,
             })
         return out
 
     rows = [r for rs in await asyncio.gather(*[one(b) for b in board], return_exceptions=True)
             if isinstance(rs, list) for r in rs]
     _apply_rank(rows, learn["_mem"].tilt if learn and learn.get("learner_on") else None)
+    sell_model = None
+    try:  # SELL 1D: the self-learning limit-order model (app.signals.limitlearn), retrained monthly
+        from app.signals import pool
+        sell_model = await asyncio.wait_for(pool.limit_model(), timeout=20)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("SELL 1D model unavailable, using the shipped model only: %s", e or type(e).__name__)
+    if sell_model is None:
+        sell_model = limitlearn.model_from([])
+    limitlearn.choose(rows, *sell_model)
     trades = [r for r in rows if r["tradable"]]
     trades.sort(key=lambda r: ((r.get("rank") or {}).get("position", 99), -abs(r["edge_sigma"])))
     acct = None
@@ -180,6 +200,7 @@ async def build(snap: dict, limit: int = 30) -> dict:
         "trades": trades, "watch": watch[:25], "all_calls": rows, "capital_plan": plan,
         "fear_paper": fear_paper(rows, ctx, jh["ok"]),
         "learning": {k: v for k, v in (learn or {}).items() if not k.startswith("_") and k != "memory"} or None,
+        "sell_model": {**sell_model[1], "how": limitlearn.HOW},
         "market_condition": next((t["open_condition"] for t in trades if t.get("open_condition")
                                   and "nifty_max_gap_pct" in t["open_condition"]), None),
         "grade": max((t.get("grade", "none") for t in trades), key=["none", "paper", "proven"].index, default="none"),
@@ -259,6 +280,31 @@ def fear_paper(rows: list[dict], ctx: dict, jev_ok: bool) -> dict:
     return out
 
 
+def _learn_raw(b: dict, ev: dict | None, ctx: dict, sigma_d: float, pre_sig, now: datetime) -> dict:
+    """The SELL 1D model's inputs for one call, as in its training data (scripts/bt_run.py lead_feats):
+    'pre' is the move since the news in sigmas, our way positive, up to now (before the open: to the
+    previous close)."""
+    jm, age = None, None
+    if ev:
+        moves = []
+        for it in (ev.get("items") or [])[:6]:
+            a = jev._answers.get(jev._key(it.get("title", ""), ev.get("driver", ""), ev.get("direction", 0)))
+            if a and a.get("moves_india") is not None:
+                moves.append(float(a["moves_india"]))
+        jm = round(sum(moves) / len(moves), 3) if moves else None
+        try:
+            age = round((now - datetime.fromisoformat(ev["first_seen"])).total_seconds() / 3600, 1)
+        except Exception:  # noqa: BLE001
+            age = None
+    st = STOCK_BY_TICKER.get(b["ticker"])
+    return {"vix_pct": ctx.get("vix_pct"), "nifty_tr5": ctx.get("nifty_tr5"), "nifty_tr20": ctx.get("nifty_tr20"),
+            "net": b["net"], "vel": (ev or {}).get("velocity"), "jev": jm, "sig": sigma_d,
+            "pre": pre_sig if pre_sig is not None else 0.0, "age": age, "nev": len(b.get("events") or []),
+            "pub": (ev or {}).get("sources"), "lint": (ev or {}).get("intensity"),
+            "sector": st.sector if st else "?", "driver": (ev or {}).get("driver"),
+            "pc": b.get("prev_close") or b.get("price")}
+
+
 def capital_plan(trades: list[dict], equity: float | None = None) -> dict:
     """Exact orders for the account at 3x intraday margin (FIOS_LEVERAGE). Capital = the account's current
     equity (₹15,000 start + closed-trade P&L from the ledger), so position size grows as it earns.
@@ -281,12 +327,17 @@ def capital_plan(trades: list[dict], equity: float | None = None) -> dict:
         side = "SELL" if "SELL" in t["action"] else "BUY"
         o = {"ticker": t["ticker"], "side": side, "qty": qty, "price": px,
              "value": round(qty * px), "stop_pct": t["plan"].get("stop_pct")}
+        lim = t.get("limit")
+        if lim:
+            o.update(order_type="LIMIT", limit_price=lim["price"], limit_gap_pct=lim["gap_pct"],
+                     any_open=lim.get("any_open", False))
         if qty < 1:
             o["skip"] = f"one share (₹{px:,.0f}) costs more than this trade's ₹{alloc:,.0f} slice"
         else:
             sp = (t["plan"].get("stop_pct") or 0) / 100
-            o["stop_price"] = round(px * (1 + sp) if side == "SELL" else px * (1 - sp), 2)
-            o["max_loss_rs"] = round(qty * px * sp)
+            base = max(px, lim["price"]) if lim and not lim.get("any_open") else px
+            o["stop_price"] = round(base * (1 + sp) if side == "SELL" else base * (1 - sp), 2)
+            o["max_loss_rs"] = round(qty * base * sp)
             o["charges_rs"] = round(charges(qty * px), 2)
         t["order"] = o
         orders.append(o)
@@ -303,8 +354,9 @@ def capital_plan(trades: list[dict], equity: float | None = None) -> dict:
             "capital": capital, "leverage": lev, "buying_power": capital * lev, "margin_use": use, "per_trade": round(alloc),
             "orders": orders, "exposure": sum(o["value"] for o in live),
             "worst_case_rs": sum(o.get("max_loss_rs", 0) for o in live),
-            "how": "Place MIS (intraday) market orders in the 09:00-09:08 pre-open auction so you fill at the "
-                   "official open; put the disaster stop as an SL-M order; square off by 15:15. The day's charges are shown per order."}
+            "how": (limitlearn.ORDER_HOW if any(o.get("order_type") == "LIMIT" for o in live) else
+                    "Place MIS (intraday) market orders in the 09:00-09:08 pre-open auction so you fill at the "
+                    "official open; put the disaster stop as an SL-M order; square off by 15:15. The day's charges are shown per order.")}
 
 
 def _apply_rank(rows: list[dict], tilt=None) -> None:
@@ -393,6 +445,9 @@ def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -
     if not orders:
         return {**out, "state": "no_trade", "headline": "NO TRADE today",
                 "detail": f"{why_none}. Sitting out is part of the tested rule: it avoided the losing months."}
+    limit_mode = any(o.get("order_type") == "LIMIT" for o in orders)
+    if limit_mode:
+        lim = None  # the self-learning model sets each stock's own opening condition (its limit price)
     if gap is not None and lim is not None and gap > lim:
         return {**out, "state": "no_trade", "headline": "NO TRADE today",
                 "detail": f"Nifty opened {gap * 100:+.2f}%, above the +{lim * 100:.1f}% limit: shorts lost on gap-up days."}
@@ -406,6 +461,17 @@ def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -
     if hm < (8, 45):
         return {**out, "state": "provisional", "headline": f"{len(orders)} trades lined up (provisional)",
                 "detail": "The list can still change with news until 08:45, then it locks. Come back at 08:45." + gap_note}
+    if limit_mode and hm < (9, 8):
+        return {**out, "state": "trade", "headline": f"TRADE: place {len(orders)} SELL LIMIT orders now",
+                "detail": "MIS SELL LIMIT orders in the 09:00-09:07 pre-open window at the limit prices and quantities "
+                          "below. Each fills at the official open only if the stock opens at or above its limit; an "
+                          "unfilled order is no trade. After a fill, SL-M stop at the shown % above your fill. "
+                          "Square off by 15:15." + gap_note}
+    if limit_mode and hm < LATE_OK:
+        return {**out, "state": "late_ok", "headline": f"LATE: {len(orders)} SELL LIMIT orders",
+                "detail": "The pre-open window is closed. A stock that opened below its limit has no trade today. For "
+                          "one that opened at or above its limit, a SELL LIMIT at that price now fills at the market "
+                          "(tested only for the open: expect a little less). SL-M stop from your fill, square off by 15:15."}
     if hm < (9, 8):
         return {**out, "state": "trade", "headline": f"TRADE: place {len(orders)} short orders now",
                 "detail": "MIS sell orders in the 09:00-09:08 pre-open auction, at the quantities below, each with its "

@@ -83,7 +83,7 @@ export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
                 {t.stop_touched && <span style={{ color: RED }}>STOP</span>}
                 {t.target_touched && <span style={{ color: GREEN }}>TARGET</span>}
                 <span className="text-[8px] text-fg-dim">{t.status}</span>
-              </> : <span className="ml-auto text-fg-dim">waiting for the open</span>}
+              </> : <span className="ml-auto text-fg-dim">{t.status === "not_filled" ? (t.why || "limit not reached: no trade") : t.status === "skipped" ? (t.why || "skipped") : t.limit_price ? `waiting for the open (limit ₹${t.limit_price})` : "waiting for the open"}</span>}
             </div>
           ))}
         </div>

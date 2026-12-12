@@ -32,7 +32,7 @@ function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: numb
         <span className="ml-auto text-[9px] font-mono text-fg-muted">{c.horizon_days === 1 ? "INTRADAY" : `${c.horizon_days}-DAY`}</span>
       </div>
       <div className="mt-1 grid grid-cols-5 gap-2 text-[10px] font-mono">
-        <div><div className="text-fg-dim text-[8px]">ENTRY</div>{c.horizon_days === 1 ? "at open" : `~${c.plan.entry}`}</div>
+        <div title={c.limit?.text}><div className="text-fg-dim text-[8px]">ENTRY</div>{c.limit ? (c.limit.any_open ? "at open" : <>open ≥ ₹{c.limit.price}</>) : c.horizon_days === 1 ? "at open" : `~${c.plan.entry}`}</div>
         <div title="The tested rule has no profit target: hold to the exit time (early exits earned less in testing)"><div className="text-fg-dim text-[8px]">EXIT</div>{c.horizon_days === 1 ? "15:15" : `day ${c.horizon_days}`}</div>
         <div><div className="text-fg-dim text-[8px]">STOP</div><span style={{ color: RED }}>{long ? "−" : "+"}{c.plan.stop_pct}%</span></div>
         <div title="Chance the disaster stop is touched during the day (calibrated on the past year)"><div className="text-fg-dim text-[8px]">STOP ODDS</div>{Math.max(1, Math.round((c.plan.p_stop || 0) * 100))}%</div>
@@ -42,6 +42,7 @@ function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: numb
         ? <div className="mt-1 text-[10px] text-fg-dim">₹15k plan: skip ({c.order.skip})</div>
         : <div className="mt-1 text-[10px] font-mono">
             <span className="text-fg">{c.order.side} {c.order.qty} sh</span>
+            {c.order.order_type === "LIMIT" && !c.order.any_open && <span style={{ color: GREEN }}> LIMIT ₹{c.order.limit_price}</span>}
             <span className="text-fg-dim"> ≈ ₹{c.order.value.toLocaleString("en-IN")} · MIS · SL-M </span>
             <span style={{ color: RED }}>₹{c.order.stop_price}</span>
             <span className="text-fg-dim"> ({c.order.stop_pct != null && <>= your fill {c.order.side === "SELL" ? "+" : "−"}{c.order.stop_pct}% · </>}max loss ₹{c.order.max_loss_rs})</span>
@@ -50,7 +51,7 @@ function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: numb
         <Record r={c.record} />
         {c.rank && <span className="font-mono" style={{ color: GREEN }}
           title="Only the top calls of the day by how fast their news is spreading held up in the backtest">
-          #{c.rank.position} by news velocity{c.rank.tilt != null ? ` × sector record (${c.rank.tilt > 0 ? "+" : ""}${Math.round(c.rank.tilt * 100)}%)` : ""}</span>}
+          #{c.rank.position} by {c.rank.by === "learner" ? `the self-learning model (expects ${c.rank.value != null ? (c.rank.value >= 0 ? "+" : "") + c.rank.value.toFixed(2) : "?"}% after costs at an unchanged open)` : "news velocity"}{c.rank.tilt != null ? ` × sector record (${c.rank.tilt > 0 ? "+" : ""}${Math.round(c.rank.tilt * 100)}%)` : ""}</span>}
         <span className="truncate">{c.drivers[0]}</span>
       </div>
       {c.headlines[0] && <div className="mt-0.5 text-[9px] text-fg-muted truncate">“{c.headlines[0]}”</div>}
@@ -170,7 +171,7 @@ function DecisionBanner({ d }: { d: NonNullable<Playbook["decision"]> }) {
         <div className={`mt-1.5 text-[11px] font-mono ${d.state === "too_late" || d.state === "closed" ? "opacity-60" : ""}`}>
           {d.orders.map((o) => (
             <div key={o.ticker}>
-              {o.side} {o.ticker} × {o.qty} @ ~₹{o.price} · SL-M stop ₹{o.stop_price}{o.stop_pct != null && ` (fill ${o.side === "SELL" ? "+" : "−"}${o.stop_pct}%)`} · max loss ₹{o.max_loss_rs}{o.charges_rs != null && ` · charges ₹${o.charges_rs}`}
+              {o.side} {o.ticker} × {o.qty} {o.order_type === "LIMIT" && !o.any_open ? `LIMIT ₹${o.limit_price}` : `@ ~₹${o.price}`} · SL-M stop ₹{o.stop_price}{o.stop_pct != null && ` (fill ${o.side === "SELL" ? "+" : "−"}${o.stop_pct}%)`} · max loss ₹{o.max_loss_rs}{o.charges_rs != null && ` · charges ₹${o.charges_rs}`}
             </div>
           ))}
         </div>

@@ -172,12 +172,15 @@ def _entry_from(pb: dict) -> list[dict]:
                     "rank": (t.get("rank") or {}).get("position"), "velocity": (t.get("features") or {}).get("velocity"),
                     "plan": {k: t["plan"].get(k) for k in ("stop_pct", "target_pct")},
                     "ref_price": t["price"], "drivers": t["drivers"][:2], "headline": (t.get("headlines") or [""])[0],
-                    "qty": (t.get("order") or {}).get("qty")})
+                    "qty": (t.get("order") or {}).get("qty"),
+                    **({"model": "learner"} if t.get("limit") else {}),
+                    **({"limit_price": t["limit"]["price"]} if t.get("limit") and not t["limit"].get("any_open") else {})})
     return out
 
 
 def _orders_from(pb: dict) -> list[dict]:
-    return [{k: o.get(k) for k in ("ticker", "side", "qty", "price", "value", "stop_price", "max_loss_rs", "skip")
+    return [{k: o.get(k) for k in ("ticker", "side", "qty", "price", "value", "stop_price", "max_loss_rs", "skip",
+                                    "order_type", "limit_price")
              if o.get(k) is not None} for o in (pb.get("capital_plan") or {}).get("orders", [])]
 
 
@@ -299,6 +302,11 @@ def score_trade(t: dict, bar: list[float] | None, nifty: list[float] | None, liv
         o = t["ref_price"]  # late plan: scored from the price when it was recorded, not the open
     if not o or not c:
         return {**t, "status": "pending"}
+    lim = t.get("limit_price")
+    if lim and side < 0 and o < lim - 1e-9:
+        # SELL LIMIT in the pre-open auction: the stock opened below the limit, so the order never filled
+        return {**t, "entry": None, "open": round(o, 2), "status": "not_filled",
+                "why": f"opened at ₹{o:,.2f}, below the ₹{lim:,.2f} limit: no trade"}
     sp = (t.get("plan") or {}).get("stop_pct")
     stopped = False
     if sp and t.get("entry_at") != "record":
@@ -397,7 +405,7 @@ async def history(days: int = 60) -> dict:
         for t in r.get("trades", []):
             if t.get("horizon_days", 1) != 1:
                 continue
-            if lim is not None and gap is not None and t["side"] < 0 and gap > lim:
+            if lim is not None and gap is not None and t["side"] < 0 and gap > lim and t.get("model") != "learner":
                 scored.append({**t, "status": "skipped", "why": f"Nifty opened {gap * 100:+.2f}% (rule: skip shorts above +{lim * 100:.1f}%)"})
                 continue
             if r.get("when") == "late":
