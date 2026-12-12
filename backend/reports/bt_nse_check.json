@@ -1,0 +1,140 @@
+{
+ "window": [
+  "2025-12-31",
+  "2026-11"
+ ],
+ "stocks_with_nse": 166,
+ "prices": {
+  "open": {
+   "stock_days": 38340,
+   "identical_pct": 98.75,
+   "over_0.1pct": 1.25
+  },
+  "high": {
+   "stock_days": 38340,
+   "identical_pct": 98.75,
+   "over_0.1pct": 1.25
+  },
+  "low": {
+   "stock_days": 38340,
+   "identical_pct": 98.75,
+   "over_0.1pct": 1.25
+  },
+  "close": {
+   "stock_days": 38340,
+   "identical_pct": 98.75,
+   "over_0.1pct": 1.25
+  }
+ },
+ "split_or_bonus_adjusted": {
+  "TECHM": {
+   "days": 223,
+   "from": "2025-12-31",
+   "to": "2026-11-27",
+   "yahoo_over_nse": 0.5
+  },
+  "KOTAKBANK": {
+   "days": 10,
+   "from": "2025-12-31",
+   "to": "2026-01-13",
+   "yahoo_over_nse": 0.2
+  },
+  "LICI": {
+   "days": 98,
+   "from": "2025-12-31",
+   "to": "2026-05-27",
+   "yahoo_over_nse": 0.5
+  },
+  "ANGELONE": {
+   "days": 39,
+   "from": "2025-12-31",
+   "to": "2026-02-25",
+   "yahoo_over_nse": 0.1
+  },
+  "MCX": {
+   "days": 2,
+   "from": "2025-12-31",
+   "to": "2026-01-01",
+   "yahoo_over_nse": 0.2
+  },
+  "OLAELEC": {
+   "days": 6,
+   "from": "2026-10-05",
+   "to": "2026-10-12",
+   "yahoo_over_nse": 0.982
+  },
+  "TRENT": {
+   "days": 101,
+   "from": "2026-01-01",
+   "to": "2026-06-03",
+   "yahoo_over_nse": 0.667
+  }
+ },
+ "strategy": {
+  "worse_0.0": {
+   "yahoo": {
+    "end_rs": 18715,
+    "max_dd_pct": 7.2,
+    "cagr_pct": 24.8,
+    "ret_per_dd": 3.42,
+    "buying_power_used_pct": 27.0,
+    "months_up": 0.58,
+    "worst_month_pct": -3.7,
+    "trades": 602,
+    "win_rate": 0.52,
+    "by_year_pct": {
+     "2025": -0.9,
+     "2026": 25.9
+    }
+   },
+   "nse": {
+    "end_rs": 18714,
+    "max_dd_pct": 7.2,
+    "cagr_pct": 24.8,
+    "ret_per_dd": 3.42,
+    "buying_power_used_pct": 27.0,
+    "months_up": 0.58,
+    "worst_month_pct": -3.7,
+    "trades": 602,
+    "win_rate": 0.52,
+    "by_year_pct": {
+     "2025": -0.9,
+     "2026": 25.9
+    }
+   }
+  },
+  "worse_0.001": {
+   "yahoo": {
+    "end_rs": 16798,
+    "max_dd_pct": 5.6,
+    "cagr_pct": 12.0,
+    "ret_per_dd": 2.14,
+    "buying_power_used_pct": 24.4,
+    "months_up": 0.75,
+    "worst_month_pct": -3.7,
+    "trades": 553,
+    "win_rate": 0.481,
+    "by_year_pct": {
+     "2025": -1.0,
+     "2026": 13.1
+    }
+   },
+   "nse": {
+    "end_rs": 16796,
+    "max_dd_pct": 5.6,
+    "cagr_pct": 12.0,
+    "ret_per_dd": 2.14,
+    "buying_power_used_pct": 24.4,
+    "months_up": 0.75,
+    "worst_month_pct": -3.7,
+    "trades": 553,
+    "win_rate": 0.481,
+    "by_year_pct": {
+     "2025": -1.0,
+     "2026": 13.1
+    }
+   }
+  }
+ },
+ "verdict": "Yahoo's prices are NSE's prices apart from split/bonus back-adjustment, which scales a whole stretch by one factor and leaves returns unchanged; the strategy replay on official prices matches the Yahoo replay to the rupee."
+}
