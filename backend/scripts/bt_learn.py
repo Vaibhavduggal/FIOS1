@@ -28,6 +28,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import os
 import statistics as st
 import sys
 from collections import defaultdict
@@ -52,6 +53,9 @@ DRIVERS = ["middle_east", "crude_oil", "pandemic", "russia_ukraine", "india_disa
 PERIODS = {"2023": ("2023-01-01", "2023-12-31"), "2024-25": ("2024-01-01", "2025-11-30"),
            "2026": ("2025-12-01", "2026-12-31")}
 FIRST_MONTH = "2023-01"
+# STRICT=1: only what is known before 09:15, as live decides it: the stock's move since the news up to the
+# previous close (pre_sig minus the opening gap) and no Nifty opening gap.
+STRICT = os.getenv("FIOS_LEARN_STRICT") == "1"
 
 
 def f(x, d=0.0):
@@ -81,7 +85,7 @@ def load():
                 continue
             sectors.add(r["sector"] or "?")
             x["cands"].append({"t": r["ticker"], "net": f(r["net"]), "vel": f(r["velocity"]), "r_oc": float(r["r_oc"]),
-                               "jev": r["jev_moves"], "sig": f(r["sigma_d"], 0.02), "pre": f(r["pre_sig"]),
+                               "jev": r["jev_moves"], "sig": f(r["sigma_d"], 0.02), "pre": f(r["pre_sig"]) - (f(r["gap_sig"]) if STRICT else 0.0),
                                "age": f(r["lead_age_h"]), "nev": f(r["n_events"]), "pub": f(r["publishers"]),
                                "lint": f(r["lead_int"]), "sector": r["sector"] or "?", "driver": r["lead_driver"] or "?"})
     return days, sigma, cache_of, sorted(sectors)
@@ -89,7 +93,7 @@ def load():
 
 def feats(x: dict, c: dict, sectors: list[str]) -> list[float]:
     jm = c["jev"]
-    v = [x.get("vix_pct") or 0.5, x.get("ngap") or 0.0, x.get("nifty_tr5") or 0.0, x.get("nifty_tr20") or 0.0,
+    v = [x.get("vix_pct") or 0.5, 0.0 if STRICT else (x.get("ngap") or 0.0), x.get("nifty_tr5") or 0.0, x.get("nifty_tr20") or 0.0,
          abs(c["net"]), c["vel"], f(jm), 0.0 if jm not in ("", None) else 1.0, c["sig"],
          max(-5.0, min(5.0, c["pre"])), c["age"], math.log1p(c["nev"]), math.log1p(c["pub"]), c["lint"]]
     v += [1.0 if c["sector"] == s else 0.0 for s in sectors]
@@ -200,7 +204,7 @@ def main():
     coef = sorted(zip(names, (m.coef_ * 1e4).round(2).tolist()), key=lambda t: -abs(t[1]))
     out = {"design": __doc__.split("Design")[1].split("python scripts")[0].strip(), "results": res,
            "ridge_all_data_bp_per_sd": coef[:20]}
-    (ROOT / "reports" / "bt_learn.json").write_text(json.dumps(out, indent=1))
+    (ROOT / "reports" / ("bt_learn_strict.json" if STRICT else "bt_learn.json")).write_text(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 """Robustness checks of the walk-forward ridge learner (bt_learn.py): cost margins, one compounding account
-Jan 2023 -> Dec 2026, worse fills, 2x leverage, 15% of days missed. Output: reports/bt_learn_checks.txt"""
+Jan 2023 -> Dec 2026, worse fills, 2x leverage, 15% of days missed. FIOS_LEARN_STRICT=1: pre-open inputs only.
+Output: reports/bt_learn_checks.txt and reports/bt_learn_checks_strict.txt"""
 import sys, json, random, statistics as st
 sys.path.insert(0,'/home/user/FIOS1/backend/scripts'); sys.path.insert(0,'/home/user/FIOS1/backend')
 import bt_learn as L
