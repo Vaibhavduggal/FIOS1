@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { actionColor, getLearning, getPlaybook, notify, GREEN, RED, AMBER, pct, type Learning, type Playbook, type PlaybookCall } from "@/lib/signals";
-import { Panel } from "./ui";
+import { BookTag, Panel } from "./ui";
 import { MoneyPlan } from "./moneyplan";
 import { LiveTrades } from "./livetrades";
 
@@ -38,15 +38,15 @@ function TradeCard({ c, onOpen }: { c: PlaybookCall; onOpen: (t: string, h: numb
         <div title="Chance the disaster stop is touched during the day (calibrated on the past year)"><div className="text-fg-dim text-[8px]">STOP ODDS</div>{Math.max(1, Math.round((c.plan.p_stop || 0) * 100))}%</div>
         <div title="Calibrated chance the stock closes in the trade's direction"><div className="text-fg-dim text-[8px]">{long ? "ODDS UP" : "ODDS DOWN"}</div>{Math.round((long ? c.p_up : 1 - c.p_up) * 100)}%</div>
       </div>
-      {c.order && (c.order.skip
-        ? <div className="mt-1 text-[10px] text-fg-dim">₹15k plan: skip ({c.order.skip})</div>
-        : <div className="mt-1 text-[10px] font-mono">
-            <span className="text-fg">{c.order.side} {c.order.qty} sh</span>
-            {c.order.order_type === "LIMIT" && !c.order.any_open && <span style={{ color: GREEN }}> LIMIT ₹{c.order.limit_price}</span>}
-            <span className="text-fg-dim"> ≈ ₹{c.order.value.toLocaleString("en-IN")} · MIS · SL-M </span>
-            <span style={{ color: RED }}>₹{c.order.stop_price}</span>
-            <span className="text-fg-dim"> ({c.order.stop_pct != null && <>= your fill {c.order.side === "SELL" ? "+" : "−"}{c.order.stop_pct}% · </>}max loss ₹{c.order.max_loss_rs})</span>
-          </div>)}
+      {(c.orders && c.orders.length ? c.orders : c.order ? [c.order] : []).map((o, i) => (o.skip
+        ? <div key={i} className="mt-1 text-[10px] text-fg-dim"><BookTag b={o.book} /> {o.paper ? "PAPER" : "skip"} ({o.skip})</div>
+        : <div key={i} className="mt-1 text-[10px] font-mono">
+            <BookTag b={o.book} /> <span className="text-fg">{o.side} {o.qty} sh</span>
+            {o.order_type === "LIMIT" && !o.any_open && <span style={{ color: GREEN }}> LIMIT ₹{o.limit_price}</span>}
+            <span className="text-fg-dim"> ≈ ₹{o.value.toLocaleString("en-IN")} · MIS · SL-M </span>
+            <span style={{ color: RED }}>₹{o.stop_price}</span>
+            <span className="text-fg-dim"> ({o.stop_pct != null && <>= your fill {o.side === "SELL" ? "+" : "−"}{o.stop_pct}% · </>}max loss ₹{o.max_loss_rs})</span>
+          </div>))}
       <div className="mt-1 flex flex-wrap gap-x-3 text-[9px] text-fg-dim">
         <Record r={c.record} />
         {c.rank && <span className="font-mono" style={{ color: GREEN }}
@@ -116,7 +116,12 @@ export function PlaybookPanel({ onOpen }: { onOpen: (ticker: string, horizon: nu
                 {" "}= start ₹{pb.capital_plan.account.start.toLocaleString("en-IN")} <span style={{ color: pb.capital_plan.account.realised_pnl >= 0 ? GREEN : RED }}>
                 {pb.capital_plan.account.realised_pnl >= 0 ? "+" : "−"}₹{Math.abs(Math.round(pb.capital_plan.account.realised_pnl)).toLocaleString("en-IN")}</span> from closed trades (size grows as it earns)</div>}
               ₹{Math.round(pb.capital_plan.capital).toLocaleString("en-IN")} × {pb.capital_plan.leverage} = ₹{(pb.capital_plan.buying_power || 0).toLocaleString("en-IN")} buying power ·
-              {" "}₹{(pb.capital_plan.per_trade || 0).toLocaleString("en-IN")} a trade · worst case if every stop hits <span style={{ color: RED }}>₹{(pb.capital_plan.worst_case_rs || 0).toLocaleString("en-IN")}</span>
+              {" "}{pb.capital_plan.per_trade_by_book
+                ? <>half to each book: {Object.entries(pb.capital_plan.per_trade_by_book).map(([b, v]) => `₹${(v || 0).toLocaleString("en-IN")} a ${b === "rule" ? "RULE" : "MODEL"} trade`).join(" · ")}</>
+                : <>₹{(pb.capital_plan.per_trade || 0).toLocaleString("en-IN")} a trade</>} · worst case if every stop hits <span style={{ color: RED }}>₹{(pb.capital_plan.worst_case_rs || 0).toLocaleString("en-IN")}</span>
+              {pb.capital_plan.account?.month_pct != null && <div>This month {pb.capital_plan.account.month_pct >= 0 ? "+" : ""}{pb.capital_plan.account.month_pct}% (month stop at −6%: paper only until the 1st)</div>}
+              {pb.capital_plan.paused && Object.keys(pb.capital_plan.paused).length > 0 && <div className="font-sans" style={{ color: AMBER }}>
+                {Array.from(new Set(Object.values(pb.capital_plan.paused))).join(" · ")}</div>}
               {pb.capital_plan.charges_pct != null && <div>Broker + exchange charges ₹{pb.capital_plan.charges_rs} today ({pb.capital_plan.charges_pct}% a trade; the backtest allowed 0.136%)</div>}
               {pb.capital_plan.cost_check && <div className="font-sans" style={{ color: RED }}>{pb.capital_plan.cost_check}</div>}
               <div className="text-fg-muted font-sans">{pb.capital_plan.how}</div>
@@ -167,11 +172,12 @@ function DecisionBanner({ d }: { d: NonNullable<Playbook["decision"]> }) {
       <div className="text-[14px] font-semibold" style={{ color: c }}>{d.headline}</div>
       <div className="text-[11px] text-fg mt-0.5">{d.detail}</div>
       {d.idle_tip && <div className="text-[10px] text-fg-muted mt-1">{d.idle_tip}</div>}
+      {d.rule_skipped && <div className="text-[10px] mt-1" style={{ color: AMBER }}>{d.rule_skipped}</div>}
       {showOrders && (
         <div className={`mt-1.5 text-[11px] font-mono ${d.state === "too_late" || d.state === "closed" ? "opacity-60" : ""}`}>
           {d.orders.map((o) => (
-            <div key={o.ticker}>
-              {o.side} {o.ticker} × {o.qty} {o.order_type === "LIMIT" && !o.any_open ? `LIMIT ₹${o.limit_price}` : `@ ~₹${o.price}`} · SL-M stop ₹{o.stop_price}{o.stop_pct != null && ` (fill ${o.side === "SELL" ? "+" : "−"}${o.stop_pct}%)`} · max loss ₹{o.max_loss_rs}{o.charges_rs != null && ` · charges ₹${o.charges_rs}`}
+            <div key={`${o.ticker}-${o.book || ""}`}>
+              <BookTag b={o.book} /> {o.side} {o.ticker} × {o.qty} {o.order_type === "LIMIT" && !o.any_open ? `LIMIT ₹${o.limit_price}` : `@ ~₹${o.price}`} · SL-M stop ₹{o.stop_price}{o.stop_pct != null && ` (fill ${o.side === "SELL" ? "+" : "−"}${o.stop_pct}%)`} · max loss ₹{o.max_loss_rs}{o.charges_rs != null && ` · charges ₹${o.charges_rs}`}
             </div>
           ))}
         </div>

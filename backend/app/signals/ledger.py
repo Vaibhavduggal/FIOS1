@@ -163,24 +163,43 @@ def session_window(now: datetime | None = None) -> str | None:
     return None
 
 
+def book_of(t: dict) -> str:
+    """Which SELL 1D book a ledger trade belongs to (records before the split: the model's had a limit)."""
+    return t.get("book") or ("learner" if t.get("model") == "learner" else "rule")
+
+
 def _entry_from(pb: dict) -> list[dict]:
+    """One ledger entry per order (a stock both books pick has two). A paper or skipped order is recorded
+    with no quantity: it is scored (the kill switch counts it) but adds no rupees to the account."""
     out = []
     for t in pb.get("trades", []):
         side = -1 if "SELL" in t["action"] else 1
-        out.append({"ticker": t["ticker"], "name": t["name"], "action": t["action"], "side": side,
-                    "horizon_days": t["horizon_days"], "net": t["signal"]["net"],
-                    "rank": (t.get("rank") or {}).get("position"), "velocity": (t.get("features") or {}).get("velocity"),
-                    "plan": {k: t["plan"].get(k) for k in ("stop_pct", "target_pct")},
-                    "ref_price": t["price"], "drivers": t["drivers"][:2], "headline": (t.get("headlines") or [""])[0],
-                    "qty": (t.get("order") or {}).get("qty"),
-                    **({"model": "learner"} if t.get("limit") else {}),
-                    **({"limit_price": t["limit"]["price"]} if t.get("limit") and not t["limit"].get("any_open") else {})})
+        base = {"ticker": t["ticker"], "name": t["name"], "action": t["action"], "side": side,
+                "horizon_days": t["horizon_days"], "net": t["signal"]["net"],
+                "rank": (t.get("rank") or {}).get("position"), "velocity": (t.get("features") or {}).get("velocity"),
+                "plan": {k: t["plan"].get(k) for k in ("stop_pct", "target_pct")},
+                "ref_price": t["price"], "drivers": t["drivers"][:2], "headline": (t.get("headlines") or [""])[0]}
+        ords = t.get("orders") or ([t["order"]] if t.get("order") else [])
+        if not ords:
+            out.append({**base, "qty": None})
+            continue
+        for o in ords:
+            e = {**base, "qty": o.get("qty") if not o.get("paper") else 0}
+            if o.get("book"):
+                e["book"] = o["book"]
+            if o.get("paper"):
+                e["paper"] = True
+            if o.get("order_type") == "LIMIT":
+                e["model"] = "learner"
+                if not o.get("any_open"):
+                    e["limit_price"] = o["limit_price"]
+            out.append(e)
     return out
 
 
 def _orders_from(pb: dict) -> list[dict]:
     return [{k: o.get(k) for k in ("ticker", "side", "qty", "price", "value", "stop_price", "max_loss_rs", "skip",
-                                    "order_type", "limit_price")
+                                    "order_type", "limit_price", "book", "paper")
              if o.get(k) is not None} for o in (pb.get("capital_plan") or {}).get("orders", [])]
 
 
@@ -433,6 +452,12 @@ async def history(days: int = 60) -> dict:
         last20 = all_trades[-20:]
         summary["last20_wins"] = sum(t["win"] for t in last20)
         summary["kill_switch"] = len(last20) >= 20 and summary["last20_wins"] < 9
+        kill = {}
+        for b in ("rule", "learner"):  # each book has its own switch (as tested: scripts/bt_live_split.py)
+            lb = [t for t in all_trades if t.get("horizon_days", 1) == 1 and t["side"] < 0 and book_of(t) == b][-20:]
+            w = sum(t["win"] for t in lb)
+            kill[b] = {"trades": len(lb), "wins": w, "on": len(lb) >= 20 and w < 9}
+        summary["kill"] = kill
     return {"days": list(reversed(out_days)), "summary": summary}
 
 
@@ -533,14 +558,25 @@ async def equity(start: float | None = None) -> dict:
     if _equity_cache and time.time() - _equity_cache[0] < 600 and _equity_cache[1]["start"] == start:
         return _equity_cache[1]
     since = os.getenv("FIOS_CAPITAL_SINCE", "")  # FIOS_CAPITAL was the real balance on this date: count P&L after it
-    pnl = 0.0
+    pnl = month_pnl = 0.0
+    kill = None
+    month = datetime.now(IST).strftime("%Y-%m")
     try:
         h = await history(250)
-        pnl = sum(t.get("pnl_rs") or 0 for d in h["days"] if d["date"] > since for t in d["trades"]
-                  if t.get("status") == "closed")
+        for d in h["days"]:
+            if d["date"] <= since:
+                continue
+            p = sum(t.get("pnl_rs") or 0 for t in d["trades"] if t.get("status") == "closed")
+            pnl += p
+            if d["date"][:7] == month:
+                month_pnl += p
+        kill = (h.get("summary") or {}).get("kill")
     except Exception as e:  # noqa: BLE001
         logger.warning("equity: ledger unavailable (%s); using starting capital", e)
-    out = {"start": start, "realised_pnl": round(pnl, 1), "equity": round(max(start + pnl, 0.0), 1)}
+    m_start = start + pnl - month_pnl
+    out = {"start": start, "realised_pnl": round(pnl, 1), "equity": round(max(start + pnl, 0.0), 1),
+           "month": month, "month_pnl": round(month_pnl, 1),
+           "month_pct": round(month_pnl / m_start * 100, 2) if m_start > 0 else None, "kill": kill}
     if since:
         out["since"] = since
     _equity_cache = (time.time(), out)

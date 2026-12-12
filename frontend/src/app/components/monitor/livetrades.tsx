@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BookTag } from "./ui";
 import { AMBER, GREEN, RED, getFearLedger, getLedger, getRules, notify, pct, type FearLedger, type Ledger } from "@/lib/signals";
 
 // High-VIX days: FIOS's BUY 5-day calls, paper-recorded only (no orders) until a live record proves them.
@@ -69,13 +70,17 @@ export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
           {bt && <>{" "}(backtest: {Math.round((bt.hit || 0) * 100)}% · {pct(bt.avg_pct || 0)})</>}
         </span>
       </div>
-      {s.kill_switch && <div className="px-3 pb-1 text-[10px]" style={{ color: RED }}>⚠ Kill switch: fewer than 9 of the last 20 trades worked. Stop trading the rule until it recovers.</div>}
+      {s.kill ? (["rule", "learner"] as const).filter((b) => s.kill?.[b]?.on).map((b) => (
+        <div key={b} className="px-3 pb-1 text-[10px]" style={{ color: RED }}>⚠ Kill switch ({b === "rule" ? "old rule" : "self-learning model"}): only {s.kill?.[b]?.wins} of its last 20 trades worked. Its orders are paper only until it recovers.</div>))
+        : s.kill_switch && <div className="px-3 pb-1 text-[10px]" style={{ color: RED }}>⚠ Kill switch: fewer than 9 of the last 20 trades worked. Stop trading the rule until it recovers.</div>}
       {isToday && today.trades.length > 0 && (
         <div className="px-3 pb-1">
           <div className="text-[9px] text-fg-dim">Today · plan recorded {today.recorded_at} IST ({today.when === "preopen" ? "before the open" : "late"})</div>
           {today.trades.map((t) => (
-            <div key={t.ticker} className="flex items-center gap-2 text-[10px] font-mono py-0.5">
+            <div key={`${t.ticker}-${t.book || ""}`} className="flex items-center gap-2 text-[10px] font-mono py-0.5">
+              <BookTag b={t.book || (t.model === "learner" ? "learner" : undefined)} />
               <span className="w-24 truncate text-fg">{t.ticker}</span>
+              {t.paper && <span className="text-[8px]" style={{ color: AMBER }}>PAPER</span>}
               <span className="text-fg-dim">{t.action}</span>
               {t.entry != null ? <>
                 <span className="text-fg-dim">{t.entry} → {t.exit}</span>

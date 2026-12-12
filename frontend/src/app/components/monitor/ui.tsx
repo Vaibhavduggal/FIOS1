@@ -68,3 +68,12 @@ export function StatusDot({ ok }: { ok: boolean | null | undefined }) {
   const c = ok == null ? "#4a4e5a" : ok ? GREEN : RED;
   return <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: c, boxShadow: ok ? `0 0 6px ${c}` : "none" }} />;
 }
+
+// SELL 1D book of an order: the old rule (market at the open) or the self-learning model (SELL LIMIT)
+export function BookTag({ b }: { b?: "rule" | "learner" }) {
+  if (!b) return null;
+  const c = b === "rule" ? "#7aa2f7" : GREEN;
+  return <span className="font-mono text-[8px] px-1 rounded" style={{ color: c, border: `1px solid ${c}88` }}
+    title={b === "rule" ? "Old rule (this month's re-picked rule): market order in the pre-open auction" : "Self-learning model: SELL LIMIT order"}>
+    {b === "rule" ? "RULE" : "MODEL"}</span>;
+}

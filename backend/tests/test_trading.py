@@ -36,6 +36,7 @@ def _t(tk, px):
 def test_capital_plan_for_15k(monkeypatch):
     monkeypatch.setenv("FIOS_CAPITAL", "15000")
     monkeypatch.setenv("FIOS_LEVERAGE", "3")
+    monkeypatch.setenv("FIOS_RULE_SHARE", "1")  # all the money on one book: the plain equal split
     trades = [_t("A", 500.0), _t("B", 128000.0), _t("C", 2000.0)]
     p = playbook.capital_plan(trades)
     assert p["per_trade"] == 14250  # 15,000 x 3 x 95% (5% margin kept free) / 3

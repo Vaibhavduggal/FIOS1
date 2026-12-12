@@ -128,7 +128,7 @@ def test_equity_grows_with_closed_trades(monkeypatch):
     monkeypatch.setattr(ledger, "_equity_cache", None)
     monkeypatch.delenv("FIOS_CAPITAL_SINCE", raising=False)
     e = asyncio.run(ledger.equity(15000))
-    assert e == {"start": 15000.0, "realised_pnl": 1234.5, "equity": 16234.5}
+    assert {k: e[k] for k in ("start", "realised_pnl", "equity")} == {"start": 15000.0, "realised_pnl": 1234.5, "equity": 16234.5}
     # real balance typed in on 4 Jan: only later results are added
     monkeypatch.setenv("FIOS_CAPITAL_SINCE", "2027-01-04")
     monkeypatch.setattr(ledger, "_equity_cache", None)

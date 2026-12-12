@@ -165,7 +165,12 @@ async def build(snap: dict, limit: int = 30) -> dict:
         logger.warning("SELL 1D model unavailable, using the shipped model only: %s", e or type(e).__name__)
     if sell_model is None:
         sell_model = limitlearn.model_from([])
+    for r in rows:  # the old rule's SELL 1D decision (this month's re-picked rule), kept for the rule book
+        if r.get("horizon_days") == 1 and "SELL" in r.get("action", ""):
+            r["rule_book"] = {"on": bool(r["tradable"]), "blocked_by": list(r["blocked_by"]),
+                              "rank": r.get("rank"), "open_condition": r.get("open_condition")}
     limitlearn.choose(rows, *sell_model)
+    _merge_books(rows)
     trades = [r for r in rows if r["tradable"]]
     trades.sort(key=lambda r: ((r.get("rank") or {}).get("position", 99), -abs(r["edge_sigma"])))
     acct = None
@@ -174,7 +179,7 @@ async def build(snap: dict, limit: int = 30) -> dict:
         acct = await asyncio.wait_for(ledger.equity(), timeout=8)
     except Exception:  # noqa: BLE001
         pass
-    plan = capital_plan(trades, (acct or {}).get("equity"))
+    plan = capital_plan(trades, (acct or {}).get("equity"), paused_books(acct))
     if acct:
         plan["account"] = acct
     # watch list: most affected stocks (strongest news exposure), one row per stock
@@ -305,42 +310,115 @@ def _learn_raw(b: dict, ev: dict | None, ctx: dict, sigma_d: float, pre_sig, now
             "pc": b.get("prev_close") or b.get("price")}
 
 
-def capital_plan(trades: list[dict], equity: float | None = None) -> dict:
-    """Exact orders for the account at 3x intraday margin (FIOS_LEVERAGE). Capital = the account's current
+BOOKS = ("rule", "learner")
+BOOK_NAME = {"rule": "old rule", "learner": "self-learning model"}
+MONTH_STOP = 0.06  # account down 6% since the 1st: paper only until next month (scripts/bt_live_split.py)
+
+
+def _merge_books(rows: list[dict]) -> None:
+    """SELL 1D runs two books side by side, half the money each (scripts/bt_live_split.py, Jul 2022-Dec 2026:
+    the split at 2x with the month stop ended where the model alone at 3x did, with a third of its worst fall):
+    'rule' = this month's re-picked old rule (market order in the pre-open auction, Nifty-gap check),
+    'learner' = the self-learning model's SELL LIMIT orders. A stock either book picks is tradable."""
+    for r in rows:
+        rb = r.get("rule_book")
+        if rb is None:
+            continue
+        bks = []
+        if rb["on"]:
+            bks.append("rule")
+        if r.get("limit") and r.get("tradable"):
+            bks.append("learner")
+        r["books"] = bks
+        if "rule" in bks:
+            r["open_condition"] = rb["open_condition"]
+            if "learner" not in bks:
+                r["rank"] = rb["rank"]
+        if bks:
+            r["tradable"], r["blocked_by"] = True, []
+        else:
+            r["tradable"] = False
+            r["blocked_by"] = list(dict.fromkeys(list(r["blocked_by"]) + [f"old rule: {b}" for b in rb["blocked_by"]
+                                                                          if b not in r["blocked_by"]]))
+
+
+def _book(o: dict) -> str:
+    return o.get("book") or ("learner" if o.get("order_type") == "LIMIT" else "rule")
+
+
+def paused_books(acct: dict | None) -> dict[str, str]:
+    """book -> why it trades on paper only today (the orders are recorded and scored, with no money)."""
+    acct = acct or {}
+    out: dict[str, str] = {}
+    mp = acct.get("month_pct")
+    if mp is not None and mp <= -MONTH_STOP * 100:
+        why = (f"month stop: the account is {mp:+.1f}% since the 1st (stop at -{MONTH_STOP * 100:.0f}%), "
+               "paper only until next month")
+        return {b: why for b in BOOKS}
+    for b, k in (acct.get("kill") or {}).items():
+        if k.get("on"):
+            out[b] = (f"kill switch: only {k['wins']} of the {BOOK_NAME.get(b, b)}'s last 20 trades won (needs 9), "
+                      "paper only until it recovers")
+    return out
+
+
+def capital_plan(trades: list[dict], equity: float | None = None, paused: dict[str, str] | None = None) -> dict:
+    """Exact orders for the account at 2x intraday margin (FIOS_LEVERAGE). Capital = the account's current
     equity (₹15,000 start + closed-trade P&L from the ledger), so position size grows as it earns.
-    The day's intraday trades split the buying power equally, whole shares only. A stock whose one
-    share costs more than its slice is skipped, exactly as in the backtest simulation (not replaced)."""
+    Intraday buying power is split between the two SELL 1D books (FIOS_RULE_SHARE of it to the old rule, the
+    rest to the self-learning model); each book splits its half equally across its orders, whole shares
+    only. A book with no order that day leaves its half unused, as tested. A stock whose one share costs
+    more than its slice is skipped (not replaced). A paused book's orders are paper only."""
     import os
     capital = float(equity) if equity else float(os.getenv("FIOS_CAPITAL", "15000"))
-    lev = float(os.getenv("FIOS_LEVERAGE", "3"))
+    lev = float(os.getenv("FIOS_LEVERAGE", "2"))
+    share = min(1.0, max(0.0, float(os.getenv("FIOS_RULE_SHARE", "0.5"))))
+    shares = {"rule": share, "learner": 1 - share}
+    paused = paused or {}
     # keep 5% of the margin free: the open can print above the last quote, and a broker rejects an order
     # that needs more margin than is free (FIOS_MARGIN_USE overrides)
     use = min(1.0, max(0.5, float(os.getenv("FIOS_MARGIN_USE", "0.95"))))
     day = [t for t in trades if t["horizon_days"] == 1]
     if not day:
-        return {"capital": capital, "leverage": lev, "orders": [], "note": "no intraday trade today"}
-    alloc = capital * lev * use / len(day)
-    orders = []
+        return {"capital": capital, "leverage": lev, "orders": [], "note": "no intraday trade today",
+                "paused": paused, "book_share": shares}
+    per_book: dict[str, list[dict]] = {}
     for t in day:
-        px = t.get("price") or 0
-        qty = int(alloc // px) if px else 0
-        side = "SELL" if "SELL" in t["action"] else "BUY"
-        o = {"ticker": t["ticker"], "side": side, "qty": qty, "price": px,
-             "value": round(qty * px), "stop_pct": t["plan"].get("stop_pct")}
-        lim = t.get("limit")
-        if lim:
-            o.update(order_type="LIMIT", limit_price=lim["price"], limit_gap_pct=lim["gap_pct"],
-                     any_open=lim.get("any_open", False))
-        if qty < 1:
-            o["skip"] = f"one share (₹{px:,.0f}) costs more than this trade's ₹{alloc:,.0f} slice"
-        else:
-            sp = (t["plan"].get("stop_pct") or 0) / 100
-            base = max(px, lim["price"]) if lim and not lim.get("any_open") else px
-            o["stop_price"] = round(base * (1 + sp) if side == "SELL" else base * (1 - sp), 2)
-            o["max_loss_rs"] = round(qty * base * sp)
-            o["charges_rs"] = round(charges(qty * px), 2)
-        t["order"] = o
-        orders.append(o)
+        for b in (t.get("books") or ["learner" if t.get("limit") else "rule"]):
+            per_book.setdefault(b, []).append(t)
+    orders, allocs = [], {}
+    for t in day:
+        t["orders"] = []
+    for b in BOOKS:
+        lst = per_book.get(b, [])
+        if not lst:
+            continue
+        alloc = capital * lev * use * shares[b] / len(lst)
+        allocs[b] = round(alloc)
+        for t in lst:
+            px = t.get("price") or 0
+            qty = int(alloc // px) if px else 0
+            side = "SELL" if "SELL" in t["action"] else "BUY"
+            o = {"ticker": t["ticker"], "side": side, "qty": qty, "price": px, "book": b,
+                 "value": round(qty * px), "stop_pct": t["plan"].get("stop_pct")}
+            lim = t.get("limit") if b == "learner" else None
+            if lim:
+                o.update(order_type="LIMIT", limit_price=lim["price"], limit_gap_pct=lim["gap_pct"],
+                         any_open=lim.get("any_open", False))
+            if qty < 1:
+                o["skip"] = f"one share (₹{px:,.0f}) costs more than this trade's ₹{alloc:,.0f} slice"
+            else:
+                sp = (t["plan"].get("stop_pct") or 0) / 100
+                base = max(px, lim["price"]) if lim and not lim.get("any_open") else px
+                o["stop_price"] = round(base * (1 + sp) if side == "SELL" else base * (1 - sp), 2)
+                o["max_loss_rs"] = round(qty * base * sp)
+                o["charges_rs"] = round(charges(qty * px), 2)
+                if paused.get(b):
+                    o["skip"], o["paper"] = paused[b], True
+            t["orders"].append(o)
+            orders.append(o)
+    for t in day:
+        t["order"] = t["orders"][0] if t["orders"] else None
     live = [o for o in orders if not o.get("skip")]
     val = sum(o["value"] for o in live)
     chg = sum(o.get("charges_rs", 0) for o in live)
@@ -351,12 +429,21 @@ def capital_plan(trades: list[dict], equity: float | None = None) -> dict:
                       f"{COST_BUDGET_PCT:.2f}% (backtest). Use an intraday plan charging 0.03% capped at Rs 20 per "
                       f"order, or these trades lose money on average.")
     return {"charges_rs": round(chg, 2), "charges_pct": chg_pct, "cost_check": cost_check,
-            "capital": capital, "leverage": lev, "buying_power": capital * lev, "margin_use": use, "per_trade": round(alloc),
+            "capital": capital, "leverage": lev, "buying_power": capital * lev, "margin_use": use,
+            "per_trade": max(allocs.values(), default=0), "per_trade_by_book": allocs,
+            "book_share": shares, "paused": paused,
             "orders": orders, "exposure": sum(o["value"] for o in live),
             "worst_case_rs": sum(o.get("max_loss_rs", 0) for o in live),
-            "how": (limitlearn.ORDER_HOW if any(o.get("order_type") == "LIMIT" for o in live) else
-                    "Place MIS (intraday) market orders in the 09:00-09:08 pre-open auction so you fill at the "
-                    "official open; put the disaster stop as an SL-M order; square off by 15:15. The day's charges are shown per order.")}
+            "how": " ".join(x for x in (
+                RULE_HOW if any(o.get("book") == "rule" for o in live) else "",
+                limitlearn.ORDER_HOW if any(o.get("order_type") == "LIMIT" for o in live) else "",
+                SPLIT_HOW) if x)}
+
+
+RULE_HOW = ("OLD RULE orders: MIS (intraday) market sell orders in the 09:00-09:08 pre-open auction so you fill at "
+            "the official open; SL-M stop at the shown price; square off by 15:15.")
+SPLIT_HOW = ("Money: half of the buying power goes to the old rule's picks, half to the self-learning model's; a book "
+             "with no pick today leaves its half unused (as tested). A stock both books pick gets two orders.")
 
 
 def _apply_rank(rows: list[dict], tilt=None) -> None:
@@ -413,6 +500,7 @@ def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -
     gap = ctx.get("nifty_gap")
     lim = ((((rules.config().get("calls") or {}).get("SELL 1D") or {}).get("rule") or {}).get("ngap"))
     why_none = None
+    paused = (pb.get("capital_plan") or {}).get("paused") or {}
     if not orders:
         blocks: dict[str, int] = {}
         for c in pb.get("all_calls", []):
@@ -421,6 +509,9 @@ def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -
                     k = b.split(" (")[0]
                     blocks[k] = blocks.get(k, 0) + 1
         why_none = max(blocks, key=blocks.get) if blocks else "no stock has a strong enough SELL signal"
+        papers = [o for o in ((pb.get("capital_plan") or {}).get("orders") or []) if o.get("paper")]
+        if papers:
+            why_none = papers[0]["skip"] + f" ({len(papers)} paper orders recorded)"
         jh = pb.get("jev") or {}
         if jh and not jh.get("ok", True):
             why_none = ("Jev is off" if not jh.get("on") else
@@ -445,16 +536,28 @@ def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -
     if not orders:
         return {**out, "state": "no_trade", "headline": "NO TRADE today",
                 "detail": f"{why_none}. Sitting out is part of the tested rule: it avoided the losing months."}
-    limit_mode = any(o.get("order_type") == "LIMIT" for o in orders)
-    if limit_mode:
-        lim = None  # the self-learning model sets each stock's own opening condition (its limit price)
+    # the Nifty-gap check belongs to the old rule's orders only; the model's limit price is its own opening condition
+    has_rule = any(_book(o) == "rule" for o in orders)
+    if not has_rule:
+        lim = None
     if gap is not None and lim is not None and gap > lim:
-        return {**out, "state": "no_trade", "headline": "NO TRADE today",
-                "detail": f"Nifty opened {gap * 100:+.2f}%, above the +{lim * 100:.1f}% limit: shorts lost on gap-up days."}
+        kept = [o for o in orders if _book(o) == "learner"]
+        if not kept:
+            return {**out, "state": "no_trade", "headline": "NO TRADE today",
+                    "detail": f"Nifty opened {gap * 100:+.2f}%, above the old rule's +{lim * 100:.1f}% limit: shorts "
+                              "lost on gap-up days."}
+        orders = kept
+        out.update(orders=orders, count=len(orders), rule_skipped=f"Nifty opened {gap * 100:+.2f}% (> +{lim * 100:.1f}%): "
+                                                                     "the old rule's orders are off today")
+        has_rule, lim = False, None
+    limit_mode = any(o.get("order_type") == "LIMIT" for o in orders)
     pc = ctx.get("nifty_prev_close")
     out["skip_if_nifty_above"] = round(pc * (1 + lim), 1) if (pc and lim is not None) else None
     gap_note = (f" One check first: if Nifty's pre-open price (09:07) is above {out['skip_if_nifty_above']:,} "
-                f"(+{lim * 100:.1f}% on yesterday's {pc:,}), skip the day." if out["skip_if_nifty_above"] else "")
+                f"(+{lim * 100:.1f}% on yesterday's {pc:,}), skip the OLD RULE orders"
+                + (" (the model's LIMIT orders stay)." if limit_mode else ".") if out["skip_if_nifty_above"] else "")
+    if paused:
+        gap_note += " Paper only today: " + "; ".join(sorted(set(paused.values()))) + "."
     cost = (pb.get("capital_plan") or {}).get("cost_check")
     if cost:
         gap_note += " WARNING: " + cost
@@ -462,11 +565,15 @@ def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -
         return {**out, "state": "provisional", "headline": f"{len(orders)} trades lined up (provisional)",
                 "detail": "The list can still change with news until 08:45, then it locks. Come back at 08:45." + gap_note}
     if limit_mode and hm < (9, 8):
-        return {**out, "state": "trade", "headline": f"TRADE: place {len(orders)} SELL LIMIT orders now",
-                "detail": "MIS SELL LIMIT orders in the 09:00-09:07 pre-open window at the limit prices and quantities "
-                          "below. Each fills at the official open only if the stock opens at or above its limit; an "
-                          "unfilled order is no trade. After a fill, SL-M stop at the shown % above your fill. "
-                          "Square off by 15:15." + gap_note}
+        n_lim = sum(o.get("order_type") == "LIMIT" for o in orders)
+        n_mkt = len(orders) - n_lim
+        head = (f"TRADE: place {n_lim} SELL LIMIT" + (f" + {n_mkt} market sell" if n_mkt else "") + " orders now")
+        return {**out, "state": "trade", "headline": head,
+                "detail": "In the 09:00-09:07 pre-open window: the MODEL's MIS SELL LIMIT orders at the limit prices "
+                          "and quantities below (each fills at the official open only if the stock opens at or above "
+                          "its limit; unfilled = no trade)"
+                          + ("; the OLD RULE's MIS market sell orders at the quantities below" if n_mkt else "")
+                          + ". After a fill, SL-M stop at the shown % above your fill. Square off by 15:15." + gap_note}
     if limit_mode and hm < LATE_OK:
         return {**out, "state": "late_ok", "headline": f"LATE: {len(orders)} SELL LIMIT orders",
                 "detail": "The pre-open window is closed. A stock that opened below its limit has no trade today. For "

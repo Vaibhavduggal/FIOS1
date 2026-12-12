@@ -346,7 +346,7 @@ export type PlaybookCall = {
   signal: { net: number; bias: string; conflicted: boolean; reaction_pct?: number | null; stale?: number | null };
   drivers: string[]; headlines: string[]; jev_p?: number | null; tradable: boolean; blocked_by: string[];
   grade?: "proven" | "paper" | "none";
-  order?: Order;
+  order?: Order | null; orders?: Order[]; books?: ("rule" | "learner")[];
   open_condition?: { max_gap_against_pct: number; text: string } | null;
   record?: { test?: { n: number; hit: number; avg_pct: number; t_day: number }; train?: any; verdict?: string } | null;
   rank?: { by: string; position: number; of: number; top: number; value?: number | null; tilt?: number; score?: number };
@@ -367,17 +367,20 @@ export type Playbook = {
   capital_plan?: { capital: number; leverage: number; buying_power?: number; per_trade?: number; orders: Order[];
     exposure?: number; worst_case_rs?: number; how?: string; note?: string;
     charges_rs?: number; charges_pct?: number | null; cost_check?: string | null;
-    account?: { start: number; realised_pnl: number; equity: number } };
+    per_trade_by_book?: Partial<Record<"rule" | "learner", number>>; book_share?: Record<"rule" | "learner", number>;
+    paused?: Partial<Record<"rule" | "learner", string>>;
+    account?: { start: number; realised_pnl: number; equity: number; month?: string; month_pnl?: number; month_pct?: number | null } };
   market_condition?: { text: string; nifty_max_gap_pct?: number } | null;
   plan_status?: PlanStatus;
   decision?: Decision;
 };
 export type Decision = { state: "trade" | "late_ok" | "late_small" | "too_late" | "no_trade" | "provisional" | "closed";
   headline: string; detail: string; orders: Order[]; count: number; final: boolean; locked_at?: string;
-  skip_if_nifty_above?: number | null; idle_tip?: string };
+  skip_if_nifty_above?: number | null; idle_tip?: string; rule_skipped?: string };
 export type Order = { ticker: string; side: string; qty: number; price: number; value: number; stop_pct?: number;
   stop_price?: number; max_loss_rs?: number; charges_rs?: number; skip?: string;
-  order_type?: "LIMIT"; limit_price?: number; limit_gap_pct?: number; any_open?: boolean };
+  order_type?: "LIMIT"; limit_price?: number; limit_gap_pct?: number; any_open?: boolean;
+  book?: "rule" | "learner"; paper?: boolean };
 export const getPlaybook = () => fetchApi<Playbook>("/api/signals/playbook");
 export type Learning = { live_days: number; seed_days: number; how: string;
   today?: { date: string; candidates: number; post_lock: number; recorded_at?: string; rebuilt?: boolean } | null;
@@ -439,10 +442,11 @@ export const getLive = (tickers: string[] = []) => fetchApi<Live>(`/api/signals/
 export type LedgerTrade = { ticker: string; name: string; action: string; side: number; net: number; rank?: number;
   plan?: { stop_pct?: number; target_pct?: number }; status: "pending" | "live" | "closed" | "not_filled" | "skipped"; entry?: number | null; exit?: number; open?: number; why?: string; limit_price?: number;
   pnl_pct?: number; vs_nifty_pct?: number; win?: boolean; stop_touched?: boolean; target_touched?: boolean; drivers?: string[];
-  qty?: number | null; pnl_rs?: number };
+  qty?: number | null; pnl_rs?: number; book?: "rule" | "learner"; paper?: boolean; model?: string };
 export type LedgerDay = { date: string; recorded_at: string; when: "preopen" | "late"; trades: LedgerTrade[]; day_pnl_pct?: number | null };
 export type Ledger = { days: LedgerDay[]; summary: { days: number; trades: number; storage: string; hit?: number; avg_pct?: number;
-  sum_pct?: number; preopen_only_hit?: number | null; last20_wins?: number; kill_switch?: boolean; pnl_rs?: number } };
+  sum_pct?: number; preopen_only_hit?: number | null; last20_wins?: number; kill_switch?: boolean; pnl_rs?: number;
+  kill?: Partial<Record<"rule" | "learner", { trades: number; wins: number; on: boolean }>> } };
 export const getLedger = () => fetchApi<Ledger>("/api/signals/ledger");
 
 export type FearPick = { ticker: string; name: string; action: string; entry?: number; exit?: number; net_pct?: number; to?: string; status?: string };

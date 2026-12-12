@@ -49,11 +49,11 @@ export function MoneyPlan({ trades }: { trades: { ticker: string; price: number 
     const year = simulate(unseen, scale, 250, 1500);
     // daily exposure (₹, split across the day's trades) so that a bad year's drawdown (90th pct) fits the max loss
     const byLoss = maxLoss / (year.dd90 / 100);
-    const exposure = Math.min(byLoss, capital * 3); // never more than 3x capital, even though intraday margin allows ~5x
+    const exposure = Math.min(byLoss, capital * 2); // never more than 2x capital (tested: 3x doubled the worst fall for little extra return)
     const k = (x: number) => (x / 100) * exposure;
     const perDay = daily.plain.filter(([d, , n]) => d >= daily.test_from && n > 0).map(([, , n]) => n);
     const avgN = Math.max(1, Math.round(perDay.reduce((a, b) => a + b, 0) / Math.max(perDay.length, 1)));
-    return { exposure, perTrade: exposure / avgN, avgN, month, year, k, cappedByCapital: byLoss > capital * 3, n: unseen.length };
+    return { exposure, perTrade: exposure / avgN, avgN, month, year, k, cappedByCapital: byLoss > capital * 2, n: unseen.length };
   }, [daily, capital, maxLoss, conservative]);
 
   if (!daily || !plan) return null;
@@ -78,7 +78,7 @@ export function MoneyPlan({ trades }: { trades: { ticker: string; price: number 
       </div>
       <div className="mt-1.5 grid grid-cols-3 gap-2 font-mono">
         <div><div className="text-[8px] text-fg-dim">PER TRADE</div><span className="text-fg text-[12px]">{inr(plan.perTrade)}</span>
-          <div className="text-[8px] text-fg-dim">{inr(plan.exposure)}/day across ~{plan.avgN}{plan.cappedByCapital ? " (capped at 3× capital)" : ""}</div></div>
+          <div className="text-[8px] text-fg-dim">{inr(plan.exposure)}/day across ~{plan.avgN}{plan.cappedByCapital ? " (capped at 2× capital)" : ""}</div></div>
         <div><div className="text-[8px] text-fg-dim">A MONTH (10 / 50 / 90%)</div>
           <span style={{ color: k(month.p10) < 0 ? RED : GREEN }}>{inr(k(month.p10))}</span> / <span className="text-fg">{inr(k(month.p50))}</span> / <span style={{ color: GREEN }}>{inr(k(month.p90))}</span></div>
         <div><div className="text-[8px] text-fg-dim">RISK</div>
