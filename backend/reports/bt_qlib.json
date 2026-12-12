@@ -1,0 +1,350 @@
+{
+ "stage1": {
+  "ic": {
+   "2023": {
+    "ic": 0.0474,
+    "rank_ic": 0.0769,
+    "icir": 0.367,
+    "days": 245
+   },
+   "2024": {
+    "ic": 0.0497,
+    "rank_ic": 0.0725,
+    "icir": 0.355,
+    "days": 246
+   }
+  },
+  "runs": {
+   "2023 | LIVE (split + downtrend half) | worse 0.0": {
+    "end_rs": 18118,
+    "max_dd_pct": 6.9,
+    "months_up": 0.58,
+    "median_month_pct": 1.61,
+    "worst_month_pct": -2.3,
+    "trades": 573,
+    "win_rate": 0.546,
+    "fill_rate": 0.65,
+    "by_year_pct": {
+     "2023": 20.8
+    }
+   },
+   "2023 | LIVE (split + downtrend half) | worse 0.001": {
+    "end_rs": 16586,
+    "max_dd_pct": 5.1,
+    "months_up": 0.67,
+    "median_month_pct": 0.71,
+    "worst_month_pct": -3.0,
+    "trades": 525,
+    "win_rate": 0.524,
+    "fill_rate": 0.65,
+    "by_year_pct": {
+     "2023": 10.6
+    }
+   },
+   "2023 | U1 qlib alone long 5 + short 5 | worse 0.0": {
+    "end_rs": 14900,
+    "max_dd_pct": 15.5,
+    "months_up": 0.5,
+    "median_month_pct": 0.61,
+    "worst_month_pct": -5.5,
+    "trades": 1596,
+    "win_rate": 0.498,
+    "fill_rate": 1.0,
+    "by_year_pct": {
+     "2023": -0.7
+    }
+   },
+   "2023 | U1 qlib alone long 5 + short 5 | worse 0.001": {
+    "end_rs": 9369,
+    "max_dd_pct": 40.0,
+    "months_up": 0.0,
+    "median_month_pct": -2.83,
+    "worst_month_pct": -7.8,
+    "trades": 1284,
+    "win_rate": 0.463,
+    "fill_rate": 1.0,
+    "by_year_pct": {
+     "2023": -37.5
+    }
+   },
+   "2023 | U2 qlib alone short 5 | worse 0.0": {
+    "end_rs": 16305,
+    "max_dd_pct": 26.9,
+    "months_up": 0.42,
+    "median_month_pct": -2.45,
+    "worst_month_pct": -10.1,
+    "trades": 749,
+    "win_rate": 0.563,
+    "fill_rate": 1.0,
+    "by_year_pct": {
+     "2023": 8.7
+    }
+   },
+   "2023 | U2 qlib alone short 5 | worse 0.001": {
+    "end_rs": 10531,
+    "max_dd_pct": 32.8,
+    "months_up": 0.33,
+    "median_month_pct": -6.25,
+    "worst_month_pct": -9.0,
+    "trades": 528,
+    "win_rate": 0.506,
+    "fill_rate": 1.0,
+    "by_year_pct": {
+     "2023": -29.8
+    }
+   },
+   "2023 | U3 live, half size if qlib top 30% | worse 0.0": {
+    "end_rs": 17243,
+    "max_dd_pct": 6.7,
+    "months_up": 0.5,
+    "median_month_pct": 1.55,
+    "worst_month_pct": -2.0,
+    "trades": 556,
+    "win_rate": 0.547,
+    "fill_rate": 0.65,
+    "by_year_pct": {
+     "2023": 15.0
+    }
+   },
+   "2023 | U3 live, half size if qlib top 30% | worse 0.001": {
+    "end_rs": 16193,
+    "max_dd_pct": 4.4,
+    "months_up": 0.67,
+    "median_month_pct": 0.51,
+    "worst_month_pct": -2.7,
+    "trades": 510,
+    "win_rate": 0.524,
+    "fill_rate": 0.65,
+    "by_year_pct": {
+     "2023": 8.0
+    }
+   },
+   "2023 | U4 live, skip if qlib top 30% | worse 0.0": {
+    "end_rs": 16618,
+    "max_dd_pct": 6.4,
+    "months_up": 0.5,
+    "median_month_pct": 0.62,
+    "worst_month_pct": -1.9,
+    "trades": 437,
+    "win_rate": 0.549,
+    "fill_rate": 0.65,
+    "by_year_pct": {
+     "2023": 10.8
+    }
+   },
+   "2023 | U4 live, skip if qlib top 30% | worse 0.001": {
+    "end_rs": 15789,
+    "max_dd_pct": 4.7,
+    "months_up": 0.58,
+    "median_month_pct": 0.17,
+    "worst_month_pct": -2.4,
+    "trades": 402,
+    "win_rate": 0.527,
+    "fill_rate": 0.65,
+    "by_year_pct": {
+     "2023": 5.3
+    }
+   },
+   "2023 | U5 live + qlib short 5 (thirds) | worse 0.0": {
+    "end_rs": 16688,
+    "max_dd_pct": 10.2,
+    "months_up": 0.5,
+    "median_month_pct": 0.26,
+    "worst_month_pct": -6.1,
+    "trades": 1420,
+    "win_rate": 0.56,
+    "fill_rate": 0.83,
+    "by_year_pct": {
+     "2023": 11.3
+    }
+   },
+   "2023 | U5 live + qlib short 5 (thirds) | worse 0.001": {
+    "end_rs": 15118,
+    "max_dd_pct": 18.5,
+    "months_up": 0.42,
+    "median_month_pct": -0.06,
+    "worst_month_pct": -7.0,
+    "trades": 1345,
+    "win_rate": 0.535,
+    "fill_rate": 0.83,
+    "by_year_pct": {
+     "2023": 0.8
+    }
+   },
+   "2024 | LIVE (split + downtrend half) | worse 0.0": {
+    "end_rs": 16814,
+    "max_dd_pct": 11.1,
+    "months_up": 0.58,
+    "median_month_pct": 2.69,
+    "worst_month_pct": -7.2,
+    "trades": 601,
+    "win_rate": 0.561,
+    "fill_rate": 0.82,
+    "by_year_pct": {
+     "2024": 12.1
+    }
+   },
+   "2024 | LIVE (split + downtrend half) | worse 0.001": {
+    "end_rs": 15506,
+    "max_dd_pct": 12.5,
+    "months_up": 0.58,
+    "median_month_pct": 1.7,
+    "worst_month_pct": -7.5,
+    "trades": 528,
+    "win_rate": 0.538,
+    "fill_rate": 0.82,
+    "by_year_pct": {
+     "2024": 3.4
+    }
+   },
+   "2024 | U1 qlib alone long 5 + short 5 | worse 0.0": {
+    "end_rs": 20865,
+    "max_dd_pct": 10.7,
+    "months_up": 0.75,
+    "median_month_pct": 3.72,
+    "worst_month_pct": -7.4,
+    "trades": 1488,
+    "win_rate": 0.515,
+    "fill_rate": 1.0,
+    "by_year_pct": {
+     "2024": 39.1
+    }
+   },
+   "2024 | U1 qlib alone long 5 + short 5 | worse 0.001": {
+    "end_rs": 14400,
+    "max_dd_pct": 19.3,
+    "months_up": 0.42,
+    "median_month_pct": -0.01,
+    "worst_month_pct": -10.0,
+    "trades": 1265,
+    "win_rate": 0.484,
+    "fill_rate": 1.0,
+    "by_year_pct": {
+     "2024": -4.0
+    }
+   },
+   "2024 | U2 qlib alone short 5 | worse 0.0": {
+    "end_rs": 25321,
+    "max_dd_pct": 28.3,
+    "months_up": 0.67,
+    "median_month_pct": 3.84,
+    "worst_month_pct": -10.7,
+    "trades": 799,
+    "win_rate": 0.554,
+    "fill_rate": 1.0,
+    "by_year_pct": {
+     "2024": 68.8
+    }
+   },
+   "2024 | U2 qlib alone short 5 | worse 0.001": {
+    "end_rs": 13574,
+    "max_dd_pct": 31.4,
+    "months_up": 0.5,
+    "median_month_pct": 0.12,
+    "worst_month_pct": -12.7,
+    "trades": 689,
+    "win_rate": 0.52,
+    "fill_rate": 1.0,
+    "by_year_pct": {
+     "2024": -9.5
+    }
+   },
+   "2024 | U3 live, half size if qlib top 30% | worse 0.0": {
+    "end_rs": 18016,
+    "max_dd_pct": 7.9,
+    "months_up": 0.58,
+    "median_month_pct": 3.18,
+    "worst_month_pct": -6.2,
+    "trades": 591,
+    "win_rate": 0.562,
+    "fill_rate": 0.82,
+    "by_year_pct": {
+     "2024": 20.1
+    }
+   },
+   "2024 | U3 live, half size if qlib top 30% | worse 0.001": {
+    "end_rs": 15994,
+    "max_dd_pct": 12.1,
+    "months_up": 0.58,
+    "median_month_pct": 1.98,
+    "worst_month_pct": -7.0,
+    "trades": 520,
+    "win_rate": 0.542,
+    "fill_rate": 0.82,
+    "by_year_pct": {
+     "2024": 6.6
+    }
+   },
+   "2024 | U4 live, skip if qlib top 30% | worse 0.0": {
+    "end_rs": 18362,
+    "max_dd_pct": 7.0,
+    "months_up": 0.58,
+    "median_month_pct": 3.7,
+    "worst_month_pct": -7.0,
+    "trades": 504,
+    "win_rate": 0.577,
+    "fill_rate": 0.82,
+    "by_year_pct": {
+     "2024": 22.4
+    }
+   },
+   "2024 | U4 live, skip if qlib top 30% | worse 0.001": {
+    "end_rs": 16685,
+    "max_dd_pct": 10.4,
+    "months_up": 0.58,
+    "median_month_pct": 2.66,
+    "worst_month_pct": -6.9,
+    "trades": 461,
+    "win_rate": 0.566,
+    "fill_rate": 0.82,
+    "by_year_pct": {
+     "2024": 11.2
+    }
+   },
+   "2024 | U5 live + qlib short 5 (thirds) | worse 0.0": {
+    "end_rs": 24301,
+    "max_dd_pct": 10.6,
+    "months_up": 0.67,
+    "median_month_pct": 5.65,
+    "worst_month_pct": -6.1,
+    "trades": 1454,
+    "win_rate": 0.565,
+    "fill_rate": 0.92,
+    "by_year_pct": {
+     "2024": 62.0
+    }
+   },
+   "2024 | U5 live + qlib short 5 (thirds) | worse 0.001": {
+    "end_rs": 20683,
+    "max_dd_pct": 12.1,
+    "months_up": 0.58,
+    "median_month_pct": 5.16,
+    "worst_month_pct": -7.1,
+    "trades": 1372,
+    "win_rate": 0.548,
+    "fill_rate": 0.92,
+    "by_year_pct": {
+     "2024": 37.9
+    }
+   }
+  },
+  "passed": [],
+  "top_factors": {
+   "KLEN": 216.7,
+   "QTLD5": 88.5,
+   "VMA60": 84.0,
+   "QTLU5": 81.6,
+   "KLOW2": 78.1,
+   "MAX5": 77.5,
+   "KMID2": 60.7,
+   "RESI5": 60.4,
+   "KSFT": 56.4,
+   "VSTD10": 54.5,
+   "CORR20": 52.6,
+   "STD60": 47.8,
+   "CORR60": 47.1,
+   "RSQR60": 45.9,
+   "VMA5": 42.7
+  }
+ }
+}
