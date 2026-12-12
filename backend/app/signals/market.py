@@ -13,11 +13,12 @@ import asyncio
 import logging
 import math
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
 import httpx
 
+IST_OFFSET = timedelta(hours=5, minutes=30)
 logger = logging.getLogger("fios.signals.market")
 
 HOSTS = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"]
@@ -83,12 +84,24 @@ def _quote_from(res: dict) -> dict:
     if price is None and ser:
         price = ser[-1][1]
     chg = (price / prev - 1) * 100 if price and prev else None
+    bar_day = (datetime.fromtimestamp(ser[-1][0], tz=timezone.utc) + IST_OFFSET).strftime("%Y-%m-%d") if ser else None
     return {
         "price": price, "prev_close": prev, "change_pct": round(chg, 2) if chg is not None else None,
+        "bar_day": bar_day,
         "time": meta.get("regularMarketTime"), "currency": meta.get("currency"), "day_open": day_open,
         "day_high": max(highs) if highs else None, "day_low": min(lows) if lows else None,
         "spark": [round(c, 2) for _, c in ser[-40:]],
     }
+
+
+def close_before(q: dict, session_day: str) -> float | None:
+    """The close of the last session before `session_day` (the session being planned or traded).
+    Yahoo's one-day chart shows the latest session that has bars: before 09:15 on a trading day, and
+    after the close, that is an earlier session, and its chartPreviousClose is one session too old.
+    Then the close we want is that session's own last price."""
+    if q.get("bar_day") and q["bar_day"] < session_day:
+        return q.get("price") or q.get("prev_close")
+    return q.get("prev_close") or q.get("price")
 
 
 async def quotes(symbols: list[str], ttl: float = 90) -> dict[str, dict]:
@@ -177,7 +190,7 @@ async def compute_beta(stock_symbol: str, proxy_symbol: str) -> dict | None:
     return stats
 
 
-def _session_cutoff(now=None) -> str:
+def session_cutoff(now=None) -> str:
     """Date (IST) of the session being planned/traded: bars on or after it are not 'known before the
     open'. Before 15:30 on a weekday that is today; after the close it is the next session."""
     from datetime import datetime, timedelta, timezone as _tz
@@ -211,7 +224,7 @@ async def context(now=None) -> dict:
     async with _client() as client:
         vix_res, nifty_res = await asyncio.gather(_chart(client, "^INDIAVIX", "2y", "1d", 3600),
                                                   _chart(client, "^NSEI", "3mo", "1d", 300))
-    cut = _session_cutoff(now)
+    cut = session_cutoff(now)
     out: dict = {"session": cut}
     from datetime import date as _date, timedelta as _td
     old = (_date.fromisoformat(cut) - _td(days=5)).isoformat()  # last close older than this = stale feed

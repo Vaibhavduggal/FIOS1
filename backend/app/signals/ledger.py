@@ -283,7 +283,7 @@ async def plan_status(now: datetime | None = None) -> dict:
     """Is the next session's trade list still provisional, or locked (final)?"""
     now = now or datetime.now(timezone.utc)
     t = now.astimezone(IST)
-    session = market._session_cutoff(now)
+    session = market.session_cutoff(now)
     out = {"state": "provisional", "session": session, "locks_at": f"{LOCK_AT[0]:02d}:{LOCK_AT[1]:02d} IST"}
     if session != t.strftime("%Y-%m-%d"):
         return out

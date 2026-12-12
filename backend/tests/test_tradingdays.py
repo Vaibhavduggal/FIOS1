@@ -18,13 +18,13 @@ def test_holidays_shut_the_session():
 def test_next_session_skips_christmas_and_the_weekend():
     thu_evening = datetime(2026, 12, 24, 18, 0, tzinfo=IST)
     assert playbook.next_session(thu_evening) == "Mon 28 Dec 2026"
-    assert market._session_cutoff(thu_evening) == "2026-12-28"
+    assert market.session_cutoff(thu_evening) == "2026-12-28"
     assert playbook.next_session(datetime(2027, 1, 25, 18, 0, tzinfo=IST)) == "Wed 27 Jan 2027"
 
 
 def test_year_end_rolls_into_january():
     assert playbook.next_session(datetime(2026, 12, 31, 16, 0, tzinfo=IST)) == "Fri 01 Jan 2027"
-    assert market._session_cutoff(datetime(2027, 1, 2, 10, 0, tzinfo=IST)) == "2027-01-04"
+    assert market.session_cutoff(datetime(2027, 1, 2, 10, 0, tzinfo=IST)) == "2027-01-04"
 
 
 def test_env_holidays(monkeypatch):

@@ -275,6 +275,9 @@ async def weather(client: httpx.AsyncClient) -> tuple[list[Item], list[dict]]:
 
 # ───────────────────────── all ─────────────────────────
 
+FEED_SEC = 12.0
+
+
 async def fetch_all() -> dict:
     """Run every physical feed (cached ~30 min). Returns {"items": [...], "layers": {...}, "status": {...}}."""
     hit = _cached("all", 1800)
@@ -283,16 +286,18 @@ async def fetch_all() -> dict:
     out: dict = {"items": [], "layers": {}, "status": {}}
     async with httpx.AsyncClient(timeout=30, headers=UA, follow_redirects=True) as c:
         jobs = {"chokepoints": chokepoints(c), "thermal": thermal(c), "disasters": disasters(c), "weather": weather(c)}
-        res = await asyncio.gather(*jobs.values(), return_exceptions=True)
+        # each feed has its own time limit: one slow source drops itself, not the other three
+        res = await asyncio.gather(*(asyncio.wait_for(j, FEED_SEC) for j in jobs.values()), return_exceptions=True)
     for name, r in zip(jobs, res):
-        if isinstance(r, Exception):
-            out["status"][name] = {"ok": False, "detail": str(r)[:160]}
+        if isinstance(r, BaseException):
+            out["status"][name] = {"ok": False, "detail": (str(r) or type(r).__name__)[:160]}
             continue
         its, rows = r
         out["items"] += its
         out["layers"][name] = rows
         out["status"][name] = {"ok": True, "detail": f"{len(rows)} readings, {len(its)} alerts"}
-    _cache["all"] = (time.time(), out)
+    if any(v.get("ok") for v in out["status"].values()):
+        _cache["all"] = (time.time(), out)  # an all-failed round is retried on the next refresh, not kept 30 min
     return out
 
 

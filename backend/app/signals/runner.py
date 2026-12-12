@@ -496,6 +496,7 @@ class SignalRunner:
             if isinstance(res, BaseException):
                 logger.warning("%s update failed: %s", name, res or type(res).__name__)
         sat_only = {e.id for e in events if e.items and all(i.get("source") in ("satellite", "outlook", "intel") for i in e.items)}
+        session_day = market.session_cutoff()
         for row in board:
             tot = sum(abs(e["score"]) for e in row["events"]) or 1
             row["satellite_share"] = round(sum(abs(e["score"]) for e in row["events"] if e["event_id"] in sat_only) / tot, 3)
@@ -504,7 +505,7 @@ class SignalRunner:
             sq = self.stock_quotes.get(row["ticker"])
             if sq:
                 row["price"], row["change_pct"], row["spark"] = sq.get("price"), sq.get("change_pct"), sq.get("spark")
-                row["prev_close"], row["day_open"] = sq.get("prev_close"), sq.get("day_open")
+                row["prev_close"], row["day_open"] = market.close_before(sq, session_day), sq.get("day_open")
             ev_id = row["events"][0]["event_id"]
             r = self.reactions.get(f"{row['ticker']}|{ev_id}")
             if r and r.get("move_pct") is not None:
@@ -580,13 +581,14 @@ async def plan_snapshot(r: "SignalRunner", as_of: datetime) -> dict:
             r.stock_quotes.update({k.removesuffix(".NS"): v for k, v in q.items()})
         except Exception as e:  # noqa: BLE001
             logger.warning("plan snapshot quotes failed: %s", e or type(e).__name__)
+    session_day = market.session_cutoff(as_of)
     for row in board:
         tot = sum(abs(e["score"]) for e in row["events"]) or 1
         row["satellite_share"] = 0.0
         row["stale"] = round(sum(abs(e["score"]) for e in row["events"]
                                  if yesterday.get(e["event_id"], 0) >= 0.5 * (by_id[e["event_id"]].intensity or 1)) / tot, 3)
         sq = r.stock_quotes.get(row["ticker"]) or {}
-        row["price"] = sq.get("prev_close") or sq.get("price")
+        row["price"] = row["prev_close"] = market.close_before(sq, session_day)
     board = [b for b in board if b.get("price")]
     return {"generated_at": as_of.isoformat() + "|rebuilt", "market": {"open": False, "label": "PRE-OPEN (rebuilt)"},
             "events": [e.to_dict() for e in events[:80]], "board": board, "rebuilt_as_of": as_of.isoformat(),

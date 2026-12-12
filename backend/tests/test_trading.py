@@ -24,9 +24,9 @@ def test_sell_rule_skips_nervous_markets():
 
 
 def test_session_cutoff_excludes_todays_bar_until_close():
-    assert market._session_cutoff(datetime(2026, 12, 11, 10, 0, tzinfo=IST)) == "2026-12-11"   # in session
-    assert market._session_cutoff(datetime(2026, 12, 10, 18, 0, tzinfo=IST)) == "2026-12-11"   # evening: plan next
-    assert market._session_cutoff(datetime(2026, 12, 11, 8, 0, tzinfo=IST)) == "2026-12-11"    # pre-open
+    assert market.session_cutoff(datetime(2026, 12, 11, 10, 0, tzinfo=IST)) == "2026-12-11"   # in session
+    assert market.session_cutoff(datetime(2026, 12, 10, 18, 0, tzinfo=IST)) == "2026-12-11"   # evening: plan next
+    assert market.session_cutoff(datetime(2026, 12, 11, 8, 0, tzinfo=IST)) == "2026-12-11"    # pre-open
 
 
 def _t(tk, px):
@@ -342,3 +342,23 @@ async def test_sector_learner_is_switched_off(tmp_path, monkeypatch):
     monkeypatch.setattr(pool, "live_days", live)
     s = await pool.learning_state(datetime(2027, 2, 5, 8, 0, tzinfo=IST))
     assert s["learner_on"] is False and "switched off" in s["log"]
+
+
+def test_close_before_uses_the_last_session_not_the_one_before_it():
+    # Sat 12 Dec evening, planning Mon 14 Dec: Yahoo's 1-day chart is Fri 11 Dec (bars), whose
+    # chartPreviousClose is Thu's close. The close before Monday's session is Friday's.
+    fri_1525 = int(datetime(2026, 12, 11, 15, 25, tzinfo=IST).timestamp())
+    res = {"meta": {"regularMarketPrice": 300.75, "chartPreviousClose": 294.8},
+           "timestamp": [fri_1525], "indicators": {"quote": [{"close": [300.75], "open": [299.0]}]}}
+    q = market._quote_from(res)
+    assert q["bar_day"] == "2026-12-11"
+    assert market.close_before(q, "2026-12-14") == 300.75      # after the close / pre-open Monday
+    assert market.close_before(q, "2026-12-11") == 294.8       # during Friday's own session
+    assert market.close_before({"price": 10.0, "prev_close": 9.0}, "2026-12-14") == 9.0  # no bars: Yahoo's own
+
+
+def test_plan_snapshot_prices_are_the_close_before_the_session(monkeypatch):
+    # the 08:45 rebuild prices the board at the close before that session, not two sessions back
+    sq = {"price": 300.75, "prev_close": 294.8, "bar_day": "2026-12-11"}
+    pre_open_mon = datetime(2026, 12, 14, 8, 45, tzinfo=IST)
+    assert market.close_before(sq, market.session_cutoff(pre_open_mon)) == 300.75

@@ -414,12 +414,11 @@ async def fetch_google_news(queries: list[str] | None = None, window: str = "1h"
 
 
 # Direct publisher feeds (World Monitor-style tiered sources): faster than waiting for Google News
-# to index them. (publisher, url, credibility tier)
+# to index them. (publisher, url, credibility tier). Moneycontrol's RSS feeds stopped updating in 2024.
 DIRECT_FEEDS = [
     ("Economic Times Markets", "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms", 0.9),
     ("Mint Markets", "https://www.livemint.com/rss/markets", 0.9),
     ("Business Standard Markets", "https://www.business-standard.com/rss/markets-106.rss", 0.9),
-    ("Moneycontrol", "https://www.moneycontrol.com/rss/marketreports.xml", 0.85),
     ("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", 0.9),
     ("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", 0.9),
     ("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml", 0.8),
