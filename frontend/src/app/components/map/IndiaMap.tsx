@@ -157,7 +157,6 @@ export default function IndiaMap({ events, conflicts, headlines, board, selected
   const evs = useMemo(
     () => events.filter((e) => ts(e.last_seen || e.first_seen) >= cutoff && e.signals.length)
       .sort((a, b) => b.intensity - a.intensity).slice(0, 10),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [events, cutoff],
   );
 
@@ -202,14 +201,12 @@ export default function IndiaMap({ events, conflicts, headlines, board, selected
       });
     });
     return { flows, origins, cities };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [evs, selectedId, v.x, v.y, v.w, vh]);
+  }, [evs, selectedId, v.x, v.y, v.w, vh, s]);
 
   const news = useMemo(
     () => headlines.filter((h) => h.lat != null && h.lng != null && ts(h.published) >= cutoff)
       .map((h) => ({ h, p: proj([h.lng!, h.lat!]), age: (now - ts(h.published)) / 60000 }))
       .filter((n) => inMap(n.p)).slice(0, 120),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [headlines, cutoff, now],
   );
   const latest = useMemo(
