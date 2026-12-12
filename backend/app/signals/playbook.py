@@ -316,8 +316,9 @@ MONTH_STOP = 0.06  # account down 6% since the 1st: paper only until next month 
 
 
 def _merge_books(rows: list[dict]) -> None:
-    """SELL 1D runs two books side by side, half the money each (scripts/bt_live_split.py, Jul 2022-Dec 2026:
-    the split at 2x with the month stop ended where the model alone at 3x did, with a third of its worst fall):
+    """SELL 1D runs two books side by side, half the money each (scripts/bt_live_split.py, live-code replay Jul 2022-
+    Dec 2026 with Jev on the SELL news of every day: Rs15k -> Rs26.8k at 2x with the -6% month stop, worst fall 15.6%,
+    4 of 5 years up; neighbouring settings in scripts/bt_live_sensitivity.py all end Rs21.7k-29.2k):
     'rule' = this month's re-picked old rule (market order in the pre-open auction, Nifty-gap check),
     'learner' = the self-learning model's SELL LIMIT orders. A stock either book picks is tradable."""
     for r in rows:
