@@ -528,7 +528,8 @@ def today_decision(pb: dict, status: dict | None, now: datetime | None = None) -
     weekday = tradingdays.is_trading_day(t)
     if not weekday or hm >= (15, 30) or hm < (8, 0):
         when = pb.get("session") or "the next session"
-        msg = (f"{len(orders)} stocks lined up for {when} (provisional)" if orders
+        n_st = len({o["ticker"] for o in orders})
+        msg = (f"{len(orders)} orders in {n_st} stocks lined up for {when} (provisional)" if orders
                else f"Probably no trade for {when}: {why_none}")
         hol = tradingdays.holiday(t) if t.weekday() < 5 else None
         return {**out, "state": "closed", "headline": f"NSE holiday: {hol}" if hol else "Market closed",
