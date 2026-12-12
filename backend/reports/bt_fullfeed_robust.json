@@ -1,0 +1,818 @@
+{
+ "all stocks | news | alpha 30 | worse 0.0": {
+  "end_rs": 23978,
+  "max_dd_pct": 36.5,
+  "months_up": 0.5,
+  "median_month_pct": 0.25,
+  "worst_month_pct": -9.2,
+  "trades": 3154,
+  "win_rate": 0.525,
+  "fill_rate": 0.92,
+  "by_year_pct": {
+   "2022": -20.9,
+   "2023": -1.5,
+   "2024": 35.7,
+   "2025": 25.9,
+   "2026": 20.2
+  }
+ },
+ "all stocks | news | alpha 30 | worse 0.001": {
+  "end_rs": 10269,
+  "max_dd_pct": 55.1,
+  "months_up": 0.46,
+  "median_month_pct": -1.12,
+  "worst_month_pct": -8.2,
+  "trades": 2556,
+  "win_rate": 0.496,
+  "fill_rate": 0.92,
+  "by_year_pct": {
+   "2022": -29.4,
+   "2023": -22.4,
+   "2024": 13.3,
+   "2025": -0.8,
+   "2026": 11.3
+  }
+ },
+ "all stocks | news | alpha 300 | worse 0.0": {
+  "end_rs": 25390,
+  "max_dd_pct": 34.8,
+  "months_up": 0.56,
+  "median_month_pct": 1.12,
+  "worst_month_pct": -7.9,
+  "trades": 3109,
+  "win_rate": 0.531,
+  "fill_rate": 0.92,
+  "by_year_pct": {
+   "2022": -23.9,
+   "2023": 2.7,
+   "2024": 46.6,
+   "2025": 24.6,
+   "2026": 18.6
+  }
+ },
+ "all stocks | news | alpha 300 | worse 0.001": {
+  "end_rs": 10154,
+  "max_dd_pct": 51.9,
+  "months_up": 0.43,
+  "median_month_pct": -1.08,
+  "worst_month_pct": -8.3,
+  "trades": 2463,
+  "win_rate": 0.501,
+  "fill_rate": 0.92,
+  "by_year_pct": {
+   "2022": -27.8,
+   "2023": -23.9,
+   "2024": 18.6,
+   "2025": -2.2,
+   "2026": 6.4
+  }
+ },
+ "all stocks | news | alpha 3000 | worse 0.0": {
+  "end_rs": 25849,
+  "max_dd_pct": 31.2,
+  "months_up": 0.56,
+  "median_month_pct": 1.16,
+  "worst_month_pct": -8.3,
+  "trades": 3177,
+  "win_rate": 0.525,
+  "fill_rate": 0.91,
+  "by_year_pct": {
+   "2022": -14.7,
+   "2023": -18.0,
+   "2024": 53.2,
+   "2025": 33.0,
+   "2026": 20.8
+  }
+ },
+ "all stocks | news | alpha 3000 | worse 0.001": {
+  "end_rs": 8350,
+  "max_dd_pct": 59.4,
+  "months_up": 0.41,
+  "median_month_pct": -1.12,
+  "worst_month_pct": -9.7,
+  "trades": 2667,
+  "win_rate": 0.497,
+  "fill_rate": 0.91,
+  "by_year_pct": {
+   "2022": -32.3,
+   "2023": -36.2,
+   "2024": 24.9,
+   "2025": 8.2,
+   "2026": -4.7
+  }
+ },
+ "all stocks | news | alpha 30000 | worse 0.0": {
+  "end_rs": 19491,
+  "max_dd_pct": 49.1,
+  "months_up": 0.5,
+  "median_month_pct": 0.35,
+  "worst_month_pct": -10.8,
+  "trades": 2903,
+  "win_rate": 0.528,
+  "fill_rate": 0.88,
+  "by_year_pct": {
+   "2022": -4.9,
+   "2023": -33.2,
+   "2024": 16.4,
+   "2025": 60.7,
+   "2026": 9.3
+  }
+ },
+ "all stocks | news | alpha 30000 | worse 0.001": {
+  "end_rs": 9280,
+  "max_dd_pct": 57.6,
+  "months_up": 0.37,
+  "median_month_pct": -2.09,
+  "worst_month_pct": -9.4,
+  "trades": 2587,
+  "win_rate": 0.501,
+  "fill_rate": 0.88,
+  "by_year_pct": {
+   "2022": -17.5,
+   "2023": -38.8,
+   "2024": 10.6,
+   "2025": 20.7,
+   "2026": -8.1
+  }
+ },
+ "all stocks | news+tech | alpha 30 | worse 0.0": {
+  "end_rs": 16600,
+  "max_dd_pct": 39.0,
+  "months_up": 0.41,
+  "median_month_pct": -1.46,
+  "worst_month_pct": -14.0,
+  "trades": 3155,
+  "win_rate": 0.528,
+  "fill_rate": 0.96,
+  "by_year_pct": {
+   "2022": -15.0,
+   "2023": 0.7,
+   "2024": 53.1,
+   "2025": -3.1,
+   "2026": -12.8
+  }
+ },
+ "all stocks | news+tech | alpha 30 | worse 0.001": {
+  "end_rs": 6920,
+  "max_dd_pct": 58.3,
+  "months_up": 0.3,
+  "median_month_pct": -4.1,
+  "worst_month_pct": -9.7,
+  "trades": 2626,
+  "win_rate": 0.506,
+  "fill_rate": 0.96,
+  "by_year_pct": {
+   "2022": -24.6,
+   "2023": -14.9,
+   "2024": 7.2,
+   "2025": -15.4,
+   "2026": -20.6
+  }
+ },
+ "all stocks | news+tech | alpha 300 | worse 0.0": {
+  "end_rs": 17103,
+  "max_dd_pct": 38.6,
+  "months_up": 0.41,
+  "median_month_pct": -1.63,
+  "worst_month_pct": -13.0,
+  "trades": 3147,
+  "win_rate": 0.527,
+  "fill_rate": 0.96,
+  "by_year_pct": {
+   "2022": -18.8,
+   "2023": -3.8,
+   "2024": 71.0,
+   "2025": 0.4,
+   "2026": -14.9
+  }
+ },
+ "all stocks | news+tech | alpha 300 | worse 0.001": {
+  "end_rs": 8108,
+  "max_dd_pct": 51.5,
+  "months_up": 0.31,
+  "median_month_pct": -3.57,
+  "worst_month_pct": -9.7,
+  "trades": 2696,
+  "win_rate": 0.504,
+  "fill_rate": 0.96,
+  "by_year_pct": {
+   "2022": -25.4,
+   "2023": -17.4,
+   "2024": 20.7,
+   "2025": -16.7,
+   "2026": -12.7
+  }
+ },
+ "all stocks | news+tech | alpha 3000 | worse 0.0": {
+  "end_rs": 18464,
+  "max_dd_pct": 34.3,
+  "months_up": 0.46,
+  "median_month_pct": -0.57,
+  "worst_month_pct": -8.1,
+  "trades": 3281,
+  "win_rate": 0.53,
+  "fill_rate": 0.96,
+  "by_year_pct": {
+   "2022": -15.4,
+   "2023": -6.2,
+   "2024": 67.2,
+   "2025": -5.3,
+   "2026": -2.1
+  }
+ },
+ "all stocks | news+tech | alpha 3000 | worse 0.001": {
+  "end_rs": 6274,
+  "max_dd_pct": 60.6,
+  "months_up": 0.35,
+  "median_month_pct": -3.58,
+  "worst_month_pct": -8.7,
+  "trades": 2600,
+  "win_rate": 0.508,
+  "fill_rate": 0.96,
+  "by_year_pct": {
+   "2022": -23.0,
+   "2023": -30.8,
+   "2024": 9.9,
+   "2025": -22.3,
+   "2026": -8.0
+  }
+ },
+ "all stocks | news+tech | alpha 30000 | worse 0.0": {
+  "end_rs": 21733,
+  "max_dd_pct": 35.3,
+  "months_up": 0.5,
+  "median_month_pct": 0.44,
+  "worst_month_pct": -9.1,
+  "trades": 3016,
+  "win_rate": 0.541,
+  "fill_rate": 0.93,
+  "by_year_pct": {
+   "2022": -19.2,
+   "2023": -8.3,
+   "2024": 41.7,
+   "2025": 31.2,
+   "2026": 5.2
+  }
+ },
+ "all stocks | news+tech | alpha 30000 | worse 0.001": {
+  "end_rs": 8177,
+  "max_dd_pct": 51.4,
+  "months_up": 0.39,
+  "median_month_pct": -2.82,
+  "worst_month_pct": -9.6,
+  "trades": 2653,
+  "win_rate": 0.516,
+  "fill_rate": 0.93,
+  "by_year_pct": {
+   "2022": -31.0,
+   "2023": -27.7,
+   "2024": 4.6,
+   "2025": 15.1,
+   "2026": -9.2
+  }
+ },
+ "all stocks | full feed | alpha 30 | worse 0.0": {
+  "end_rs": 12995,
+  "max_dd_pct": 39.0,
+  "months_up": 0.41,
+  "median_month_pct": -1.17,
+  "worst_month_pct": -9.9,
+  "trades": 2705,
+  "win_rate": 0.498,
+  "fill_rate": 0.97,
+  "by_year_pct": {
+   "2022": -21.3,
+   "2023": -1.0,
+   "2024": -0.8,
+   "2025": 33.4,
+   "2026": -15.9
+  }
+ },
+ "all stocks | full feed | alpha 30 | worse 0.001": {
+  "end_rs": 5290,
+  "max_dd_pct": 67.7,
+  "months_up": 0.31,
+  "median_month_pct": -3.3,
+  "worst_month_pct": -11.1,
+  "trades": 2245,
+  "win_rate": 0.47,
+  "fill_rate": 0.97,
+  "by_year_pct": {
+   "2022": -22.0,
+   "2023": -19.1,
+   "2024": -25.1,
+   "2025": 2.0,
+   "2026": -26.8
+  }
+ },
+ "all stocks | full feed | alpha 300 | worse 0.0": {
+  "end_rs": 13495,
+  "max_dd_pct": 42.6,
+  "months_up": 0.41,
+  "median_month_pct": -1.72,
+  "worst_month_pct": -9.9,
+  "trades": 2817,
+  "win_rate": 0.501,
+  "fill_rate": 0.97,
+  "by_year_pct": {
+   "2022": -25.0,
+   "2023": -3.2,
+   "2024": 11.2,
+   "2025": 33.1,
+   "2026": -16.2
+  }
+ },
+ "all stocks | full feed | alpha 300 | worse 0.001": {
+  "end_rs": 5229,
+  "max_dd_pct": 67.8,
+  "months_up": 0.35,
+  "median_month_pct": -3.99,
+  "worst_month_pct": -10.5,
+  "trades": 2268,
+  "win_rate": 0.463,
+  "fill_rate": 0.97,
+  "by_year_pct": {
+   "2022": -24.4,
+   "2023": -6.8,
+   "2024": -23.1,
+   "2025": -5.0,
+   "2026": -32.4
+  }
+ },
+ "all stocks | full feed | alpha 3000 | worse 0.0": {
+  "end_rs": 13322,
+  "max_dd_pct": 31.5,
+  "months_up": 0.44,
+  "median_month_pct": -0.56,
+  "worst_month_pct": -10.1,
+  "trades": 2662,
+  "win_rate": 0.5,
+  "fill_rate": 0.96,
+  "by_year_pct": {
+   "2022": -19.4,
+   "2023": 14.5,
+   "2024": 3.9,
+   "2025": 9.7,
+   "2026": -15.5
+  }
+ },
+ "all stocks | full feed | alpha 3000 | worse 0.001": {
+  "end_rs": 7867,
+  "max_dd_pct": 51.9,
+  "months_up": 0.39,
+  "median_month_pct": -1.0,
+  "worst_month_pct": -9.6,
+  "trades": 2413,
+  "win_rate": 0.48,
+  "fill_rate": 0.96,
+  "by_year_pct": {
+   "2022": -18.8,
+   "2023": -0.3,
+   "2024": -12.4,
+   "2025": 4.2,
+   "2026": -29.1
+  }
+ },
+ "all stocks | full feed | alpha 30000 | worse 0.0": {
+  "end_rs": 21775,
+  "max_dd_pct": 29.3,
+  "months_up": 0.54,
+  "median_month_pct": 0.49,
+  "worst_month_pct": -11.3,
+  "trades": 2787,
+  "win_rate": 0.523,
+  "fill_rate": 0.91,
+  "by_year_pct": {
+   "2022": -5.3,
+   "2023": 13.3,
+   "2024": 29.7,
+   "2025": 3.1,
+   "2026": 1.2
+  }
+ },
+ "all stocks | full feed | alpha 30000 | worse 0.001": {
+  "end_rs": 6806,
+  "max_dd_pct": 58.0,
+  "months_up": 0.35,
+  "median_month_pct": -2.2,
+  "worst_month_pct": -10.1,
+  "trades": 2340,
+  "win_rate": 0.489,
+  "fill_rate": 0.91,
+  "by_year_pct": {
+   "2022": -13.0,
+   "2023": -14.7,
+   "2024": 2.8,
+   "2025": -26.0,
+   "2026": -19.5
+  }
+ },
+ "news stocks only | news | alpha 30 | worse 0.0": {
+  "end_rs": 24243,
+  "max_dd_pct": 40.2,
+  "months_up": 0.52,
+  "median_month_pct": 0.92,
+  "worst_month_pct": -9.1,
+  "trades": 3100,
+  "win_rate": 0.527,
+  "fill_rate": 0.92,
+  "by_year_pct": {
+   "2022": -23.5,
+   "2023": -6.8,
+   "2024": 35.6,
+   "2025": 33.4,
+   "2026": 25.4
+  }
+ },
+ "news stocks only | news | alpha 30 | worse 0.001": {
+  "end_rs": 10457,
+  "max_dd_pct": 60.2,
+  "months_up": 0.48,
+  "median_month_pct": -0.36,
+  "worst_month_pct": -8.2,
+  "trades": 2543,
+  "win_rate": 0.499,
+  "fill_rate": 0.92,
+  "by_year_pct": {
+   "2022": -30.5,
+   "2023": -30.9,
+   "2024": 24.1,
+   "2025": 5.1,
+   "2026": 11.3
+  }
+ },
+ "news stocks only | news | alpha 300 | worse 0.0": {
+  "end_rs": 27417,
+  "max_dd_pct": 35.0,
+  "months_up": 0.54,
+  "median_month_pct": 1.68,
+  "worst_month_pct": -7.9,
+  "trades": 3179,
+  "win_rate": 0.53,
+  "fill_rate": 0.92,
+  "by_year_pct": {
+   "2022": -21.4,
+   "2023": -0.2,
+   "2024": 53.8,
+   "2025": 31.7,
+   "2026": 15.1
+  }
+ },
+ "news stocks only | news | alpha 300 | worse 0.001": {
+  "end_rs": 11717,
+  "max_dd_pct": 50.9,
+  "months_up": 0.43,
+  "median_month_pct": -0.7,
+  "worst_month_pct": -8.9,
+  "trades": 2633,
+  "win_rate": 0.504,
+  "fill_rate": 0.92,
+  "by_year_pct": {
+   "2022": -23.3,
+   "2023": -26.8,
+   "2024": 32.1,
+   "2025": -0.2,
+   "2026": 5.5
+  }
+ },
+ "news stocks only | news | alpha 3000 | worse 0.0": {
+  "end_rs": 26440,
+  "max_dd_pct": 32.9,
+  "months_up": 0.5,
+  "median_month_pct": 0.2,
+  "worst_month_pct": -10.9,
+  "trades": 3239,
+  "win_rate": 0.529,
+  "fill_rate": 0.91,
+  "by_year_pct": {
+   "2022": -12.9,
+   "2023": -13.6,
+   "2024": 32.6,
+   "2025": 44.4,
+   "2026": 22.2
+  }
+ },
+ "news stocks only | news | alpha 3000 | worse 0.001": {
+  "end_rs": 7801,
+  "max_dd_pct": 63.0,
+  "months_up": 0.37,
+  "median_month_pct": -1.85,
+  "worst_month_pct": -11.0,
+  "trades": 2492,
+  "win_rate": 0.496,
+  "fill_rate": 0.91,
+  "by_year_pct": {
+   "2022": -27.6,
+   "2023": -38.7,
+   "2024": 6.8,
+   "2025": 11.9,
+   "2026": -1.9
+  }
+ },
+ "news stocks only | news | alpha 30000 | worse 0.0": {
+  "end_rs": 21243,
+  "max_dd_pct": 46.5,
+  "months_up": 0.52,
+  "median_month_pct": 0.19,
+  "worst_month_pct": -10.4,
+  "trades": 2926,
+  "win_rate": 0.527,
+  "fill_rate": 0.88,
+  "by_year_pct": {
+   "2022": 2.9,
+   "2023": -32.8,
+   "2024": 32.0,
+   "2025": 46.0,
+   "2026": 6.3
+  }
+ },
+ "news stocks only | news | alpha 30000 | worse 0.001": {
+  "end_rs": 10624,
+  "max_dd_pct": 54.6,
+  "months_up": 0.43,
+  "median_month_pct": -1.37,
+  "worst_month_pct": -11.7,
+  "trades": 2651,
+  "win_rate": 0.505,
+  "fill_rate": 0.88,
+  "by_year_pct": {
+   "2022": -12.9,
+   "2023": -36.7,
+   "2024": 15.3,
+   "2025": 14.9,
+   "2026": -3.0
+  }
+ },
+ "news stocks only | news+tech | alpha 30 | worse 0.0": {
+  "end_rs": 16107,
+  "max_dd_pct": 51.6,
+  "months_up": 0.43,
+  "median_month_pct": -0.69,
+  "worst_month_pct": -11.7,
+  "trades": 2939,
+  "win_rate": 0.521,
+  "fill_rate": 0.96,
+  "by_year_pct": {
+   "2022": -25.2,
+   "2023": -13.7,
+   "2024": 51.3,
+   "2025": 12.4,
+   "2026": -2.2
+  }
+ },
+ "news stocks only | news+tech | alpha 30 | worse 0.001": {
+  "end_rs": 8396,
+  "max_dd_pct": 54.6,
+  "months_up": 0.39,
+  "median_month_pct": -3.7,
+  "worst_month_pct": -9.4,
+  "trades": 2586,
+  "win_rate": 0.499,
+  "fill_rate": 0.96,
+  "by_year_pct": {
+   "2022": -25.0,
+   "2023": -29.6,
+   "2024": 16.3,
+   "2025": -1.1,
+   "2026": -7.8
+  }
+ },
+ "news stocks only | news+tech | alpha 300 | worse 0.0": {
+  "end_rs": 15492,
+  "max_dd_pct": 54.1,
+  "months_up": 0.46,
+  "median_month_pct": -0.27,
+  "worst_month_pct": -11.3,
+  "trades": 2987,
+  "win_rate": 0.528,
+  "fill_rate": 0.96,
+  "by_year_pct": {
+   "2022": -28.5,
+   "2023": -15.9,
+   "2024": 57.5,
+   "2025": 15.0,
+   "2026": -5.1
+  }
+ },
+ "news stocks only | news+tech | alpha 300 | worse 0.001": {
+  "end_rs": 6955,
+  "max_dd_pct": 62.2,
+  "months_up": 0.33,
+  "median_month_pct": -3.39,
+  "worst_month_pct": -12.3,
+  "trades": 2548,
+  "win_rate": 0.503,
+  "fill_rate": 0.96,
+  "by_year_pct": {
+   "2022": -25.4,
+   "2023": -40.9,
+   "2024": 19.5,
+   "2025": -4.6,
+   "2026": -7.8
+  }
+ },
+ "news stocks only | news+tech | alpha 3000 | worse 0.0": {
+  "end_rs": 23002,
+  "max_dd_pct": 35.5,
+  "months_up": 0.46,
+  "median_month_pct": -0.69,
+  "worst_month_pct": -8.9,
+  "trades": 3201,
+  "win_rate": 0.536,
+  "fill_rate": 0.95,
+  "by_year_pct": {
+   "2022": -16.2,
+   "2023": -0.9,
+   "2024": 19.9,
+   "2025": 36.1,
+   "2026": 13.3
+  }
+ },
+ "news stocks only | news+tech | alpha 3000 | worse 0.001": {
+  "end_rs": 8993,
+  "max_dd_pct": 50.5,
+  "months_up": 0.37,
+  "median_month_pct": -3.36,
+  "worst_month_pct": -9.3,
+  "trades": 2814,
+  "win_rate": 0.511,
+  "fill_rate": 0.95,
+  "by_year_pct": {
+   "2022": -20.8,
+   "2023": -19.7,
+   "2024": -11.7,
+   "2025": 7.9,
+   "2026": -1.1
+  }
+ },
+ "news stocks only | news+tech | alpha 30000 | worse 0.0": {
+  "end_rs": 25845,
+  "max_dd_pct": 38.1,
+  "months_up": 0.52,
+  "median_month_pct": 1.59,
+  "worst_month_pct": -9.9,
+  "trades": 3106,
+  "win_rate": 0.546,
+  "fill_rate": 0.91,
+  "by_year_pct": {
+   "2022": -9.3,
+   "2023": -14.1,
+   "2024": 23.2,
+   "2025": 71.7,
+   "2026": 4.5
+  }
+ },
+ "news stocks only | news+tech | alpha 30000 | worse 0.001": {
+  "end_rs": 10040,
+  "max_dd_pct": 51.2,
+  "months_up": 0.41,
+  "median_month_pct": -1.2,
+  "worst_month_pct": -9.9,
+  "trades": 2703,
+  "win_rate": 0.521,
+  "fill_rate": 0.91,
+  "by_year_pct": {
+   "2022": -15.6,
+   "2023": -29.1,
+   "2024": -15.7,
+   "2025": 42.5,
+   "2026": -6.9
+  }
+ },
+ "news stocks only | full feed | alpha 30 | worse 0.0": {
+  "end_rs": 7200,
+  "max_dd_pct": 55.6,
+  "months_up": 0.35,
+  "median_month_pct": -3.83,
+  "worst_month_pct": -11.1,
+  "trades": 2763,
+  "win_rate": 0.488,
+  "fill_rate": 0.97,
+  "by_year_pct": {
+   "2022": -26.3,
+   "2023": 10.0,
+   "2024": -13.0,
+   "2025": -19.1,
+   "2026": -15.8
+  }
+ },
+ "news stocks only | full feed | alpha 30 | worse 0.001": {
+  "end_rs": 3444,
+  "max_dd_pct": 77.5,
+  "months_up": 0.31,
+  "median_month_pct": -4.27,
+  "worst_month_pct": -10.0,
+  "trades": 2184,
+  "win_rate": 0.446,
+  "fill_rate": 0.97,
+  "by_year_pct": {
+   "2022": -28.7,
+   "2023": -10.0,
+   "2024": -20.4,
+   "2025": -30.3,
+   "2026": -35.5
+  }
+ },
+ "news stocks only | full feed | alpha 300 | worse 0.0": {
+  "end_rs": 8347,
+  "max_dd_pct": 49.6,
+  "months_up": 0.33,
+  "median_month_pct": -2.8,
+  "worst_month_pct": -10.7,
+  "trades": 2688,
+  "win_rate": 0.49,
+  "fill_rate": 0.97,
+  "by_year_pct": {
+   "2022": -22.6,
+   "2023": 7.9,
+   "2024": -5.6,
+   "2025": -15.9,
+   "2026": -16.1
+  }
+ },
+ "news stocks only | full feed | alpha 300 | worse 0.001": {
+  "end_rs": 4088,
+  "max_dd_pct": 73.8,
+  "months_up": 0.3,
+  "median_month_pct": -3.93,
+  "worst_month_pct": -10.3,
+  "trades": 2216,
+  "win_rate": 0.452,
+  "fill_rate": 0.97,
+  "by_year_pct": {
+   "2022": -13.2,
+   "2023": -17.8,
+   "2024": -17.5,
+   "2025": -32.2,
+   "2026": -31.8
+  }
+ },
+ "news stocks only | full feed | alpha 3000 | worse 0.0": {
+  "end_rs": 10837,
+  "max_dd_pct": 39.5,
+  "months_up": 0.43,
+  "median_month_pct": -1.2,
+  "worst_month_pct": -10.6,
+  "trades": 2780,
+  "win_rate": 0.491,
+  "fill_rate": 0.97,
+  "by_year_pct": {
+   "2022": -22.5,
+   "2023": 14.8,
+   "2024": 9.6,
+   "2025": -0.4,
+   "2026": -25.6
+  }
+ },
+ "news stocks only | full feed | alpha 3000 | worse 0.001": {
+  "end_rs": 4399,
+  "max_dd_pct": 71.6,
+  "months_up": 0.28,
+  "median_month_pct": -2.36,
+  "worst_month_pct": -11.5,
+  "trades": 2132,
+  "win_rate": 0.459,
+  "fill_rate": 0.97,
+  "by_year_pct": {
+   "2022": -19.9,
+   "2023": -28.6,
+   "2024": -3.6,
+   "2025": -28.2,
+   "2026": -25.8
+  }
+ },
+ "news stocks only | full feed | alpha 30000 | worse 0.0": {
+  "end_rs": 17578,
+  "max_dd_pct": 39.4,
+  "months_up": 0.5,
+  "median_month_pct": 0.81,
+  "worst_month_pct": -9.5,
+  "trades": 2963,
+  "win_rate": 0.518,
+  "fill_rate": 0.92,
+  "by_year_pct": {
+   "2022": 12.3,
+   "2023": -19.2,
+   "2024": 35.7,
+   "2025": 15.4,
+   "2026": -17.5
+  }
+ },
+ "news stocks only | full feed | alpha 30000 | worse 0.001": {
+  "end_rs": 8075,
+  "max_dd_pct": 53.3,
+  "months_up": 0.37,
+  "median_month_pct": -1.5,
+  "worst_month_pct": -14.1,
+  "trades": 2630,
+  "win_rate": 0.495,
+  "fill_rate": 0.92,
+  "by_year_pct": {
+   "2022": -3.1,
+   "2023": -36.8,
+   "2024": 14.0,
+   "2025": 7.4,
+   "2026": -28.2
+  }
+ }
+}
