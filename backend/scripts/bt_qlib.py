@@ -188,6 +188,7 @@ def qlib_book(data, span, sides):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", type=int, choices=(1, 2), required=True)
+    ap.add_argument("--all", action="store_true", help="stage 2: run every use (to decide on a paper-only tracker)")
     a = ap.parse_args()
     data, feats = build()
     print(f"{len(data)} stock-days, {data['_t'].nunique()} stocks, {len(feats)} Alpha158 factors", flush=True)
@@ -235,7 +236,7 @@ def main():
     for k, span in spans.items():
         bk = uses(span)
         for name, books in bk.items():
-            if a.stage == 2 and name not in passed and not name.startswith("LIVE"):
+            if a.stage == 2 and not a.all and name not in passed and not name.startswith("LIVE"):
                 continue
             for w in (0.0, 0.001):
                 r = FF.sim(books, first=span[0], last=span[1], worse=w)

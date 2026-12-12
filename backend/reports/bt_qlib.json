@@ -346,5 +346,185 @@
    "RSQR60": 45.9,
    "VMA5": 42.7
   }
+ },
+ "stage2": {
+  "ic": {
+   "2025-26": {
+    "ic": 0.0384,
+    "rank_ic": 0.0484,
+    "icir": 0.321,
+    "days": 480
+   }
+  },
+  "runs": {
+   "2025-26 | LIVE (split + downtrend half) | worse 0.0": {
+    "end_rs": 23477,
+    "max_dd_pct": 7.4,
+    "months_up": 0.58,
+    "median_month_pct": 2.24,
+    "worst_month_pct": -6.6,
+    "trades": 1261,
+    "win_rate": 0.531,
+    "fill_rate": 0.79,
+    "by_year_pct": {
+     "2025": 22.9,
+     "2026": 27.3
+    }
+   },
+   "2025-26 | LIVE (split + downtrend half) | worse 0.001": {
+    "end_rs": 18946,
+    "max_dd_pct": 8.6,
+    "months_up": 0.58,
+    "median_month_pct": 0.87,
+    "worst_month_pct": -7.1,
+    "trades": 1133,
+    "win_rate": 0.502,
+    "fill_rate": 0.79,
+    "by_year_pct": {
+     "2025": 12.4,
+     "2026": 12.3
+    }
+   },
+   "2025-26 | U1 qlib alone long 5 + short 5 | worse 0.0": {
+    "end_rs": 10489,
+    "max_dd_pct": 35.1,
+    "months_up": 0.29,
+    "median_month_pct": -0.88,
+    "worst_month_pct": -9.1,
+    "trades": 2679,
+    "win_rate": 0.485,
+    "fill_rate": 1.0,
+    "by_year_pct": {
+     "2025": -17.1,
+     "2026": -15.6
+    }
+   },
+   "2025-26 | U1 qlib alone long 5 + short 5 | worse 0.001": {
+    "end_rs": 8677,
+    "max_dd_pct": 44.1,
+    "months_up": 0.21,
+    "median_month_pct": -2.47,
+    "worst_month_pct": -8.0,
+    "trades": 2257,
+    "win_rate": 0.462,
+    "fill_rate": 1.0,
+    "by_year_pct": {
+     "2025": -25.6,
+     "2026": -22.2
+    }
+   },
+   "2025-26 | U2 qlib alone short 5 | worse 0.0": {
+    "end_rs": 18414,
+    "max_dd_pct": 29.0,
+    "months_up": 0.5,
+    "median_month_pct": 2.49,
+    "worst_month_pct": -13.4,
+    "trades": 1575,
+    "win_rate": 0.531,
+    "fill_rate": 1.0,
+    "by_year_pct": {
+     "2025": 3.8,
+     "2026": 18.3
+    }
+   },
+   "2025-26 | U2 qlib alone short 5 | worse 0.001": {
+    "end_rs": 10676,
+    "max_dd_pct": 48.0,
+    "months_up": 0.42,
+    "median_month_pct": -1.39,
+    "worst_month_pct": -14.1,
+    "trades": 1407,
+    "win_rate": 0.517,
+    "fill_rate": 1.0,
+    "by_year_pct": {
+     "2025": -27.3,
+     "2026": -2.1
+    }
+   },
+   "2025-26 | U3 live, half size if qlib top 30% | worse 0.0": {
+    "end_rs": 21812,
+    "max_dd_pct": 8.3,
+    "months_up": 0.67,
+    "median_month_pct": 1.87,
+    "worst_month_pct": -7.6,
+    "trades": 1214,
+    "win_rate": 0.53,
+    "fill_rate": 0.79,
+    "by_year_pct": {
+     "2025": 19.1,
+     "2026": 22.0
+    }
+   },
+   "2025-26 | U3 live, half size if qlib top 30% | worse 0.001": {
+    "end_rs": 17984,
+    "max_dd_pct": 9.6,
+    "months_up": 0.58,
+    "median_month_pct": 0.73,
+    "worst_month_pct": -8.2,
+    "trades": 1099,
+    "win_rate": 0.5,
+    "fill_rate": 0.79,
+    "by_year_pct": {
+     "2025": 9.2,
+     "2026": 9.8
+    }
+   },
+   "2025-26 | U4 live, skip if qlib top 30% | worse 0.0": {
+    "end_rs": 21302,
+    "max_dd_pct": 8.1,
+    "months_up": 0.67,
+    "median_month_pct": 1.56,
+    "worst_month_pct": -6.5,
+    "trades": 962,
+    "win_rate": 0.546,
+    "fill_rate": 0.79,
+    "by_year_pct": {
+     "2025": 17.9,
+     "2026": 20.5
+    }
+   },
+   "2025-26 | U4 live, skip if qlib top 30% | worse 0.001": {
+    "end_rs": 17824,
+    "max_dd_pct": 9.8,
+    "months_up": 0.58,
+    "median_month_pct": 0.86,
+    "worst_month_pct": -6.9,
+    "trades": 869,
+    "win_rate": 0.52,
+    "fill_rate": 0.79,
+    "by_year_pct": {
+     "2025": 8.1,
+     "2026": 9.9
+    }
+   },
+   "2025-26 | U5 live + qlib short 5 (thirds) | worse 0.0": {
+    "end_rs": 21476,
+    "max_dd_pct": 19.2,
+    "months_up": 0.62,
+    "median_month_pct": 3.28,
+    "worst_month_pct": -9.1,
+    "trades": 2540,
+    "win_rate": 0.535,
+    "fill_rate": 0.89,
+    "by_year_pct": {
+     "2025": 9.5,
+     "2026": 30.7
+    }
+   },
+   "2025-26 | U5 live + qlib short 5 (thirds) | worse 0.001": {
+    "end_rs": 16157,
+    "max_dd_pct": 16.7,
+    "months_up": 0.58,
+    "median_month_pct": 1.21,
+    "worst_month_pct": -8.2,
+    "trades": 2327,
+    "win_rate": 0.512,
+    "fill_rate": 0.89,
+    "by_year_pct": {
+     "2025": -2.7,
+     "2026": 10.7
+    }
+   }
+  }
  }
 }
