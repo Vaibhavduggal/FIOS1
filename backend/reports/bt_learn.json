@@ -1,0 +1,258 @@
+{
+ "design": "fixed before any result was seen (12 Dec 2026):\n  data      jevsoft candidates (SELL / STRONG SELL 1D calls) 2022-01 .. 2025-11 (cache/bt2022) and\n            2025-12 .. 2026-12 (cache), after-cost short return -r_oc - COST as the target (clipped +-5%)\n  features  day: VIX percentile, Nifty gap, Nifty 5d and 20d trend\n            stock: |net|, news velocity, Jev materiality (+ missing flag), daily sigma, move already made\n            (pre_sig), lead age, number of events, publishers, lead intensity, sector and driver dummies\n  models    R ridge (alpha 30) and G small gradient boosting (depth 3, 200 trees, leaf >= 200)\n  trading   each day: candidates the model expects to make money after costs, best first, at most 5;\n            a day with none is skipped (the model also learns WHEN not to trade)\n  rails     \"+rails\": also the frozen safety filters (VIX pct <= 0.66, Nifty gap <= +0.3%, |net| >= 0.3)\n  warm-up   first trading month 2023-01 (trained on all of 2022)\n  scored    2023, 2024-25, Dec 2025 - Dec 2026 separately, vs the frozen rule on the same days;\n            rupees as a real trader (sim_real_year.run: Rs15k, 3x, whole shares, charges, stops, 15:15 exit,\n            kill switch), plus fills 0.1% worse",
+ "results": {
+  "2023": {
+   "F0_frozen": {
+    "avg_day_pct": -0.021,
+    "t": -0.37,
+    "traded_days": 162,
+    "win_days": 0.5,
+    "trades": 721,
+    "end_rs": 16108,
+    "max_dd_pct": 31.8,
+    "worse_fills_end_rs": 12587,
+    "nifty_pct": 19.9
+   },
+   "R": {
+    "avg_day_pct": 0.113,
+    "t": 1.44,
+    "traded_days": 190,
+    "win_days": 0.521,
+    "trades": 647,
+    "end_rs": 22352,
+    "max_dd_pct": 30.5,
+    "worse_fills_end_rs": 14733,
+    "nifty_pct": 19.9
+   },
+   "R+rails": {
+    "avg_day_pct": 0.053,
+    "t": 0.83,
+    "traded_days": 134,
+    "win_days": 0.522,
+    "trades": 470,
+    "end_rs": 16552,
+    "max_dd_pct": 26.1,
+    "worse_fills_end_rs": 12593,
+    "nifty_pct": 19.9
+   },
+   "G": {
+    "avg_day_pct": -0.016,
+    "t": -0.21,
+    "traded_days": 195,
+    "win_days": 0.477,
+    "trades": 704,
+    "end_rs": 8916,
+    "max_dd_pct": 63.5,
+    "worse_fills_end_rs": 8375,
+    "nifty_pct": 19.9
+   },
+   "G+rails": {
+    "avg_day_pct": -0.038,
+    "t": -0.65,
+    "traded_days": 135,
+    "win_days": 0.467,
+    "trades": 486,
+    "end_rs": 9531,
+    "max_dd_pct": 57.3,
+    "worse_fills_end_rs": 7924,
+    "nifty_pct": 19.9
+   }
+  },
+  "2024-25": {
+   "F0_frozen": {
+    "avg_day_pct": 0.026,
+    "t": 0.64,
+    "traded_days": 191,
+    "win_days": 0.497,
+    "trades": 795,
+    "end_rs": 14317,
+    "max_dd_pct": 35.4,
+    "worse_fills_end_rs": 9595,
+    "nifty_pct": 20.6
+   },
+   "R": {
+    "avg_day_pct": 0.112,
+    "t": 1.44,
+    "traded_days": 409,
+    "win_days": 0.526,
+    "trades": 1435,
+    "end_rs": 37221,
+    "max_dd_pct": 48.9,
+    "worse_fills_end_rs": 10492,
+    "nifty_pct": 20.6
+   },
+   "R+rails": {
+    "avg_day_pct": 0.003,
+    "t": 0.07,
+    "traded_days": 176,
+    "win_days": 0.483,
+    "trades": 571,
+    "end_rs": 11700,
+    "max_dd_pct": 42.9,
+    "worse_fills_end_rs": 7306,
+    "nifty_pct": 20.6
+   },
+   "G": {
+    "avg_day_pct": 0.075,
+    "t": 0.96,
+    "traded_days": 395,
+    "win_days": 0.519,
+    "trades": 1422,
+    "end_rs": 18424,
+    "max_dd_pct": 55.1,
+    "worse_fills_end_rs": 6631,
+    "nifty_pct": 20.6
+   },
+   "G+rails": {
+    "avg_day_pct": -0.005,
+    "t": -0.12,
+    "traded_days": 167,
+    "win_days": 0.491,
+    "trades": 591,
+    "end_rs": 11345,
+    "max_dd_pct": 46.8,
+    "worse_fills_end_rs": 9564,
+    "nifty_pct": 20.6
+   }
+  },
+  "2026": {
+   "F0_frozen": {
+    "avg_day_pct": 0.162,
+    "t": 3.61,
+    "traded_days": 108,
+    "win_days": 0.63,
+    "trades": 468,
+    "end_rs": 33421,
+    "max_dd_pct": 6.8,
+    "worse_fills_end_rs": 25539,
+    "nifty_pct": -0.2
+   },
+   "R": {
+    "avg_day_pct": 0.113,
+    "t": 1.43,
+    "traded_days": 211,
+    "win_days": 0.536,
+    "trades": 727,
+    "end_rs": 23025,
+    "max_dd_pct": 35.4,
+    "worse_fills_end_rs": 15141,
+    "nifty_pct": -0.2
+   },
+   "R+rails": {
+    "avg_day_pct": 0.124,
+    "t": 2.74,
+    "traded_days": 90,
+    "win_days": 0.589,
+    "trades": 311,
+    "end_rs": 28394,
+    "max_dd_pct": 16.2,
+    "worse_fills_end_rs": 22526,
+    "nifty_pct": -0.2
+   },
+   "G": {
+    "avg_day_pct": 0.122,
+    "t": 1.61,
+    "traded_days": 185,
+    "win_days": 0.546,
+    "trades": 633,
+    "end_rs": 23144,
+    "max_dd_pct": 30.5,
+    "worse_fills_end_rs": 13517,
+    "nifty_pct": -0.2
+   },
+   "G+rails": {
+    "avg_day_pct": 0.158,
+    "t": 3.01,
+    "traded_days": 90,
+    "win_days": 0.656,
+    "trades": 324,
+    "end_rs": 35779,
+    "max_dd_pct": 16.5,
+    "worse_fills_end_rs": 28442,
+    "nifty_pct": -0.2
+   }
+  }
+ },
+ "ridge_all_data_bp_per_sd": [
+  [
+   "pre_sig",
+   -12.29
+  ],
+  [
+   "sigma",
+   9.79
+  ],
+  [
+   "lead_age_h",
+   -6.87
+  ],
+  [
+   "nifty_tr5",
+   -6.38
+  ],
+  [
+   "driver:middle_east",
+   6.07
+  ],
+  [
+   "lead_int",
+   4.23
+  ],
+  [
+   "driver:crude_oil",
+   3.83
+  ],
+  [
+   "driver:china_stimulus",
+   3.64
+  ],
+  [
+   "driver:rbi_rates",
+   -3.5
+  ],
+  [
+   "sector:Healthcare",
+   3.34
+  ],
+  [
+   "velocity",
+   -3.21
+  ],
+  [
+   "sector:Real Estate",
+   3.16
+  ],
+  [
+   "nifty_gap",
+   -3.14
+  ],
+  [
+   "log_publishers",
+   -3.05
+  ],
+  [
+   "nifty_tr20",
+   -2.92
+  ],
+  [
+   "abs_net",
+   2.88
+  ],
+  [
+   "sector:Metals",
+   -2.65
+  ],
+  [
+   "sector:IT",
+   2.46
+  ],
+  [
+   "jev_moves",
+   -2.37
+  ],
+  [
+   "driver:pandemic",
+   -1.94
+  ]
+ ]
+}
