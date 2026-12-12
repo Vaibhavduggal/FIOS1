@@ -48,3 +48,4 @@ backend/reports/bt_rows.csv
 backend/reports/*.log
 backend/reports/bt_rows_val_*.csv
 backend/reports/bt_rows_20*_*.csv
+backend/reports/bt_rows_2022.csv

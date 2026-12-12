@@ -1,0 +1,114 @@
+{
+ "2022-01-01:2023-12-31": {
+  "F0_frozen": {
+   "avg_day_pct": 0.012,
+   "t": 0.27,
+   "traded_days": 261,
+   "end_rs": 13487,
+   "max_dd_pct": 29.1,
+   "worse_fills_end_rs": 11140,
+   "trades": 885
+  },
+  "L_learner": {
+   "avg_day_pct": -0.017,
+   "t": -0.4,
+   "traded_days": 260,
+   "end_rs": 14512,
+   "max_dd_pct": 37.8,
+   "worse_fills_end_rs": 9773,
+   "trades": 775
+  },
+  "A_gapdown": {
+   "avg_day_pct": 0.031,
+   "t": 0.78,
+   "traded_days": 228,
+   "end_rs": 17134,
+   "max_dd_pct": 29.9,
+   "worse_fills_end_rs": 15334,
+   "trades": 781
+  },
+  "B_hot": {
+   "avg_day_pct": 0.045,
+   "t": 1.12,
+   "traded_days": 209,
+   "end_rs": 22306,
+   "max_dd_pct": 26.4,
+   "worse_fills_end_rs": 20130,
+   "trades": 716
+  },
+  "C_late": {
+   "avg_day_pct": 0.034,
+   "t": 0.76,
+   "traded_days": 261,
+   "end_rs": 23201,
+   "max_dd_pct": 27.4,
+   "worse_fills_end_rs": 14617,
+   "trades": 862
+  },
+  "ABC": {
+   "avg_day_pct": 0.052,
+   "t": 1.47,
+   "traded_days": 186,
+   "end_rs": 24002,
+   "max_dd_pct": 30.4,
+   "worse_fills_end_rs": 21090,
+   "trades": 637
+  }
+ },
+ "2024-01-01:2025-12-31": {
+  "F0_frozen": {
+   "avg_day_pct": 0.07,
+   "t": 1.45,
+   "traded_days": 197,
+   "end_rs": 36315,
+   "max_dd_pct": 38.0,
+   "worse_fills_end_rs": 21878,
+   "trades": 635
+  },
+  "L_learner": {
+   "avg_day_pct": 0.028,
+   "t": 0.68,
+   "traded_days": 191,
+   "end_rs": 15406,
+   "max_dd_pct": 36.9,
+   "worse_fills_end_rs": 9313,
+   "trades": 589
+  },
+  "A_gapdown": {
+   "avg_day_pct": 0.107,
+   "t": 2.38,
+   "traded_days": 181,
+   "end_rs": 54089,
+   "max_dd_pct": 28.0,
+   "worse_fills_end_rs": 36763,
+   "trades": 620
+  },
+  "B_hot": {
+   "avg_day_pct": 0.061,
+   "t": 1.29,
+   "traded_days": 177,
+   "end_rs": 30588,
+   "max_dd_pct": 41.5,
+   "worse_fills_end_rs": 18284,
+   "trades": 573
+  },
+  "C_late": {
+   "avg_day_pct": 0.084,
+   "t": 1.78,
+   "traded_days": 195,
+   "end_rs": 38118,
+   "max_dd_pct": 28.5,
+   "worse_fills_end_rs": 25124,
+   "trades": 613
+  },
+  "ABC": {
+   "avg_day_pct": 0.098,
+   "t": 2.22,
+   "traded_days": 161,
+   "end_rs": 50214,
+   "max_dd_pct": 20.9,
+   "worse_fills_end_rs": 35920,
+   "trades": 545
+  }
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "2025-12-01:2026-12-31": {
+  "F0_frozen": {
+   "avg_day_pct": 0.191,
+   "t": 3.46,
+   "traded_days": 110,
+   "end_rs": 44180,
+   "max_dd_pct": 11.9,
+   "worse_fills_end_rs": 31788,
+   "trades": 443
+  },
+  "L_learner": {
+   "avg_day_pct": 0.135,
+   "t": 3.26,
+   "traded_days": 108,
+   "end_rs": 32619,
+   "max_dd_pct": 7.8,
+   "worse_fills_end_rs": 24909,
+   "trades": 391
+  },
+  "A_gapdown": {
+   "avg_day_pct": 0.136,
+   "t": 3.05,
+   "traded_days": 98,
+   "end_rs": 30077,
+   "max_dd_pct": 11.9,
+   "worse_fills_end_rs": 24215,
+   "trades": 405
+  },
+  "B_hot": {
+   "avg_day_pct": 0.193,
+   "t": 3.6,
+   "traded_days": 101,
+   "end_rs": 46895,
+   "max_dd_pct": 11.9,
+   "worse_fills_end_rs": 35125,
+   "trades": 399
+  },
+  "C_late": {
+   "avg_day_pct": 0.149,
+   "t": 3.36,
+   "traded_days": 107,
+   "end_rs": 32270,
+   "max_dd_pct": 11.5,
+   "worse_fills_end_rs": 23718,
+   "trades": 410
+  },
+  "ABC": {
+   "avg_day_pct": 0.146,
+   "t": 3.51,
+   "traded_days": 90,
+   "end_rs": 31071,
+   "max_dd_pct": 14.5,
+   "worse_fills_end_rs": 24097,
+   "trades": 351
+  }
+ }
+}
