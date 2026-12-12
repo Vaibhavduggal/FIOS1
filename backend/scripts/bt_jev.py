@@ -55,6 +55,21 @@ def trade_drivers(rows_csv: str, vix_max=0.66, gap_max=0.003, net_min=0.15) -> d
     return out
 
 
+def tradable_days(rows_csv: str, vix_max=0.66, gap_max=0.003) -> dict[str, None]:
+    """day -> None (every event) for days the SELL 1D market filters allow (VIX pct, Nifty gap), as live."""
+    import csv
+    nf = json.loads((DAYS_DIR.parent / "prices" / "_NSEI.json").read_text())
+    nd = sorted(nf)
+    ngap = {d: nf[d][0] / nf[nd[i - 1]][3] - 1 for i, d in enumerate(nd) if i}
+    out: dict[str, None] = {}
+    for r in csv.DictReader(open(rows_csv)):
+        if r["day"] in out or not r["vix_pct"]:
+            continue
+        if float(r["vix_pct"]) <= vix_max and ngap.get(r["day"], 9) <= gap_max:
+            out[r["day"]] = None
+    return out
+
+
 def select(per_event: int, only: dict[str, set[str]] | None = None) -> dict[str, tuple[str, str, int]]:
     """key -> (text, driver, direction) for the headlines worth judging."""
     want: dict[str, tuple[str, str, int]] = {}
@@ -68,7 +83,8 @@ def select(per_event: int, only: dict[str, set[str]] | None = None) -> dict[str,
         live = set()
         for ev in events:
             expand_signals(ev, {}, {})
-            if ev.signals and max(s["score"] for s in ev.signals) >= 0.1 and (only is None or ev.driver in only[day]):
+            if ev.signals and max(s["score"] for s in ev.signals) >= 0.1 and (
+                    only is None or only[day] is None or ev.driver in only[day]):
                 live.add((ev.driver, ev.direction))
         scored: dict[tuple[str, int], list] = {}
         for it in items:
@@ -142,9 +158,15 @@ def main() -> None:
     ap.add_argument("--per-event", type=int, default=4)
     ap.add_argument("--rows", help="base-variant rows CSV: economical selection (see module doc)")
     ap.add_argument("--max-calls", type=int, help="hard cap on paid Jev calls")
+    ap.add_argument("--all-events", action="store_true",
+                    help="with --rows: every event on the days the market filters allow (as live), not only SELL drivers")
     ap.add_argument("--subset-to", help="write the selected answers already in the cache to this file and exit")
     a = ap.parse_args()
-    want = select(a.per_event, trade_drivers(a.rows) if a.rows else None)
+    only = (tradable_days(a.rows) if a.all_events else trade_drivers(a.rows)) if a.rows else None
+    if only is not None and (os.getenv("FIOS_BT_FROM") or os.getenv("FIOS_BT_TO")):
+        lo, hi = os.getenv("FIOS_BT_FROM", ""), os.getenv("FIOS_BT_TO", "9999")
+        only = {d: v for d, v in only.items() if lo <= d <= hi}
+    want = select(a.per_event, only)
     cache = json.loads(JEV_CACHE.read_text()) if JEV_CACHE.exists() else {}
     todo = {k: v for k, v in want.items() if k not in cache}
     if a.subset_to:
