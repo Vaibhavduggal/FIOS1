@@ -1,0 +1,85 @@
+{
+ "end_rs": 26992,
+ "gross_rs": 22082,
+ "charges_rs": 10090,
+ "capital_use": {
+  "market_days": 1081,
+  "days_with_orders": 1038,
+  "days_with_a_trade": 737,
+  "avg_buying_power_used_pct": 24.5,
+  "avg_on_trade_days_pct": 34.5,
+  "days_month_stopped": 31
+ },
+ "exits": {
+  "stopped": 80,
+  "stopped_rs": -14598,
+  "held_to_1515": 2640,
+  "held_rs": 36680,
+  "stopped_then_would_have_closed_rs": -14692
+ },
+ "by": {
+  "book:learner": {
+   "trades": 2041,
+   "net_rs": 5950,
+   "avg_ret_pct": 0.185
+  },
+  "book:rule": {
+   "trades": 679,
+   "net_rs": 6042,
+   "avg_ret_pct": 0.238
+  },
+  "order:limit": {
+   "trades": 1826,
+   "net_rs": 2404,
+   "avg_ret_pct": 0.146
+  },
+  "order:market": {
+   "trades": 894,
+   "net_rs": 9588,
+   "avg_ret_pct": 0.305
+  },
+  "size:full": {
+   "trades": 1922,
+   "net_rs": 11861,
+   "avg_ret_pct": 0.245
+  },
+  "size:half": {
+   "trades": 798,
+   "net_rs": 131,
+   "avg_ret_pct": 0.087
+  },
+  "year:2022": {
+   "trades": 283,
+   "net_rs": -1881,
+   "avg_ret_pct": -0.164
+  },
+  "year:2023": {
+   "trades": 543,
+   "net_rs": 2391,
+   "avg_ret_pct": 0.219
+  },
+  "year:2024": {
+   "trades": 606,
+   "net_rs": 1784,
+   "avg_ret_pct": 0.254
+  },
+  "year:2025": {
+   "trades": 606,
+   "net_rs": 3670,
+   "avg_ret_pct": 0.249
+  },
+  "year:2026": {
+   "trades": 682,
+   "net_rs": 6028,
+   "avg_ret_pct": 0.239
+  }
+ },
+ "per_trade": {
+  "n": 2720,
+  "win_rate": 0.535,
+  "avg_pct": 0.198,
+  "avg_win_pct": 1.544,
+  "avg_loss_pct": -1.537,
+  "cost_pct": 0.106
+ }
+}

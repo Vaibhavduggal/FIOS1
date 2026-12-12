@@ -1,0 +1,482 @@
+{
+ "live": {
+  "dev": {
+   "end_rs": 17294,
+   "max_dd_pct": 14.0,
+   "cagr_pct": 5.9,
+   "ret_per_dd": 0.42,
+   "buying_power_used_pct": 22.2,
+   "months_up": 0.53,
+   "worst_month_pct": -7.2,
+   "trades": 1432,
+   "win_rate": 0.539,
+   "by_year_pct": {
+    "2022": -12.5,
+    "2023": 18.2,
+    "2024": 11.5
+   }
+  },
+  "dev_worse": {
+   "end_rs": 15067,
+   "max_dd_pct": 16.9,
+   "cagr_pct": 0.2,
+   "ret_per_dd": 0.01,
+   "buying_power_used_pct": 19.2,
+   "months_up": 0.57,
+   "worst_month_pct": -6.4,
+   "trades": 1242,
+   "win_rate": 0.522,
+   "by_year_pct": {
+    "2022": -16.6,
+    "2023": 13.0,
+    "2024": 6.7
+   }
+  },
+  "h1": {
+   "end_rs": 15510,
+   "max_dd_pct": 14.0,
+   "cagr_pct": 2.3,
+   "ret_per_dd": 0.16,
+   "buying_power_used_pct": 21.0,
+   "months_up": 0.5,
+   "worst_month_pct": -6.8,
+   "trades": 826,
+   "win_rate": 0.525,
+   "by_year_pct": {
+    "2022": -12.5,
+    "2023": 18.2
+   }
+  },
+  "h2": {
+   "end_rs": 16814,
+   "max_dd_pct": 11.1,
+   "cagr_pct": 12.1,
+   "ret_per_dd": 1.09,
+   "buying_power_used_pct": 24.0,
+   "months_up": 0.58,
+   "worst_month_pct": -7.2,
+   "trades": 601,
+   "win_rate": 0.561,
+   "by_year_pct": {
+    "2024": 12.1
+   }
+  }
+ },
+ "fixes": {
+  "E1 idle book's money to the other book": {
+   "dev": {
+    "end_rs": 19713,
+    "max_dd_pct": 19.7,
+    "cagr_pct": 11.5,
+    "ret_per_dd": 0.59,
+    "buying_power_used_pct": 39.1,
+    "months_up": 0.5,
+    "worst_month_pct": -12.1,
+    "trades": 1497,
+    "win_rate": 0.54,
+    "by_year_pct": {
+     "2022": -10.5,
+     "2023": 13.9,
+     "2024": 28.9
+    }
+   },
+   "dev_worse": {
+    "end_rs": 15827,
+    "max_dd_pct": 21.1,
+    "cagr_pct": 2.2,
+    "ret_per_dd": 0.1,
+    "buying_power_used_pct": 32.9,
+    "months_up": 0.47,
+    "worst_month_pct": -7.4,
+    "trades": 1279,
+    "win_rate": 0.523,
+    "by_year_pct": {
+     "2022": -14.5,
+     "2023": 5.6,
+     "2024": 16.8
+    }
+   },
+   "h1": {
+    "end_rs": 15291,
+    "max_dd_pct": 14.7,
+    "cagr_pct": 1.3,
+    "ret_per_dd": 0.09,
+    "buying_power_used_pct": 35.8,
+    "months_up": 0.44,
+    "worst_month_pct": -7.5,
+    "trades": 863,
+    "win_rate": 0.524,
+    "by_year_pct": {
+     "2022": -10.5,
+     "2023": 13.9
+    }
+   },
+   "h2": {
+    "end_rs": 20511,
+    "max_dd_pct": 17.3,
+    "cagr_pct": 36.7,
+    "ret_per_dd": 2.12,
+    "buying_power_used_pct": 42.2,
+    "months_up": 0.58,
+    "worst_month_pct": -8.0,
+    "trades": 610,
+    "win_rate": 0.557,
+    "by_year_pct": {
+     "2024": 36.7
+    }
+   },
+   "passed": false
+  },
+  "E2 size limit orders by fill rate": {
+   "dev": {
+    "end_rs": 18433,
+    "max_dd_pct": 15.5,
+    "cagr_pct": 8.6,
+    "ret_per_dd": 0.56,
+    "buying_power_used_pct": 29.1,
+    "months_up": 0.5,
+    "worst_month_pct": -9.3,
+    "trades": 1484,
+    "win_rate": 0.538,
+    "by_year_pct": {
+     "2022": -13.5,
+     "2023": 19.6,
+     "2024": 18.8
+    }
+   },
+   "dev_worse": {
+    "end_rs": 14427,
+    "max_dd_pct": 21.1,
+    "cagr_pct": -1.5,
+    "ret_per_dd": -0.07,
+    "buying_power_used_pct": 25.3,
+    "months_up": 0.53,
+    "worst_month_pct": -10.2,
+    "trades": 1297,
+    "win_rate": 0.52,
+    "by_year_pct": {
+     "2022": -18.4,
+     "2023": 9.4,
+     "2024": 7.7
+    }
+   },
+   "h1": {
+    "end_rs": 15521,
+    "max_dd_pct": 15.1,
+    "cagr_pct": 2.3,
+    "ret_per_dd": 0.15,
+    "buying_power_used_pct": 27.8,
+    "months_up": 0.44,
+    "worst_month_pct": -6.3,
+    "trades": 848,
+    "win_rate": 0.524,
+    "by_year_pct": {
+     "2022": -13.5,
+     "2023": 19.6
+    }
+   },
+   "h2": {
+    "end_rs": 17850,
+    "max_dd_pct": 12.4,
+    "cagr_pct": 19.0,
+    "ret_per_dd": 1.53,
+    "buying_power_used_pct": 30.6,
+    "months_up": 0.58,
+    "worst_month_pct": -8.5,
+    "trades": 637,
+    "win_rate": 0.557,
+    "by_year_pct": {
+     "2024": 19.0
+    }
+   },
+   "passed": false
+  },
+  "E3 kill switch off": {
+   "dev": {
+    "end_rs": 18974,
+    "max_dd_pct": 14.1,
+    "cagr_pct": 9.9,
+    "ret_per_dd": 0.7,
+    "buying_power_used_pct": 26.5,
+    "months_up": 0.53,
+    "worst_month_pct": -7.9,
+    "trades": 1716,
+    "win_rate": 0.548,
+    "by_year_pct": {
+     "2022": -12.7,
+     "2023": 23.8,
+     "2024": 17.1
+    }
+   },
+   "dev_worse": {
+    "end_rs": 14786,
+    "max_dd_pct": 19.7,
+    "cagr_pct": -0.6,
+    "ret_per_dd": -0.03,
+    "buying_power_used_pct": 25.1,
+    "months_up": 0.47,
+    "worst_month_pct": -8.5,
+    "trades": 1633,
+    "win_rate": 0.524,
+    "by_year_pct": {
+     "2022": -16.0,
+     "2023": 10.2,
+     "2024": 6.4
+    }
+   },
+   "h1": {
+    "end_rs": 16206,
+    "max_dd_pct": 14.1,
+    "cagr_pct": 5.3,
+    "ret_per_dd": 0.38,
+    "buying_power_used_pct": 25.4,
+    "months_up": 0.5,
+    "worst_month_pct": -7.9,
+    "trades": 1003,
+    "win_rate": 0.539,
+    "by_year_pct": {
+     "2022": -12.7,
+     "2023": 23.8
+    }
+   },
+   "h2": {
+    "end_rs": 17549,
+    "max_dd_pct": 11.6,
+    "cagr_pct": 17.0,
+    "ret_per_dd": 1.46,
+    "buying_power_used_pct": 27.3,
+    "months_up": 0.58,
+    "worst_month_pct": -7.4,
+    "trades": 692,
+    "win_rate": 0.564,
+    "by_year_pct": {
+     "2024": 17.0
+    }
+   },
+   "passed": false
+  },
+  "E4 kill switch looser (7 of 20)": {
+   "dev": {
+    "end_rs": 18225,
+    "max_dd_pct": 14.1,
+    "cagr_pct": 8.1,
+    "ret_per_dd": 0.58,
+    "buying_power_used_pct": 25.0,
+    "months_up": 0.53,
+    "worst_month_pct": -7.9,
+    "trades": 1622,
+    "win_rate": 0.544,
+    "by_year_pct": {
+     "2022": -12.2,
+     "2023": 18.2,
+     "2024": 17.0
+    }
+   },
+   "dev_worse": {
+    "end_rs": 13498,
+    "max_dd_pct": 23.0,
+    "cagr_pct": -4.1,
+    "ret_per_dd": -0.18,
+    "buying_power_used_pct": 22.7,
+    "months_up": 0.43,
+    "worst_month_pct": -7.5,
+    "trades": 1473,
+    "win_rate": 0.519,
+    "by_year_pct": {
+     "2022": -18.0,
+     "2023": 5.8,
+     "2024": 3.7
+    }
+   },
+   "h1": {
+    "end_rs": 15572,
+    "max_dd_pct": 14.1,
+    "cagr_pct": 2.5,
+    "ret_per_dd": 0.18,
+    "buying_power_used_pct": 24.1,
+    "months_up": 0.5,
+    "worst_month_pct": -7.9,
+    "trades": 952,
+    "win_rate": 0.533,
+    "by_year_pct": {
+     "2022": -12.2,
+     "2023": 18.2
+    }
+   },
+   "h2": {
+    "end_rs": 17767,
+    "max_dd_pct": 11.3,
+    "cagr_pct": 18.4,
+    "ret_per_dd": 1.63,
+    "buying_power_used_pct": 26.1,
+    "months_up": 0.58,
+    "worst_month_pct": -7.1,
+    "trades": 664,
+    "win_rate": 0.562,
+    "by_year_pct": {
+     "2024": 18.4
+    }
+   },
+   "passed": false
+  },
+  "REF 3x leverage": {
+   "dev": {
+    "end_rs": 19927,
+    "max_dd_pct": 17.6,
+    "cagr_pct": 12.0,
+    "ret_per_dd": 0.68,
+    "buying_power_used_pct": 22.8,
+    "months_up": 0.53,
+    "worst_month_pct": -9.0,
+    "trades": 1492,
+    "win_rate": 0.539,
+    "by_year_pct": {
+     "2022": -13.9,
+     "2023": 26.9,
+     "2024": 21.6
+    }
+   },
+   "dev_worse": {
+    "end_rs": 15108,
+    "max_dd_pct": 21.3,
+    "cagr_pct": 0.3,
+    "ret_per_dd": 0.01,
+    "buying_power_used_pct": 19.7,
+    "months_up": 0.5,
+    "worst_month_pct": -9.9,
+    "trades": 1289,
+    "win_rate": 0.523,
+    "by_year_pct": {
+     "2022": -18.7,
+     "2023": 16.8,
+     "2024": 6.1
+    }
+   },
+   "h1": {
+    "end_rs": 16387,
+    "max_dd_pct": 17.6,
+    "cagr_pct": 6.1,
+    "ret_per_dd": 0.34,
+    "buying_power_used_pct": 20.3,
+    "months_up": 0.5,
+    "worst_month_pct": -8.2,
+    "trades": 815,
+    "win_rate": 0.526,
+    "by_year_pct": {
+     "2022": -13.9,
+     "2023": 26.9
+    }
+   },
+   "h2": {
+    "end_rs": 18283,
+    "max_dd_pct": 15.1,
+    "cagr_pct": 21.9,
+    "ret_per_dd": 1.45,
+    "buying_power_used_pct": 26.3,
+    "months_up": 0.58,
+    "worst_month_pct": -10.7,
+    "trades": 668,
+    "win_rate": 0.552,
+    "by_year_pct": {
+     "2024": 21.9
+    }
+   },
+   "passed": false
+  }
+ },
+ "frozen": [
+  "nothing passed"
+ ],
+ "test_2025_26": {
+  "live now | worse 0.0": {
+   "end_rs": 23477,
+   "max_dd_pct": 7.4,
+   "cagr_pct": 25.1,
+   "ret_per_dd": 3.41,
+   "buying_power_used_pct": 27.0,
+   "months_up": 0.58,
+   "worst_month_pct": -6.6,
+   "trades": 1261,
+   "win_rate": 0.531,
+   "by_year_pct": {
+    "2025": 22.9,
+    "2026": 27.3
+   }
+  },
+  "live now | worse 0.001": {
+   "end_rs": 18946,
+   "max_dd_pct": 8.6,
+   "cagr_pct": 12.4,
+   "ret_per_dd": 1.45,
+   "buying_power_used_pct": 24.3,
+   "months_up": 0.58,
+   "worst_month_pct": -7.1,
+   "trades": 1133,
+   "win_rate": 0.502,
+   "by_year_pct": {
+    "2025": 12.4,
+    "2026": 12.3
+   }
+  },
+  "with fixes | worse 0.0": {
+   "end_rs": 23477,
+   "max_dd_pct": 7.4,
+   "cagr_pct": 25.1,
+   "ret_per_dd": 3.41,
+   "buying_power_used_pct": 27.0,
+   "months_up": 0.58,
+   "worst_month_pct": -6.6,
+   "trades": 1261,
+   "win_rate": 0.531,
+   "by_year_pct": {
+    "2025": 22.9,
+    "2026": 27.3
+   }
+  },
+  "with fixes | worse 0.001": {
+   "end_rs": 18946,
+   "max_dd_pct": 8.6,
+   "cagr_pct": 12.4,
+   "ret_per_dd": 1.45,
+   "buying_power_used_pct": 24.3,
+   "months_up": 0.58,
+   "worst_month_pct": -7.1,
+   "trades": 1133,
+   "win_rate": 0.502,
+   "by_year_pct": {
+    "2025": 12.4,
+    "2026": 12.3
+   }
+  },
+  "REF 3x leverage | worse 0.0": {
+   "end_rs": 23927,
+   "max_dd_pct": 16.0,
+   "cagr_pct": 26.3,
+   "ret_per_dd": 1.64,
+   "buying_power_used_pct": 27.7,
+   "months_up": 0.54,
+   "worst_month_pct": -10.4,
+   "trades": 1297,
+   "win_rate": 0.524,
+   "by_year_pct": {
+    "2025": 12.5,
+    "2026": 41.8
+   }
+  },
+  "REF 3x leverage | worse 0.001": {
+   "end_rs": 16524,
+   "max_dd_pct": 20.9,
+   "cagr_pct": 5.0,
+   "ret_per_dd": 0.24,
+   "buying_power_used_pct": 23.5,
+   "months_up": 0.54,
+   "worst_month_pct": -11.8,
+   "trades": 1115,
+   "win_rate": 0.491,
+   "by_year_pct": {
+    "2025": -10.3,
+    "2026": 22.8
+   }
+  }
+ }
+}
