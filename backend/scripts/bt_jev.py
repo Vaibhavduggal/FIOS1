@@ -160,9 +160,12 @@ def main() -> None:
     ap.add_argument("--max-calls", type=int, help="hard cap on paid Jev calls")
     ap.add_argument("--all-events", action="store_true",
                     help="with --rows: every event on the days the market filters allow (as live), not only SELL drivers")
+    ap.add_argument("--any-day", action="store_true",
+                    help="with --rows: SELL drivers on every day (the self-learning model has no VIX / gap filter)")
     ap.add_argument("--subset-to", help="write the selected answers already in the cache to this file and exit")
     a = ap.parse_args()
-    only = (tradable_days(a.rows) if a.all_events else trade_drivers(a.rows)) if a.rows else None
+    only = (tradable_days(a.rows) if a.all_events else
+            trade_drivers(a.rows, vix_max=9.0, gap_max=9.0) if a.any_day else trade_drivers(a.rows)) if a.rows else None
     if only is not None and (os.getenv("FIOS_BT_FROM") or os.getenv("FIOS_BT_TO")):
         lo, hi = os.getenv("FIOS_BT_FROM", ""), os.getenv("FIOS_BT_TO", "9999")
         only = {d: v for d, v in only.items() if lo <= d <= hi}
