@@ -79,7 +79,7 @@ def main(first="2024-01", last="2025-06"):
             if not fresh_ids:
                 continue
             for bd in stock_board(events, limit=400):
-                fresh = sum(e["score"] for e in bd["events"] if e["event_id"] in fresh_ids)
+                fresh = sum(e["direction"] * e["score"] for e in bd["events"] if e["event_id"] in fresh_ids)
                 if abs(fresh) < 0.15:
                     continue
                 st = STOCK_BY_TICKER.get(bd["ticker"])
