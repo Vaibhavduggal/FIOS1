@@ -1,0 +1,136 @@
+{
+ "runs": {
+  "live features | learner only | fills worse 0.0": {
+   "end_rs": 19158,
+   "max_dd_pct": 35.0,
+   "months_up": 0.44,
+   "median_month_pct": -0.32,
+   "worst_month_pct": -12.7,
+   "trades": 2090,
+   "by_year_pct": {
+    "2022": -26.8,
+    "2023": 2.1,
+    "2024": 17.1,
+    "2025": 14.2,
+    "2026": 27.8
+   }
+  },
+  "live features | learner only | fills worse 0.001": {
+   "end_rs": 9587,
+   "max_dd_pct": 37.0,
+   "months_up": 0.39,
+   "median_month_pct": -1.34,
+   "worst_month_pct": -14.1,
+   "trades": 1773,
+   "by_year_pct": {
+    "2022": -19.3,
+    "2023": -6.7,
+    "2024": 3.3,
+    "2025": -17.0,
+    "2026": -1.0
+   }
+  },
+  "live features | 50/50 split | fills worse 0.0": {
+   "end_rs": 26848,
+   "max_dd_pct": 15.6,
+   "months_up": 0.56,
+   "median_month_pct": 1.67,
+   "worst_month_pct": -8.8,
+   "trades": 2787,
+   "by_year_pct": {
+    "2022": -14.5,
+    "2023": 20.5,
+    "2024": 9.1,
+    "2025": 22.0,
+    "2026": 30.5
+   }
+  },
+  "live features | 50/50 split | fills worse 0.001": {
+   "end_rs": 17970,
+   "max_dd_pct": 17.1,
+   "months_up": 0.56,
+   "median_month_pct": 0.73,
+   "worst_month_pct": -9.7,
+   "trades": 2436,
+   "by_year_pct": {
+    "2022": -17.1,
+    "2023": 12.7,
+    "2024": 1.6,
+    "2025": 13.1,
+    "2026": 11.6
+   }
+  },
+  "+ technicals | learner only | fills worse 0.0": {
+   "end_rs": 22304,
+   "max_dd_pct": 33.2,
+   "months_up": 0.44,
+   "median_month_pct": -1.86,
+   "worst_month_pct": -9.9,
+   "trades": 2197,
+   "by_year_pct": {
+    "2022": -28.4,
+    "2023": 19.8,
+    "2024": 15.1,
+    "2025": 2.4,
+    "2026": 47.0
+   }
+  },
+  "+ technicals | learner only | fills worse 0.001": {
+   "end_rs": 11405,
+   "max_dd_pct": 39.4,
+   "months_up": 0.37,
+   "median_month_pct": -1.34,
+   "worst_month_pct": -10.0,
+   "trades": 1929,
+   "by_year_pct": {
+    "2022": -25.3,
+    "2023": 6.9,
+    "2024": 0.1,
+    "2025": -15.9,
+    "2026": 13.1
+   }
+  },
+  "+ technicals | 50/50 split | fills worse 0.0": {
+   "end_rs": 28404,
+   "max_dd_pct": 21.4,
+   "months_up": 0.52,
+   "median_month_pct": 1.24,
+   "worst_month_pct": -9.2,
+   "trades": 2867,
+   "by_year_pct": {
+    "2022": -15.9,
+    "2023": 27.1,
+    "2024": 14.2,
+    "2025": 13.0,
+    "2026": 37.3
+   }
+  },
+  "+ technicals | 50/50 split | fills worse 0.001": {
+   "end_rs": 15226,
+   "max_dd_pct": 27.4,
+   "months_up": 0.48,
+   "median_month_pct": -0.4,
+   "worst_month_pct": -9.4,
+   "trades": 2403,
+   "by_year_pct": {
+    "2022": -21.2,
+    "2023": 14.9,
+    "2024": -1.0,
+    "2025": -2.7,
+    "2026": 16.4
+   }
+  }
+ },
+ "days": {
+  "live features": {
+   "days": 1081,
+   "no_order_days": 43,
+   "learner_order_days": 1038
+  },
+  "+ technicals": {
+   "days": 1081,
+   "no_order_days": 42,
+   "learner_order_days": 1039
+  }
+ }
+}
