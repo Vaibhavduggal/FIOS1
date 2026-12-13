@@ -79,6 +79,7 @@ class SignalRunner:
         self._task: asyncio.Task | None = None
         self._lock = asyncio.Lock()
         self._refresh: asyncio.Future | None = None
+        self._backfill_task: asyncio.Task | None = None  # GDELT catch-up in the background (always-on mode)
         self._wire_at = 0.0
         self._wire_task: asyncio.Future | None = None
         self._seen: dict[str, str] = {}  # headline url -> when FIOS first saw it
@@ -182,7 +183,7 @@ class SignalRunner:
             if tasks:
                 try:
                     await asyncio.wait_for(asyncio.gather(*tasks, return_exceptions=True),
-                                           timeout=float(os.getenv("SIGNALS_INGEST_SEC", limit(26, 150))))
+                                           timeout=float(os.getenv("SIGNALS_INGEST_SEC", limit(26, 45))))
                 except asyncio.TimeoutError:
                     logger.warning("ingest hit its time limit; scoring with what arrived")
             if self._due("prune", 360):
@@ -286,7 +287,7 @@ class SignalRunner:
                 slot = urls.get("gkg", "").rsplit("/", 1)[-1][:14]
                 if slot and slot == last_slot:
                     self._mark("gdelt", True, f"up to date (slot {slot}, next in <15 min)")
-                    await self._backfill_gdelt()
+                    await self._start_backfill()
                     return
                 backfill = 0 if last_slot else int(os.getenv("SIGNALS_GDELT_BACKFILL", "4"))
                 got_slot, items, conflicts = await sources.fetch_gdelt(c, slots_back=backfill)
@@ -300,10 +301,21 @@ class SignalRunner:
                                       f"{len(conflicts)} conflict events")
         except Exception as e:  # noqa: BLE001
             self._mark("gdelt", False, str(e)[:200])
-        try:
-            await self._backfill_gdelt()
-        except Exception as e:  # noqa: BLE001
-            logger.warning("GDELT backfill failed: %s", e)
+        await self._start_backfill()
+
+    async def _start_backfill(self) -> None:
+        """Serverless: fill GDELT gaps inside this refresh. Always-on: in the background, so the refresh
+        (and the news, prices and signals it shows) never waits for a long catch-up."""
+        async def run():
+            try:
+                if await self._backfill_gdelt():
+                    self._dirty = True
+            except Exception as e:  # noqa: BLE001
+                logger.warning("GDELT backfill failed: %s", e or type(e).__name__)
+        if os.getenv("SIGNALS_SERVERLESS") == "1":
+            await run()
+        elif self._backfill_task is None or self._backfill_task.done():
+            self._backfill_task = asyncio.create_task(run())
 
     async def _backfill_gdelt(self, budget_s: float | None = None) -> int:
         """Fill in the whole last 24h of GDELT 15-min files (the window the engine and backtest use),
@@ -454,7 +466,7 @@ class SignalRunner:
                         if self.snapshot.get("events") else None)
         weigh = None
         try:
-            weigh = await asyncio.wait_for(jev.weigher(items, datetime.now(timezone.utc), budget_s=limit(9, 55)), timeout=limit(10, 60))
+            weigh = await asyncio.wait_for(jev.weigher(items, datetime.now(timezone.utc), budget_s=limit(9, 12)), timeout=limit(10, 15))
             if weigh is not None:
                 got, want = jev.coverage()
                 self._mark("jev", want == 0 or got / want >= 0.8,

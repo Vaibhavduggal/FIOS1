@@ -16,13 +16,20 @@ Everything lives in this one folder: the program, its Python environment (`.venv
 the data (`backend/data`: signals database, and `backend/data/store`: paper record, learning pool, Jev answers,
 minute bars) and the logs (`logs/`). Back up FIOS by copying the folder.
 
-1. Install Python 3.11 or newer (python.org). Nothing else: the dashboard comes pre-built.
-2. In the FIOS folder: `python run_fios.py` (Windows: `py run_fios.py`). The first start sets itself up
-   (about a minute), writes `fios.env` and opens http://localhost:8000.
-3. Put your Jev key in `fios.env` (`TYPESAFE_API_KEY=...`); to bring your Vercel history along, also paste
-   `BLOB_READ_WRITE_TOKEN` once. Start again.
-4. `python run_fios.py --install`: FIOS starts when you log in, and the computer wakes itself at 08:15 IST on
-   weekdays (Windows Task Scheduler / macOS launchd + `pmset`). Use **Sleep, not Shut down**.
+On a Mac (Terminal, in the FIOS folder):
+
+1. Python 3.11 or newer: `brew install python@3.12` (or the installer from python.org). The Mac's built-in
+   `python3` is 3.9, which is too old. Nothing else is needed: the dashboard comes pre-built.
+2. `python3.12 run_fios.py`. The first start sets itself up (about a minute), writes `fios.env` and opens
+   http://localhost:8000.
+3. `python3.12 run_fios.py --set TYPESAFE_API_KEY <your Jev key>`; to bring your Vercel history along, also
+   `--set BLOB_READ_WRITE_TOKEN <token>` once. Start again.
+4. `python3.12 run_fios.py --install`: FIOS starts when you log in, restarts itself if it crashes, and macOS
+   asks for your password once so the Mac wakes (or powers on) at 08:15 IST on weekdays. Use **Sleep, not
+   Shut down**, keep it on the charger, and on a MacBook keep the lid open: with the lid closed (and no external
+   screen) macOS sleeps whatever FIOS asks.
+
+(Windows works too: `py run_fios.py`, same flags.)
 
 While it runs, the autopilot (`backend/app/signals/autopilot.py`) does what the Vercel crons did, on time:
 provisional list every 5 min from 08:00, lock at 08:45, learning-pool notes every 15 min, scoring and the
@@ -30,7 +37,7 @@ minute-bar archive after 16:45. FIOS keeps the computer awake on weekdays 08:00-
 
 **When the computer was off:** nothing is lost for the trade list (it uses only the last 24 hours of news, and
 GDELT keeps every 15-minute file, so a start at 08:15 rebuilds the night in about a minute). On every start FIOS
-scores the days it missed and saves the minute bars Yahoo still has (about a week). A day on which the computer
+scores the days it missed and saves the price bars Yahoo still has (1-minute bars for about a week, 5-minute bars for 60 days). A day on which the computer
 stays off through 08:45-15:30 has no forward-test record: such days are not rebuilt afterwards, so the record
 stays a real forward test.
 

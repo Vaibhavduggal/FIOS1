@@ -102,7 +102,8 @@ def venv_python(gui: bool = False) -> Path:
 def ensure_python() -> None:
     if sys.version_info < (3, 11):
         sys.exit(f"FIOS needs Python 3.11 or newer (this is {platform.python_version()}). "
-                 "Install it from python.org, then run this again.")
+                 + ("On a Mac: brew install python@3.12 (or the installer from python.org), then run "
+                 "python3.12 run_fios.py" if MAC else "Install it from python.org, then run this again."))
 
 
 def ensure_venv() -> None:
@@ -242,7 +243,7 @@ class KeepAwake:
                 es_continuous, es_system = 0x80000000, 0x00000001
                 ctypes.windll.kernel32.SetThreadExecutionState(es_continuous | (es_system if want else 0))
             elif want:
-                cmd = (["caffeinate", "-i", "-w", str(os.getpid())] if MAC else
+                cmd = (["caffeinate", "-i", "-s", "-w", str(os.getpid())] if MAC else
                        ["systemd-inhibit", "--what=sleep", "--why=FIOS market hours", "sleep", "infinity"])
                 self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             elif self.proc:
@@ -429,6 +430,10 @@ def install() -> None:
         say(f"Installed: FIOS starts when you log in and wakes the computer at {h:02d}:{m:02d} on weekdays "
             "(08:15 IST). Use Sleep, not Shut down.")
     elif MAC:
+        from xml.sax.saxutils import escape
+
+        def x(v) -> str:
+            return escape(str(v))
         MAC_AGENT.parent.mkdir(parents=True, exist_ok=True)
         cal = "".join(f"<dict><key>Weekday</key><integer>{d}</integer><key>Hour</key><integer>{h}</integer>"
                       f"<key>Minute</key><integer>{m}</integer></dict>" for d in range(1, 6))
@@ -436,12 +441,14 @@ def install() -> None:
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>com.fios.monitor</string>
-  <key>ProgramArguments</key><array><string>{venv_python()}</string><string>{ROOT / 'run_fios.py'}</string><string>--background</string></array>
-  <key>WorkingDirectory</key><string>{ROOT}</string>
+  <key>ProgramArguments</key><array><string>{x(venv_python())}</string><string>{x(ROOT / 'run_fios.py')}</string><string>--background</string></array>
+  <key>WorkingDirectory</key><string>{x(ROOT)}</string>
   <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>ThrottleInterval</key><integer>60</integer>
   <key>StartCalendarInterval</key><array>{cal}</array>
-  <key>StandardOutPath</key><string>{LOGS / 'launcher.log'}</string>
-  <key>StandardErrorPath</key><string>{LOGS / 'launcher.log'}</string>
+  <key>StandardOutPath</key><string>{x(LOGS / 'launcher.log')}</string>
+  <key>StandardErrorPath</key><string>{x(LOGS / 'launcher.log')}</string>
 </dict></plist>
 """)
         LOGS.mkdir(exist_ok=True)

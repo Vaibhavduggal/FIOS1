@@ -34,6 +34,7 @@ GATEWAY_MODEL = "typesafe-ai/jev"
 DIRECT_MODEL = "jev-latest"
 _cache: dict[str, tuple[float, dict]] = {}
 _sem = asyncio.Semaphore(8)
+_bg: asyncio.Task | None = None  # background judging (always-on mode)
 
 
 def enabled() -> bool:
@@ -380,8 +381,16 @@ async def weigher(items: list, now, mode: str | None = None, budget_s: float = 9
     mode = _mode(mode)
     if not enabled() or mode not in ("filter", "soft", "dir"):
         return None
+    global _bg
     try:
-        await asyncio.wait_for(judge_pending(items, now), timeout=budget_s)
+        if os.getenv("SIGNALS_SERVERLESS") == "1":
+            await asyncio.wait_for(judge_pending(items, now), timeout=budget_s)
+        else:
+            # Always-on mode: the judging keeps going in the background after the budget, so a refresh
+            # never waits long for Jev; the next refresh (30 s later) uses whatever answers came in.
+            if _bg is None or _bg.done():
+                _bg = asyncio.create_task(judge_pending(items, now))
+            await asyncio.wait_for(asyncio.shield(_bg), timeout=budget_s)
     except asyncio.TimeoutError:
         logger.info("Jev: time budget used; %d headlines judged so far", len(_answers))
 
