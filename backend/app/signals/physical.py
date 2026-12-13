@@ -26,6 +26,7 @@ import csv
 import io
 import logging
 import math
+import os
 import statistics
 import time
 from datetime import datetime, timedelta, timezone
@@ -48,7 +49,8 @@ CHOKEPOINTS = {
     "chokepoint5": ("Malacca Strait", 2.5, 101.4, [("crude_oil", 1)]),
 }
 FIRMS = "https://firms.modaps.eosdis.nasa.gov/data/active_fire/{sat}/csv/{prefix}_{region}_7d.csv"
-FIRMS_SATS = [("noaa-20-viirs-c2", "J1_VIIRS_C2"), ("suomi-npp-viirs-c2", "SUOMI_VIIRS_C2")]
+# Suomi NPP stopped publishing (its files are header-only since late 2026): NOAA-20 and NOAA-21 carry VIIRS now
+FIRMS_SATS = [("noaa-20-viirs-c2", "J1_VIIRS_C2"), ("noaa-21-viirs-c2", "J2_VIIRS_C2")]
 FIRMS_REGIONS = ["South_Asia", "Russia_Asia"]  # Russia_Asia covers the Gulf / Middle East
 # site -> (lat, lng, radius km, hits on an unusual fire spike)
 SITES = {
@@ -150,22 +152,28 @@ async def chokepoints(client: httpx.AsyncClient) -> tuple[list[Item], list[dict]
 # ───────────────────────── thermal (NASA FIRMS) ─────────────────────────
 
 async def firms_points(client: httpx.AsyncClient) -> list[dict]:
-    pts = []
-    for sat, prefix in FIRMS_SATS:
-        for region in FIRMS_REGIONS:
+    """All fire detections of the last 7 days over South Asia and the Gulf, every satellite at once."""
+    async def one(sat: str, prefix: str, region: str) -> list[dict]:
+        try:
+            r = await client.get(FIRMS.format(sat=sat, prefix=prefix, region=region))
+            r.raise_for_status()
+        except Exception as e:  # noqa: BLE001
+            logger.warning("FIRMS %s %s failed: %s", sat, region, e)
+            return []
+        rows = []
+        for row in csv.DictReader(io.StringIO(r.text)):
             try:
-                r = await client.get(FIRMS.format(sat=sat, prefix=prefix, region=region))
-                r.raise_for_status()
-                for row in csv.DictReader(io.StringIO(r.text)):
-                    try:
-                        pts.append({"lat": float(row["latitude"]), "lng": float(row["longitude"]),
-                                    "date": row["acq_date"], "time": row["acq_time"], "frp": float(row["frp"] or 0),
-                                    "conf": row.get("confidence", "")})
-                    except (KeyError, ValueError):
-                        continue
-            except Exception as e:  # noqa: BLE001
-                logger.warning("FIRMS %s %s failed: %s", sat, region, e)
-    return pts
+                rows.append({"lat": float(row["latitude"]), "lng": float(row["longitude"]),
+                             "date": row["acq_date"], "time": row["acq_time"], "frp": float(row["frp"] or 0),
+                             "conf": row.get("confidence", "")})
+            except (KeyError, ValueError):
+                continue
+        if not rows:
+            logger.warning("FIRMS %s %s: file has no detections", sat, region)
+        return rows
+
+    parts = await asyncio.gather(*(one(sat, prefix, region) for sat, prefix in FIRMS_SATS for region in FIRMS_REGIONS))
+    return [p for part in parts for p in part]
 
 
 def thermal_anomalies(pts: list[dict], now: datetime | None = None) -> list[dict]:
@@ -190,7 +198,10 @@ def thermal_anomalies(pts: list[dict], now: datetime | None = None) -> list[dict
 
 
 async def thermal(client: httpx.AsyncClient) -> tuple[list[Item], list[dict]]:
-    rows = thermal_anomalies(await firms_points(client))
+    pts = await firms_points(client)
+    if not pts:
+        raise RuntimeError("no fire detections downloaded from NASA FIRMS")
+    rows = thermal_anomalies(pts)
     items = [_item(f"Satellite heat spike at {r['site']}: {r['last24h']} fire detections in 24h vs "
                    f"{r['daily_base']}/day normal (FRP {r['frp_24h']:.0f} MW) - possible fire / outage",
                    r["hits"], r["lat"], r["lng"], strength=0.75, kind="NASA FIRMS",
@@ -275,7 +286,11 @@ async def weather(client: httpx.AsyncClient) -> tuple[list[Item], list[dict]]:
 
 # ───────────────────────── all ─────────────────────────
 
-FEED_SEC = 12.0
+FEED_SEC = 12.0  # on Vercel (60 s per request); locally GDACS alone can take ~25 s, so local runs allow 40 s
+
+
+def _feed_sec() -> float:
+    return FEED_SEC if os.getenv("SIGNALS_SERVERLESS") == "1" else 40.0
 
 
 async def fetch_all() -> dict:
@@ -287,7 +302,7 @@ async def fetch_all() -> dict:
     async with httpx.AsyncClient(timeout=30, headers=UA, follow_redirects=True) as c:
         jobs = {"chokepoints": chokepoints(c), "thermal": thermal(c), "disasters": disasters(c), "weather": weather(c)}
         # each feed has its own time limit: one slow source drops itself, not the other three
-        res = await asyncio.gather(*(asyncio.wait_for(j, FEED_SEC) for j in jobs.values()), return_exceptions=True)
+        res = await asyncio.gather(*(asyncio.wait_for(j, _feed_sec()) for j in jobs.values()), return_exceptions=True)
     for name, r in zip(jobs, res):
         if isinstance(r, BaseException):
             out["status"][name] = {"ok": False, "detail": (str(r) or type(r).__name__)[:160]}
