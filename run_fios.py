@@ -592,8 +592,12 @@ def status() -> int:
         line("OK" if MAC_AGENT.exists() and loaded else "FAIL", "starts at log-in / restarts after a crash",
              "" if loaded else f"{Path(sys.executable).name} run_fios.py --install")
         sched = subprocess.run(["pmset", "-g", "sched"], capture_output=True, text=True).stdout.lower()
-        line("OK" if "wake" in sched else "FAIL", "Mac wakes itself before 08:15 IST on weekdays",
-             "" if "wake" in sched else "run_fios.py --install and type your Mac password when asked")
+        # only FIOS's weekday repeat counts, not macOS's own one-off wake events
+        repeat = sched.split("repeating power events:")[1].split("scheduled power events:")[0] \
+            if "repeating power events:" in sched else ""
+        woke = "wake" in repeat
+        line("OK" if woke else "FAIL", "Mac wakes itself before 08:15 IST on weekdays",
+             "" if woke else "run_fios.py --install and type your Mac password when asked")
         batt = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
         if "Battery Power" in batt:
             line("WARN", "on battery: plug in the charger, macOS can still sleep on battery during market hours")
