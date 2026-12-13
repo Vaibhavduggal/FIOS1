@@ -6,7 +6,7 @@
 set -euo pipefail
 
 REPO="vaibhavduggal/fios1"
-BRANCH="${FIOS_BRANCH:-claude/admiring-edison-h324vd}"
+BRANCH="${FIOS_BRANCH:-main}"
 DIR="$HOME/FIOS"
 say() { printf '\n[FIOS setup] %s\n' "$*"; }
 

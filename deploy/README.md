@@ -38,7 +38,7 @@ ssh -i path/to/the-downloaded-key.key ubuntu@YOUR_PUBLIC_IP
 (On Mac/Linux, first: `chmod 600 path/to/the-downloaded-key.key`.) Then, on the server:
 
 ```bash
-read -rsp "GitHub token: " T; echo; curl -fsSL -H "Authorization: Bearer $T" https://raw.githubusercontent.com/vaibhavduggal/fios1/claude/admiring-edison-h324vd/deploy/oracle_setup.sh -o setup.sh && FIOS_GH_TOKEN=$T bash setup.sh
+read -rsp "GitHub token: " T; echo; curl -fsSL -H "Authorization: Bearer $T" https://raw.githubusercontent.com/vaibhavduggal/fios1/main/deploy/oracle_setup.sh -o setup.sh && FIOS_GH_TOKEN=$T bash setup.sh
 ```
 
 It asks for your Jev (TypeSafe) key, installs everything, and prints your FIOS address

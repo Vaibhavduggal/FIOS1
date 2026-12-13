@@ -35,7 +35,10 @@ async def _record() -> None:
 async def _evening() -> None:
     n = await pool.settle()
     got = await minutes.collect("1m", "8d")
-    logger.info("evening jobs: %s pool days scored, minute bars saved for %s", n, got.get("saved"))
+    # 5-minute bars go back 60 days, so a PC that was off for weeks still fills its gaps
+    got5 = await minutes.collect("5m", "60d")
+    logger.info("evening jobs: %s pool days scored, minute bars saved for %s (5m: %s)",
+                n, got.get("saved"), got5.get("saved"))
 
 
 async def step(now: datetime, state: dict) -> list[str]:

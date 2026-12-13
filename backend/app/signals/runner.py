@@ -24,6 +24,14 @@ from app.signals.store import Store
 from app.signals.universe import INDICES, MACRO, STOCK_BY_TICKER
 
 logger = logging.getLogger("fios.signals.runner")
+
+
+def limit(serverless_s: float, local_s: float) -> float:
+    """Time limit for one step of a sweep. On Vercel every request had to finish within 60 s, so each step got a
+    few seconds and caught up over several sweeps. On your computer or a server nothing waits on a sweep (pages
+    read the last snapshot), so each step gets the time it needs: all key headlines judged by Jev in one sweep,
+    the whole night of GDELT on the first, every beta and quote."""
+    return serverless_s if os.getenv("SIGNALS_SERVERLESS") == "1" else local_s
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -159,8 +167,8 @@ class SignalRunner:
         async with self._lock:
             self._dirty = False
             phys_task = asyncio.create_task(asyncio.wait_for(
-                physical.fetch_all(), timeout=float(os.environ.get("SIGNALS_PHYSICAL_SEC", "22"))))
-            intel_task = asyncio.create_task(asyncio.wait_for(intel.fetch_all(), timeout=18))
+                physical.fetch_all(), timeout=float(os.environ.get("SIGNALS_PHYSICAL_SEC", limit(22, 45)))))
+            intel_task = asyncio.create_task(asyncio.wait_for(intel.fetch_all(), timeout=limit(18, 40)))
             tasks = []
             google = force or self._due("news", self._news_min())
             if google or self._due("feeds", float(os.getenv("SIGNALS_FEEDS_MIN", "1"))):
@@ -170,11 +178,11 @@ class SignalRunner:
             if sources.x_enabled() and (force or self._due("x", self._x_min())):
                 tasks.append(self._poll_x())
             if force or self._due("market", 2):
-                tasks.append(asyncio.wait_for(self._poll_market(), timeout=12))
+                tasks.append(asyncio.wait_for(self._poll_market(), timeout=limit(12, 25)))
             if tasks:
                 try:
                     await asyncio.wait_for(asyncio.gather(*tasks, return_exceptions=True),
-                                           timeout=float(os.getenv("SIGNALS_INGEST_SEC", "26")))
+                                           timeout=float(os.getenv("SIGNALS_INGEST_SEC", limit(26, 150))))
                 except asyncio.TimeoutError:
                     logger.warning("ingest hit its time limit; scoring with what arrived")
             if self._due("prune", 360):
@@ -301,7 +309,7 @@ class SignalRunner:
         """Fill in the whole last 24h of GDELT 15-min files (the window the engine and backtest use),
         a time-boxed chunk per refresh, so a fresh serverless instance catches up within a few requests.
         Returns the number of 15-min files added (0 when the 24h were already complete)."""
-        budget_s = budget_s or float(os.getenv("SIGNALS_GDELT_BACKFILL_SEC", "20"))
+        budget_s = budget_s or float(os.getenv("SIGNALS_GDELT_BACKFILL_SEC", limit(20, 120)))
         newest = self.store.get("gdelt_slot")
         if not newest:
             return 0
@@ -439,14 +447,14 @@ class SignalRunner:
     async def _recompute(self, phys_task: asyncio.Task | None = None, intel_task: asyncio.Task | None = None) -> None:
         items = self.store.recent_items(36)
         if phys_task is None:
-            phys_task = asyncio.create_task(asyncio.wait_for(physical.fetch_all(), timeout=22))
+            phys_task = asyncio.create_task(asyncio.wait_for(physical.fetch_all(), timeout=limit(22, 45)))
         if intel_task is None:
-            intel_task = asyncio.create_task(asyncio.wait_for(intel.fetch_all(), timeout=18))
-        outlook_task = (asyncio.create_task(asyncio.wait_for(outlook.build(self.snapshot), timeout=10))
+            intel_task = asyncio.create_task(asyncio.wait_for(intel.fetch_all(), timeout=limit(18, 40)))
+        outlook_task = (asyncio.create_task(asyncio.wait_for(outlook.build(self.snapshot), timeout=limit(10, 30)))
                         if self.snapshot.get("events") else None)
         weigh = None
         try:
-            weigh = await asyncio.wait_for(jev.weigher(items, datetime.now(timezone.utc)), timeout=10)
+            weigh = await asyncio.wait_for(jev.weigher(items, datetime.now(timezone.utc), budget_s=limit(9, 55)), timeout=limit(10, 60))
             if weigh is not None:
                 got, want = jev.coverage()
                 self._mark("jev", want == 0 or got / want >= 0.8,
@@ -485,14 +493,15 @@ class SignalRunner:
         for ev in events:
             expand_signals(ev, self.betas, self.macro_quotes)
         try:
-            await asyncio.wait_for(self._update_betas(events), timeout=8)
+            await asyncio.wait_for(self._update_betas(events, budget=int(limit(16, 80))), timeout=limit(8, 45))
             for ev in events:
                 expand_signals(ev, self.betas, self.macro_quotes)
         except Exception as e:  # noqa: BLE001
             logger.warning("beta update failed: %s", e or type(e).__name__)
         board = stock_board(events)
         by_id = {e.id: e for e in events}
-        missing = [STOCK_BY_TICKER[b["ticker"]].yahoo for b in board[:30] if b["ticker"] not in self.stock_quotes]
+        missing = [STOCK_BY_TICKER[b["ticker"]].yahoo for b in board[:int(limit(30, 110))]
+                   if b["ticker"] not in self.stock_quotes]
 
         async def board_quotes():
             if missing:
@@ -500,9 +509,9 @@ class SignalRunner:
                 self.stock_quotes.update({s.removesuffix(".NS"): v for s, v in q.items()})
         # quotes, price reactions and AI briefs are independent: run together, bounded
         for name, res in zip(("board quotes", "reactions", "briefs"), await asyncio.gather(
-                asyncio.wait_for(board_quotes(), timeout=8),
-                asyncio.wait_for(self._update_reactions(board, by_id), timeout=8),
-                asyncio.wait_for(self._update_briefs(events), timeout=8), return_exceptions=True)):
+                asyncio.wait_for(board_quotes(), timeout=limit(8, 25)),
+                asyncio.wait_for(self._update_reactions(board, by_id), timeout=limit(8, 25)),
+                asyncio.wait_for(self._update_briefs(events), timeout=limit(8, 25)), return_exceptions=True)):
             if isinstance(res, BaseException):
                 logger.warning("%s update failed: %s", name, res or type(res).__name__)
         sat_only = {e.id for e in events if e.items and all(i.get("source") in ("satellite", "outlook", "intel") for i in e.items)}
@@ -574,7 +583,7 @@ async def plan_snapshot(r: "SignalRunner", as_of: datetime) -> dict:
     await jev._load_answers()  # a cold instance scores the lock with the saved Jev answers, as a warm one does
     if jev.enabled():  # and asks Jev about any key headline it lacks, so "no Jev, no trade" never trips on a restart
         try:
-            await asyncio.wait_for(jev.judge_pending(items, as_of), timeout=9)
+            await asyncio.wait_for(jev.judge_pending(items, as_of), timeout=limit(9, 60))
         except Exception as e:  # noqa: BLE001
             logger.warning("Jev top-up before the lock rebuild: %s", e or type(e).__name__)
     weigh = jev.cached_weigh()
@@ -587,7 +596,7 @@ async def plan_snapshot(r: "SignalRunner", as_of: datetime) -> dict:
     need = [STOCK_BY_TICKER[b["ticker"]].yahoo for b in board[:110] if b["ticker"] not in r.stock_quotes]
     if need:
         try:
-            q = await asyncio.wait_for(market.quotes(need), timeout=8)
+            q = await asyncio.wait_for(market.quotes(need), timeout=limit(8, 25))
             r.stock_quotes.update({k.removesuffix(".NS"): v for k, v in q.items()})
         except Exception as e:  # noqa: BLE001
             logger.warning("plan snapshot quotes failed: %s", e or type(e).__name__)
