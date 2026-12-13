@@ -418,12 +418,26 @@ export type Commodity = {
     why: { label: string; push: number; headlines: string[] }[] };
   jev?: { up5?: number | null; up20?: number | null } | null;
   outlook: Record<"5" | "20", CommodityHorizon>;
+  check?: Record<"5" | "20", CommodityCheck>;
   stocks: { ticker: string; name: string; sign: number; weight: number; why: string; index?: boolean }[];
 };
 export type Outlook = { generated_at: string; commodities: Commodity[]; weights: Record<string, number>;
   flows: Record<string, { label: string; date: string; last7_t: number; base90_t: number; change: number | null; yoy?: number | null }>;
   calibration_period?: string[] };
 export const getOutlook = () => fetchApi<Outlook>("/api/signals/outlook");
+
+export type CheckStats = { n: number; calls: number; hit: number | null; brier: number | null };
+export type BtStats = { n: number; calls?: number; hit?: number | null; brier?: number; avg_pct?: number | null };
+export type CommodityCheck = { live?: CheckStats | null; live_challenger?: CheckStats | null; promoted: boolean;
+  p_challenger?: number | null; shown: "outlook" | "challenger";
+  backtest?: Record<"early" | "test", Record<"outlook" | "challenger", BtStats>> | null };
+export type CommodityCheckReport = { as_of: string; pending: number; recorded_days: number; how: string;
+  backtest_note?: string;
+  summary: { key: string; h: string; live: CheckStats; live_challenger: CheckStats; promoted: boolean;
+    inputs: Record<string, { n: number; right: number | null }> }[];
+  recent: { day: string; key: string; name: string; h: string; on: string; call: string; p: number; ret: number;
+    hit: boolean | null; text: string; wrong: string[] }[] };
+export const getOutlookCheck = () => fetchApi<CommodityCheckReport>("/api/signals/outlook/check");
 
 export type CompanyNewsRow = { title: string; url: string; publisher: string; published: string; kind: string; label: string;
   tone: number; stocks: string[]; sources: number };

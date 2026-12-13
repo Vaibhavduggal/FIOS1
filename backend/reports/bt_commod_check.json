@@ -1,0 +1,360 @@
+{
+ "period": [
+  "2025-12-03",
+  "2026-12-09"
+ ],
+ "test_from": "2026-08-07",
+ "commodities": {
+  "GOLD": {
+   "5": {
+    "early": {
+     "outlook": {
+      "n": 106,
+      "calls": 3,
+      "hit": 0.333,
+      "brier": 0.2555,
+      "avg_pct": -1.39
+     },
+     "challenger": {
+      "n": 106,
+      "calls": 34,
+      "hit": 0.206,
+      "brier": 0.2682,
+      "avg_pct": -2.63
+     }
+    },
+    "test": {
+     "outlook": {
+      "n": 81,
+      "calls": 11,
+      "hit": 0.455,
+      "brier": 0.253,
+      "avg_pct": -0.79
+     },
+     "challenger": {
+      "n": 81,
+      "calls": 40,
+      "hit": 0.4,
+      "brier": 0.2561,
+      "avg_pct": -0.32
+     }
+    }
+   },
+   "20": {
+    "early": {
+     "outlook": {
+      "n": 106,
+      "calls": 15,
+      "hit": 0.333,
+      "brier": 0.2491,
+      "avg_pct": -3.13
+     },
+     "challenger": {
+      "n": 106,
+      "calls": 70,
+      "hit": 0.4,
+      "brier": 0.2922,
+      "avg_pct": -2.84
+     }
+    },
+    "test": {
+     "outlook": {
+      "n": 66,
+      "calls": 24,
+      "hit": 0.375,
+      "brier": 0.2447,
+      "avg_pct": -1.95
+     },
+     "challenger": {
+      "n": 66,
+      "calls": 40,
+      "hit": 0.95,
+      "brier": 0.2073,
+      "avg_pct": 5.61
+     }
+    }
+   }
+  },
+  "BRENT": {
+   "5": {
+    "early": {
+     "outlook": {
+      "n": 106,
+      "calls": 0,
+      "hit": null,
+      "brier": 0.2474,
+      "avg_pct": null
+     },
+     "challenger": {
+      "n": 106,
+      "calls": 58,
+      "hit": 0.431,
+      "brier": 0.2609,
+      "avg_pct": -1.89
+     }
+    },
+    "test": {
+     "outlook": {
+      "n": 81,
+      "calls": 0,
+      "hit": null,
+      "brier": 0.2457,
+      "avg_pct": null
+     },
+     "challenger": {
+      "n": 81,
+      "calls": 42,
+      "hit": 0.476,
+      "brier": 0.2516,
+      "avg_pct": -1.52
+     }
+    }
+   },
+   "20": {
+    "early": {
+     "outlook": {
+      "n": 106,
+      "calls": 0,
+      "hit": null,
+      "brier": 0.2493,
+      "avg_pct": null
+     },
+     "challenger": {
+      "n": 106,
+      "calls": 74,
+      "hit": 0.324,
+      "brier": 0.2867,
+      "avg_pct": -4.7
+     }
+    },
+    "test": {
+     "outlook": {
+      "n": 66,
+      "calls": 0,
+      "hit": null,
+      "brier": 0.2505,
+      "avg_pct": null
+     },
+     "challenger": {
+      "n": 66,
+      "calls": 46,
+      "hit": 0.413,
+      "brier": 0.2744,
+      "avg_pct": -2.63
+     }
+    }
+   }
+  },
+  "SILVER": {
+   "5": {
+    "early": {
+     "outlook": {
+      "n": 106,
+      "calls": 0,
+      "hit": null,
+      "brier": 0.2517,
+      "avg_pct": null
+     },
+     "challenger": {
+      "n": 106,
+      "calls": 21,
+      "hit": 0.286,
+      "brier": 0.262,
+      "avg_pct": -4.51
+     }
+    },
+    "test": {
+     "outlook": {
+      "n": 81,
+      "calls": 0,
+      "hit": null,
+      "brier": 0.2507,
+      "avg_pct": null
+     },
+     "challenger": {
+      "n": 81,
+      "calls": 27,
+      "hit": 0.481,
+      "brier": 0.253,
+      "avg_pct": 1.19
+     }
+    }
+   },
+   "20": {
+    "early": {
+     "outlook": {
+      "n": 106,
+      "calls": 6,
+      "hit": 0.833,
+      "brier": 0.2459,
+      "avg_pct": 2.25
+     },
+     "challenger": {
+      "n": 106,
+      "calls": 23,
+      "hit": 0.087,
+      "brier": 0.2741,
+      "avg_pct": -10.75
+     }
+    },
+    "test": {
+     "outlook": {
+      "n": 66,
+      "calls": 8,
+      "hit": 0.875,
+      "brier": 0.2434,
+      "avg_pct": 10.98
+     },
+     "challenger": {
+      "n": 66,
+      "calls": 14,
+      "hit": 0.714,
+      "brier": 0.2241,
+      "avg_pct": 8.14
+     }
+    }
+   }
+  },
+  "NATGAS": {
+   "5": {
+    "early": {
+     "outlook": {
+      "n": 106,
+      "calls": 0,
+      "hit": null,
+      "brier": 0.2524,
+      "avg_pct": null
+     },
+     "challenger": {
+      "n": 106,
+      "calls": 80,
+      "hit": 0.562,
+      "brier": 0.2449,
+      "avg_pct": -0.31
+     }
+    },
+    "test": {
+     "outlook": {
+      "n": 81,
+      "calls": 0,
+      "hit": null,
+      "brier": 0.2498,
+      "avg_pct": null
+     },
+     "challenger": {
+      "n": 81,
+      "calls": 12,
+      "hit": 0.25,
+      "brier": 0.2621,
+      "avg_pct": -0.07
+     }
+    }
+   },
+   "20": {
+    "early": {
+     "outlook": {
+      "n": 106,
+      "calls": 49,
+      "hit": 0.551,
+      "brier": 0.2445,
+      "avg_pct": 0.53
+     },
+     "challenger": {
+      "n": 106,
+      "calls": 84,
+      "hit": 0.476,
+      "brier": 0.2733,
+      "avg_pct": -1.06
+     }
+    },
+    "test": {
+     "outlook": {
+      "n": 66,
+      "calls": 13,
+      "hit": 0.308,
+      "brier": 0.259,
+      "avg_pct": 0.43
+     },
+     "challenger": {
+      "n": 66,
+      "calls": 27,
+      "hit": 0.074,
+      "brier": 0.2891,
+      "avg_pct": -5.17
+     }
+    }
+   }
+  },
+  "COPPER": {
+   "5": {
+    "early": {
+     "outlook": {
+      "n": 106,
+      "calls": 0,
+      "hit": null,
+      "brier": 0.25,
+      "avg_pct": null
+     },
+     "challenger": {
+      "n": 106,
+      "calls": 11,
+      "hit": 1.0,
+      "brier": 0.2464,
+      "avg_pct": 1.84
+     }
+    },
+    "test": {
+     "outlook": {
+      "n": 81,
+      "calls": 0,
+      "hit": null,
+      "brier": 0.2524,
+      "avg_pct": null
+     },
+     "challenger": {
+      "n": 81,
+      "calls": 24,
+      "hit": 0.417,
+      "brier": 0.2569,
+      "avg_pct": -0.95
+     }
+    }
+   },
+   "20": {
+    "early": {
+     "outlook": {
+      "n": 106,
+      "calls": 0,
+      "hit": null,
+      "brier": 0.2492,
+      "avg_pct": null
+     },
+     "challenger": {
+      "n": 106,
+      "calls": 27,
+      "hit": 0.074,
+      "brier": 0.2652,
+      "avg_pct": -4.03
+     }
+    },
+    "test": {
+     "outlook": {
+      "n": 66,
+      "calls": 0,
+      "hit": null,
+      "brier": 0.25,
+      "avg_pct": null
+     },
+     "challenger": {
+      "n": 66,
+      "calls": 33,
+      "hit": 0.333,
+      "brier": 0.2727,
+      "avg_pct": -1.94
+     }
+    }
+   }
+  }
+ },
+ "note": "Walk-forward over last year: the challenger only ever learns from forecasts whose outcome was already known. 'test' = the months after the outlook's inputs were chosen. Brier score: 0.25 is a coin flip, lower is better."
+}

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import time
@@ -235,7 +236,22 @@ async def outlook_route():
     """Commodity outlook (gold, crude, silver, gas, copper) for the next week and month: news pressure,
     momentum, dollar/yields and satellite oil flows, read together by Jev, plus the stocks each moves."""
     snap = await _live_snapshot()
-    return await outlook.build(snap)
+    out = await outlook.build(snap)
+    try:  # each commodity's live record and the self-correcting challenger (display only)
+        from app.signals import commodlearn
+        return await asyncio.wait_for(commodlearn.view(out), timeout=15)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("commodity check unavailable: %s", e or type(e).__name__)
+        return out
+
+
+@router.get("/outlook/check")
+async def outlook_check_route():
+    """Was FIOS right about gold, crude, silver, gas and copper? Every evening's forecast, scored after 5 and
+    20 trading days, why each miss happened (which inputs pointed the wrong way), how often each input has
+    been right, and the self-correcting challenger's record."""
+    from app.signals import commodlearn
+    return await commodlearn.report()
 
 
 @router.get("/intel")

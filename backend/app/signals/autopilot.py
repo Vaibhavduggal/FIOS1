@@ -42,6 +42,13 @@ async def _evening() -> None:
     got5 = await minutes.collect("5m", "5d" if any(d >= recent for d in have5) and len(have5) >= 40 else "60d")
     logger.info("evening jobs: %s pool days scored, minute bars saved for %s (5m: %s)",
                 n, got.get("saved"), got5.get("saved"))
+    try:  # commodity forecasts: score the ones that are due, write down today's
+        from app.signals import commodlearn
+        from app.signals.runner import get_runner
+        cm = await asyncio.wait_for(commodlearn.daily(get_runner().outlook), timeout=120)
+        logger.info("commodity check: %s scored, %s recorded", cm["settled"], cm["recorded"])
+    except Exception as e:  # noqa: BLE001
+        logger.warning("commodity check failed: %s", e or type(e).__name__)
 
 
 async def _catch_up() -> None:
