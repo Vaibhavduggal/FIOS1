@@ -34,7 +34,11 @@ scores the days it missed and saves the minute bars Yahoo still has (about a wee
 stays off through 08:45-15:30 has no forward-test record: such days are not rebuilt afterwards, so the record
 stays a real forward test.
 
-Phone on the same Wi-Fi: `FIOS_LAN=1` in `fios.env`, then open the address FIOS prints. `python run_fios.py
+**Always on, even when the computer is off:** run the same FIOS on a free Oracle Cloud server
+(`deploy/README.md`). Your computer then keeps a synced copy of every record in this folder and opens the
+online dashboard (also from your phone, with a password).
+
+Phone on the same Wi-Fi: `FIOS_LAN=1` and a `FIOS_PASSWORD` in `fios.env`, then open the address FIOS prints. `python run_fios.py
 --status` shows whether it runs and the last locked day; `--uninstall` removes the automatic start and wake.
 
 Developers: `backend/scripts/build_dashboard.sh` rebuilds `backend/app/dashboard` from `frontend/` (needs

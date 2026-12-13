@@ -5,16 +5,21 @@ the dashboard, all on one address (http://localhost:8000). Start it with `python
 from __future__ import annotations
 
 import asyncio
+import base64
+import hmac
+import io
 import logging
 import os
+import tarfile
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 
-from app.signals import autopilot
+from app.signals import autopilot, ledger
 from app.signals.router import router as signals_router
 from app.signals.runner import get_runner
 
@@ -47,6 +52,44 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(signals_router, prefix="/api")
+
+
+def _password_ok(header: str, password: str) -> bool:
+    if not header.startswith("Basic "):
+        return False
+    try:
+        _, _, given = base64.b64decode(header[6:]).decode().partition(":")
+    except Exception:  # noqa: BLE001
+        return False
+    return hmac.compare_digest(given.encode(), password.encode())
+
+
+@app.middleware("http")
+async def require_password(request: Request, call_next):
+    """FIOS_PASSWORD set (a server on the internet): every page and API call needs it (any user name).
+    The browser asks once and remembers it for the site."""
+    password = os.getenv("FIOS_PASSWORD")
+    if password and request.url.path != "/health" and request.method != "OPTIONS" \
+            and not _password_ok(request.headers.get("authorization", ""), password):
+        return Response("FIOS: password required", status_code=401, headers={"WWW-Authenticate": 'Basic realm="FIOS"'})
+    return await call_next(request)
+
+
+@app.get("/api/export")
+async def export_store():
+    """All of FIOS's records (ledger, learning pool, Jev answers, minute bars) as one .tar.gz, for
+    `python run_fios.py --sync` on your own computer. Behind FIOS_PASSWORD on a server."""
+    def build() -> bytes:
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+            if ledger.LOCAL_DIR.exists():
+                for f in sorted(ledger.LOCAL_DIR.rglob("*")):
+                    if f.is_file() and not f.name.endswith(".part"):
+                        tar.add(f, arcname=f.relative_to(ledger.LOCAL_DIR).as_posix())
+        return buf.getvalue()
+    body = await asyncio.to_thread(build)
+    return Response(body, media_type="application/gzip",
+                    headers={"content-disposition": 'attachment; filename="fios-store.tar.gz"'})
 
 
 @app.get("/health")

@@ -5,6 +5,12 @@
     python run_fios.py --install    also start FIOS at log-in and wake the computer at 08:15 IST on weekdays
     python run_fios.py --uninstall  undo --install
     python run_fios.py --status     is FIOS running, and when did it last lock a list?
+    python run_fios.py --sync       copy the online FIOS's records into this folder (needs FIOS_SERVER)
+    python run_fios.py --local      run FIOS here even though fios.env names an online FIOS
+
+Online FIOS (always on, see deploy/README.md): the same program runs 24/7 on a server. Put its address and
+password in this computer's fios.env (FIOS_SERVER, FIOS_SERVER_PASSWORD): this computer then only keeps a copy
+of all the records in this folder and opens the online dashboard; it does not run a second FIOS.
 
 First start: makes a Python environment in .venv, installs FIOS's packages there and writes fios.env (your
 settings: put your Jev key in it). Data: backend/data (signals database and the ledger: paper record, learning
@@ -68,9 +74,16 @@ FIOS_HOLIDAYS=
 OPENROUTER_API_KEY=
 X_BEARER_TOKEN=
 
-# 1 = also reachable from your phone on the same Wi-Fi (http://<this computer's address>:8000).
+# 1 = also reachable from your phone on the same Wi-Fi (http://<this computer's address>:8000). Needs a
+# password: anyone on the network could otherwise open FIOS.
 FIOS_LAN=0
 FIOS_PORT=8000
+FIOS_PASSWORD=
+
+# Online FIOS (always on): its address and password. With these set, this computer keeps a synced copy of
+# all records in this folder and opens the online dashboard instead of running FIOS itself.
+FIOS_SERVER=
+FIOS_SERVER_PASSWORD=
 """
 
 
@@ -105,6 +118,21 @@ def ensure_venv() -> None:
     subprocess.run([str(venv_python()), "-m", "pip", "install", "-q", "-r", str(BACKEND / "requirements.txt")],
                    check=True, env=env)
     stamp.write_text(req)
+
+
+def set_setting(key: str, value: str) -> None:
+    """Write KEY=value into fios.env (replacing the line if it is there)."""
+    read_env()
+    lines = ENV_FILE.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines):
+        if line.split("=", 1)[0].strip() == key:
+            lines[i] = f"{key}={value}"
+            break
+    else:
+        lines.append(f"{key}={value}")
+    ENV_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if not WINDOWS:
+        ENV_FILE.chmod(0o600)
 
 
 def read_env() -> dict[str, str]:
@@ -174,7 +202,11 @@ def log_file() -> Path:
 
 
 def start_server(settings: dict[str, str]) -> subprocess.Popen:
-    host = "0.0.0.0" if settings.get("FIOS_LAN") == "1" else "127.0.0.1"
+    lan = settings.get("FIOS_LAN") == "1"
+    if lan and not settings.get("FIOS_PASSWORD"):
+        say("FIOS_LAN=1 needs FIOS_PASSWORD in fios.env; staying on this computer only (localhost)")
+        lan = False
+    host = "0.0.0.0" if lan else "127.0.0.1"
     log = open(log_file(), "a", encoding="utf-8")  # noqa: SIM115 (open for the server's lifetime)
     log.write(f"\n===== FIOS start {datetime.now().isoformat(timespec='seconds')} =====\n")
     log.flush()
@@ -194,6 +226,8 @@ class KeepAwake:
 
     @staticmethod
     def wanted(now: datetime | None = None) -> bool:
+        if not (WINDOWS or MAC or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+            return False  # a server: it never sleeps
         t = (now or datetime.now(timezone.utc)).astimezone(IST)
         return t.weekday() < 5 and AWAKE_FROM <= (t.hour, t.minute) < AWAKE_UNTIL
 
@@ -224,9 +258,62 @@ class KeepAwake:
                 self.proc.terminate()
 
 
-def run(background: bool) -> None:
+def _server_request(settings: dict[str, str], path: str) -> urllib.request.Request:
+    import base64
+    url = settings["FIOS_SERVER"].rstrip("/") + path
+    tok = base64.b64encode(f"fios:{settings.get('FIOS_SERVER_PASSWORD', '')}".encode()).decode()
+    return urllib.request.Request(url, headers={"Authorization": f"Basic {tok}"})
+
+
+def sync(settings: dict[str, str]) -> bool:
+    """Copy every record from the online FIOS into backend/data/store (server copies win)."""
+    import shutil
+    import tarfile
+    if not settings.get("FIOS_SERVER"):
+        say("FIOS_SERVER is not set in fios.env: nothing to sync from")
+        return False
+    tmp = ROOT / ".cache" / "sync"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    try:
+        with urllib.request.urlopen(_server_request(settings, "/api/export"), timeout=120) as r:
+            archive = tmp / "store.tar.gz"
+            archive.write_bytes(r.read())
+        with tarfile.open(archive, "r:gz") as tar:
+            for m in tar.getmembers():  # only plain files inside the store folder
+                if not m.isfile() or m.name.startswith(("/", "\\")) or ".." in Path(m.name).parts:
+                    continue
+                dest = STORE.joinpath(*Path(m.name).parts)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                src = tar.extractfile(m)
+                if src:
+                    part = dest.with_name(dest.name + ".part")
+                    part.write_bytes(src.read())
+                    part.replace(dest)
+        n = sum(1 for _ in STORE.rglob("*") if _.is_file())
+        say(f"Synced the online FIOS's records into {STORE} ({n} files)")
+        return True
+    except Exception as e:  # noqa: BLE001
+        say(f"Sync failed ({e}); the copy in this folder is unchanged")
+        return False
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def follow(settings: dict[str, str], background: bool) -> None:
+    """This computer follows the online FIOS: keep the records in sync here, open its dashboard."""
+    sync(settings)
+    if not background:
+        webbrowser.open(settings["FIOS_SERVER"])
+        say(f"Online FIOS: {settings['FIOS_SERVER']}  (to run FIOS on this computer instead: --local)")
+
+
+def run(background: bool, local: bool = False) -> None:
     ensure_python()
     settings = read_env()
+    if settings.get("FIOS_SERVER") and not local:
+        follow(settings, background)
+        return
     p = port(settings)
     if health(p):
         say(f"FIOS is already running: http://localhost:{p}")
@@ -365,12 +452,37 @@ def install() -> None:
         say(f"To wake (or power on) the Mac by itself, macOS asks for your password once: sudo pmset repeat "
             f"wakeorpoweron MTWRF {wake}")
         subprocess.run(["sudo", "pmset", "repeat", "wakeorpoweron", "MTWRF", wake], check=False)
+    elif hasattr(os, "geteuid") and os.geteuid() == 0:
+        user = os.environ.get("SUDO_USER") or "root"
+        Path("/etc/systemd/system/fios.service").write_text(f"""[Unit]
+Description=FIOS India Market Monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User={user}
+WorkingDirectory={ROOT}
+ExecStart={venv_python()} {ROOT / 'run_fios.py'} --background --local
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+""")
+        subprocess.run(["systemctl", "daemon-reload"], check=True)
+        subprocess.run(["systemctl", "enable", "--now", "fios"], check=True)
+        say("Installed as a service: FIOS runs all the time and restarts itself (systemctl status fios).")
+        return
     else:
-        say("Automatic start is set up for Windows and macOS only. On Linux, add `python3 run_fios.py --background` "
-            "to your desktop's autostart and use `rtcwake` for the 08:15 IST wake.")
+        say("On Linux: `sudo python3 run_fios.py --install` runs FIOS as an always-on service (a server). On a "
+            "Linux desktop, add `python3 run_fios.py --background` to autostart and use `rtcwake` for the wake.")
 
 
 def uninstall() -> None:
+    if not WINDOWS and not MAC and Path("/etc/systemd/system/fios.service").exists():
+        subprocess.run(["systemctl", "disable", "--now", "fios"], check=False)
+        Path("/etc/systemd/system/fios.service").unlink(missing_ok=True)
+        subprocess.run(["systemctl", "daemon-reload"], check=False)
     if WINDOWS:
         subprocess.run(["schtasks", "/Delete", "/TN", TASK, "/F"], check=False)
     elif MAC:
@@ -399,17 +511,32 @@ def main() -> None:
     g.add_argument("--install", action="store_true", help="start at log-in and wake at 08:15 IST on weekdays")
     g.add_argument("--uninstall", action="store_true", help="remove the automatic start and wake")
     g.add_argument("--status", action="store_true", help="show whether FIOS is running")
+    g.add_argument("--sync", action="store_true", help="copy the online FIOS's records into this folder")
+    g.add_argument("--setup", action="store_true", help="only prepare .venv and fios.env, then stop")
     ap.add_argument("--background", action="store_true", help="no browser window (used by the automatic start)")
+    ap.add_argument("--set", nargs=2, metavar=("KEY", "VALUE"), help="write one setting into fios.env")
+    ap.add_argument("--local", action="store_true", help="run FIOS here even if fios.env names an online FIOS")
     a = ap.parse_args()
+    if a.set:
+        set_setting(*a.set)
+        return
     if a.install:
         install()
-        run(background=False)
+        if not (hasattr(os, "geteuid") and os.geteuid() == 0 and not WINDOWS and not MAC):
+            run(background=False, local=a.local)
     elif a.uninstall:
         uninstall()
     elif a.status:
         status()
+    elif a.sync:
+        sys.exit(0 if sync(read_env()) else 1)
+    elif a.setup:
+        ensure_python()
+        read_env()
+        ensure_venv()
+        say("Ready.")
     else:
-        run(background=a.background)
+        run(background=a.background, local=a.local)
 
 
 if __name__ == "__main__":
