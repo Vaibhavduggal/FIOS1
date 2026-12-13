@@ -7,11 +7,13 @@ import { Panel } from "./ui";
 const HORIZONS = [1, 5, 20];
 const FILTERS = ["all", "buy", "sell", "hold"] as const;
 
-function ActionPill({ a }: { a: string }) {
-  const c = actionColor(a);
+function ActionPill({ a, edge = true }: { a: string; edge?: boolean }) {
+  // a call type that did not beat a coin flip on unseen data is shown grey: it is not a signal
+  const c = edge ? actionColor(a) : "#6b7085";
   return (
     <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded whitespace-nowrap"
-      style={{ color: c, background: `${c}1f`, border: `1px solid ${c}55` }}>{a}</span>
+      title={edge ? undefined : "This kind of call did not beat a coin flip on data it never saw: no edge, not a signal"}
+      style={{ color: c, background: `${c}1f`, border: `1px solid ${c}55` }}>{a}{edge ? "" : " · no edge"}</span>
   );
 }
 
@@ -21,7 +23,7 @@ function TrackBadge({ t }: { t: Idea["track"] }) {
     return <span className="text-[8px] font-mono" style={{ color: GREEN }} title={`Backtest: ${t.label} calls were right ${Math.round((t.hit || 0) * 100)}% of the time (${t.n} calls), avg ${pct(t.avg_pct)} vs Nifty`}>
       backtest {Math.round((t.hit || 0) * 100)}% ✓</span>;
   return <span className="text-[8px] font-mono text-fg-dim" title={t.verdict === "untested" ? "This horizon has not been backtested yet" : `Backtest: ${t.label} calls were right only ${Math.round((t.hit || 0) * 100)}% (${t.n} calls) - no proven edge yet`}>
-    {t.verdict === "untested" ? "untested" : t.verdict === "paper" ? `paper ${Math.round((t.hit || 0) * 100)}%` : `unproven (${Math.round((t.hit || 0) * 100)}%)`}</span>;
+    {t.verdict === "untested" ? "untested" : t.verdict === "paper" ? `paper ${Math.round((t.hit || 0) * 100)}%` : `coin flip or worse (${Math.round((t.hit || 0) * 100)}%)`}</span>;
 }
 
 function TrackStrip() {
@@ -123,7 +125,7 @@ export function TradeIdeas({ onOpen }: { onOpen: (ticker: string, horizon: numbe
               <tr key={r.ticker} onClick={() => onOpen(r.ticker, h)}
                 className="border-t border-[#151823] hover:bg-[#141826] cursor-pointer" title={r.reason}>
                 <td className="px-3 py-1.5">
-                  <ActionPill a={r.action} />
+                  <ActionPill a={r.action} edge={r.action === "HOLD" || r.track?.verdict === "reliable"} />
                   <div><TrackBadge t={r.track} /></div>
                 </td>
                 <td>
@@ -248,7 +250,7 @@ export function MonteCarloModal({ ticker, horizon, onClose }: { ticker: string; 
         <div className="flex items-center gap-3 px-4 h-11 border-b border-[#1f2230]">
           <span className="font-mono font-bold">{ticker}</span>
           {d && <span className="text-[11px] text-fg-dim truncate">{d.name} · ₹{d.price}</span>}
-          {d && <ActionPill a={d.action} />}
+          {d && <ActionPill a={d.action} edge={d.action === "HOLD" || d.track?.verdict === "reliable"} />}
           <div className="ml-auto flex gap-1">
             {HORIZONS.map((x) => (
               <button key={x} onClick={() => setH(x)}

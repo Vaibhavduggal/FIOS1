@@ -137,8 +137,8 @@ def explain(fc: dict, h: str, ret: float) -> dict:
     said = f"Said {o['call']} ({o['p']:.0%} up)"
     moved = f"{fc['name']} {'rose' if up else 'fell'} {abs(ret) * 100:.1f}%"
     fmt = lambda ks: ", ".join(f"{NAMES[k]} {vals[k]:+.2f}" for k in ks)  # noqa: E731
-    if o["call"] == "FLAT":
-        text = f"{said}: no call. {moved}."
+    if o["call"] not in ("UP", "DOWN"):
+        text = f"{said}: no call (nothing FIOS has tested beats a coin flip here). {moved}."
     elif (o["call"] == "UP") == up:
         text = f"{said}, right: {moved}." + (f" Helped: {fmt(right)}." if right else "")
     else:
@@ -156,7 +156,7 @@ def score(fc: dict, h: str, ret: float) -> dict:
     y = 1.0 if ret > 0 else 0.0
     o = fc["h"][h]
     out = {"ret": round(ret, 5), "up": ret > 0, "brier": round((o["p"] - y) ** 2, 4),
-           "hit": None if o["call"] == "FLAT" else (o["call"] == "UP") == (ret > 0)}
+           "hit": None if o["call"] not in ("UP", "DOWN") else (o["call"] == "UP") == (ret > 0)}
     if o.get("p_ch") is not None:
         out["brier_ch"] = round((o["p_ch"] - y) ** 2, 4)
         out["hit_ch"] = None if o["call_ch"] == "FLAT" else (o["call_ch"] == "UP") == (ret > 0)

@@ -408,7 +408,9 @@ export type Physical = {
 };
 export const getPhysical = () => fetchApi<Physical>("/api/signals/physical");
 
-export type CommodityHorizon = { p_up: number; p_rule: number; p_jev?: number | null; call: "UP" | "DOWN" | "FLAT";
+export type CommodityHorizon = { p_up: number; p_rule: number; p_jev?: number | null; call: "UP" | "DOWN" | "FLAT" | "NO EDGE";
+  edge?: "proven" | "base_rate" | "none"; p_reading?: number;
+  base?: { base_rate?: number; test_rate?: number; first_day?: string; base_test?: { n?: number; hit?: number; z?: number; brier?: number } } | null;
   proven?: boolean; inputs?: string[] | null; tested?: { rule: boolean; jev: boolean } | null;
   record?: Record<string, { n?: number; hit?: number; avg_pct?: number; t_indep?: number }> | null };
 export type Commodity = {

@@ -172,10 +172,33 @@ def affected_stocks(key: str) -> list[dict]:
     return out
 
 
-def combine(f: dict, j: dict | None, calib: dict | None) -> dict:
-    """Probability of up per horizon. calib (from the backtest) lists the inputs that held up for this
-    commodity and horizon; inputs that did not are left out, and Jev is weighted by its record."""
+_longrun: dict | None = None
+
+
+def longrun() -> dict:
+    """reports/commod_longrun.json (scripts/bt_commod_longrun.py): 2000-today, what beats a coin flip."""
+    global _longrun
+    if _longrun is None:
+        from pathlib import Path
+        import json
+        f = Path(__file__).resolve().parents[2] / "reports" / "commod_longrun.json"
+        try:
+            _longrun = json.loads(f.read_text()).get("commodities", {}) if f.exists() else {}
+        except (OSError, ValueError):
+            _longrun = {}
+    return _longrun
+
+
+def combine(f: dict, j: dict | None, calib: dict | None, key: str | None = None) -> dict:
+    """Probability of up per horizon, shown only when it beats a coin flip on years it never saw.
+
+    The news / trend / dollar / satellite / Jev reading is still computed (p_reading) and shown as context, but
+    none of it beat a coin flip: not on last year (calib: no input proven), not over 2017-2026 for the price
+    trends (scripts/bt_commod_longrun.py). What did beat a coin flip on 2017-2026 is the base rate: gold,
+    silver and copper rise in more weeks than they fall. So the forecast is that base rate where it passed,
+    and NO EDGE where nothing passed; a reading that passes its own test later takes over automatically."""
     out = {}
+    lr_all = longrun().get(key or "", {})
     for h in (5, 20):
         c = (calib or {}).get(str(h)) or {}
         inputs = c.get("inputs")
@@ -189,8 +212,17 @@ def combine(f: dict, j: dict | None, calib: dict | None) -> dict:
         p = (1 - wj) * p_rule + wj * (pj if pj is not None else 0.5)
         p = min(0.85, max(0.15, p))
         tested = (c.get("tested") or {}).get("rule", False)
-        out[str(h)] = {"p_up": round(p, 3), "p_rule": round(p_rule, 3), "p_jev": pj, "inputs": inputs,
-                       "call": "UP" if p >= 0.55 else "DOWN" if p <= 0.45 else "FLAT",
+        lr = lr_all.get(str(h)) or {}
+        if tested:
+            p_up, call, edge = p, "UP" if p >= 0.55 else "DOWN" if p <= 0.45 else "FLAT", "proven"
+        elif lr.get("beats_coin"):
+            p_up = float(lr["base_rate"])
+            call, edge = ("UP" if p_up > 0.5 else "DOWN"), "base_rate"
+        else:
+            p_up, call, edge = 0.5, "NO EDGE", "none"
+        out[str(h)] = {"p_up": round(p_up, 3), "p_reading": round(p, 3), "p_rule": round(p_rule, 3), "p_jev": pj,
+                       "inputs": inputs, "call": call, "edge": edge,
+                       "base": {k: lr.get(k) for k in ("base_rate", "test_rate", "base_test", "first_day")} if lr else None,
                        "tested": c.get("tested"), "proven": tested, "record": c.get("record")}
     return out
 
@@ -257,7 +289,7 @@ async def build(snap: dict) -> dict:
                     except Exception:  # noqa: BLE001
                         j = None
             return {"id": key, "name": COMMODITIES[key]["name"], "price": round(float(px[-1]), 3),
-                    "features": f, "jev": j, "outlook": combine(f, j, calib.get(key)),
+                    "features": f, "jev": j, "outlook": combine(f, j, calib.get(key), key),
                     "stocks": affected_stocks(key)}
         res = await asyncio.gather(*[one(k) for k in COMMODITIES], return_exceptions=True)
     rows = [r for r in res if isinstance(r, dict)]

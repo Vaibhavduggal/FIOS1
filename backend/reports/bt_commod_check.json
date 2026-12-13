@@ -10,10 +10,10 @@
     "early": {
      "outlook": {
       "n": 106,
-      "calls": 3,
-      "hit": 0.333,
-      "brier": 0.2555,
-      "avg_pct": -1.39
+      "calls": 106,
+      "hit": 0.434,
+      "brier": 0.2605,
+      "avg_pct": -0.82
      },
      "challenger": {
       "n": 106,
@@ -26,10 +26,10 @@
     "test": {
      "outlook": {
       "n": 81,
-      "calls": 11,
-      "hit": 0.455,
-      "brier": 0.253,
-      "avg_pct": -0.79
+      "calls": 81,
+      "hit": 0.395,
+      "brier": 0.2649,
+      "avg_pct": -0.68
      },
      "challenger": {
       "n": 81,
@@ -44,10 +44,10 @@
     "early": {
      "outlook": {
       "n": 106,
-      "calls": 15,
-      "hit": 0.333,
-      "brier": 0.2491,
-      "avg_pct": -3.13
+      "calls": 106,
+      "hit": 0.283,
+      "brier": 0.2813,
+      "avg_pct": -1.34
      },
      "challenger": {
       "n": 106,
@@ -60,10 +60,10 @@
     "test": {
      "outlook": {
       "n": 66,
-      "calls": 24,
-      "hit": 0.375,
-      "brier": 0.2447,
-      "avg_pct": -1.95
+      "calls": 66,
+      "hit": 0.061,
+      "brier": 0.3093,
+      "avg_pct": -5.29
      },
      "challenger": {
       "n": 66,
@@ -82,7 +82,7 @@
       "n": 106,
       "calls": 0,
       "hit": null,
-      "brier": 0.2474,
+      "brier": 0.25,
       "avg_pct": null
      },
      "challenger": {
@@ -98,7 +98,7 @@
       "n": 81,
       "calls": 0,
       "hit": null,
-      "brier": 0.2457,
+      "brier": 0.25,
       "avg_pct": null
      },
      "challenger": {
@@ -116,7 +116,7 @@
       "n": 106,
       "calls": 0,
       "hit": null,
-      "brier": 0.2493,
+      "brier": 0.25,
       "avg_pct": null
      },
      "challenger": {
@@ -132,7 +132,7 @@
       "n": 66,
       "calls": 0,
       "hit": null,
-      "brier": 0.2505,
+      "brier": 0.25,
       "avg_pct": null
      },
      "challenger": {
@@ -150,10 +150,10 @@
     "early": {
      "outlook": {
       "n": 106,
-      "calls": 0,
-      "hit": null,
-      "brier": 0.2517,
-      "avg_pct": null
+      "calls": 106,
+      "hit": 0.406,
+      "brier": 0.2581,
+      "avg_pct": -1.37
      },
      "challenger": {
       "n": 106,
@@ -166,10 +166,10 @@
     "test": {
      "outlook": {
       "n": 81,
-      "calls": 0,
-      "hit": null,
-      "brier": 0.2507,
-      "avg_pct": null
+      "calls": 81,
+      "hit": 0.395,
+      "brier": 0.2589,
+      "avg_pct": -1.61
      },
      "challenger": {
       "n": 81,
@@ -184,10 +184,10 @@
     "early": {
      "outlook": {
       "n": 106,
-      "calls": 6,
-      "hit": 0.833,
-      "brier": 0.2459,
-      "avg_pct": 2.25
+      "calls": 0,
+      "hit": null,
+      "brier": 0.25,
+      "avg_pct": null
      },
      "challenger": {
       "n": 106,
@@ -200,10 +200,10 @@
     "test": {
      "outlook": {
       "n": 66,
-      "calls": 8,
-      "hit": 0.875,
-      "brier": 0.2434,
-      "avg_pct": 10.98
+      "calls": 0,
+      "hit": null,
+      "brier": 0.25,
+      "avg_pct": null
      },
      "challenger": {
       "n": 66,
@@ -222,7 +222,7 @@
       "n": 106,
       "calls": 0,
       "hit": null,
-      "brier": 0.2524,
+      "brier": 0.25,
       "avg_pct": null
      },
      "challenger": {
@@ -238,7 +238,7 @@
       "n": 81,
       "calls": 0,
       "hit": null,
-      "brier": 0.2498,
+      "brier": 0.25,
       "avg_pct": null
      },
      "challenger": {
@@ -254,10 +254,10 @@
     "early": {
      "outlook": {
       "n": 106,
-      "calls": 49,
-      "hit": 0.551,
-      "brier": 0.2445,
-      "avg_pct": 0.53
+      "calls": 0,
+      "hit": null,
+      "brier": 0.25,
+      "avg_pct": null
      },
      "challenger": {
       "n": 106,
@@ -270,10 +270,10 @@
     "test": {
      "outlook": {
       "n": 66,
-      "calls": 13,
-      "hit": 0.308,
-      "brier": 0.259,
-      "avg_pct": 0.43
+      "calls": 0,
+      "hit": null,
+      "brier": 0.25,
+      "avg_pct": null
      },
      "challenger": {
       "n": 66,
@@ -290,10 +290,10 @@
     "early": {
      "outlook": {
       "n": 106,
-      "calls": 0,
-      "hit": null,
-      "brier": 0.25,
-      "avg_pct": null
+      "calls": 106,
+      "hit": 0.613,
+      "brier": 0.2438,
+      "avg_pct": 0.57
      },
      "challenger": {
       "n": 106,
@@ -306,10 +306,10 @@
     "test": {
      "outlook": {
       "n": 81,
-      "calls": 0,
-      "hit": null,
-      "brier": 0.2524,
-      "avg_pct": null
+      "calls": 81,
+      "hit": 0.383,
+      "brier": 0.2585,
+      "avg_pct": -0.94
      },
      "challenger": {
       "n": 81,
@@ -324,10 +324,10 @@
     "early": {
      "outlook": {
       "n": 106,
-      "calls": 0,
-      "hit": null,
-      "brier": 0.2492,
-      "avg_pct": null
+      "calls": 106,
+      "hit": 0.67,
+      "brier": 0.2339,
+      "avg_pct": 2.67
      },
      "challenger": {
       "n": 106,
@@ -340,10 +340,10 @@
     "test": {
      "outlook": {
       "n": 66,
-      "calls": 0,
-      "hit": null,
-      "brier": 0.25,
-      "avg_pct": null
+      "calls": 66,
+      "hit": 0.258,
+      "brier": 0.2809,
+      "avg_pct": -4.11
      },
      "challenger": {
       "n": 66,
@@ -356,5 +356,5 @@
    }
   }
  },
- "note": "Walk-forward over last year: the challenger only ever learns from forecasts whose outcome was already known. 'test' = the months after the outlook's inputs were chosen. Brier score: 0.25 is a coin flip, lower is better."
+ "note": "Walk-forward over last year: the challenger only ever learns from forecasts whose outcome was already known. 'test' = the months after the outlook's inputs were chosen. Brier score: 0.25 is a coin flip, lower is better. The outlook here is the shipped one: the 2000-2026 base rate where it beat a coin flip, no call elsewhere."
 }

@@ -39,8 +39,8 @@ def test_combine_respects_calibration():
     f = {"score": 0.5}
     weak = outlook.combine(f, {"up5": 0.9, "up20": 0.9}, {"5": {"rule_slope": 0.05, "jev_weight": 0.15}})
     strong = outlook.combine(f, {"up5": 0.9, "up20": 0.9}, {"5": {"rule_slope": 0.15, "jev_weight": 0.5}})
-    assert strong["5"]["p_up"] > weak["5"]["p_up"] > 0.5
-    assert strong["5"]["call"] == "UP"
+    assert strong["5"]["p_reading"] > weak["5"]["p_reading"] > 0.5
+    assert strong["5"]["call"] == "NO EDGE" and strong["5"]["p_up"] == 0.5  # untested reading: no call
 
 
 def test_flow_index_change_and_world_supply():
@@ -62,7 +62,7 @@ def test_calibrated_inputs_and_signal_items():
              "5": {"inputs": [], "rule_slope": 0.04, "jev_weight": 0.15, "tested": {"rule": False}}}
     o = outlook.combine(f, {"up5": 0.5, "up20": 0.5}, calib)
     assert o["20"]["call"] == "UP" and o["20"]["proven"]      # only momentum counts for this horizon
-    assert o["5"]["call"] == "FLAT" and not o["5"]["proven"]
+    assert o["5"]["call"] == "NO EDGE" and not o["5"]["proven"]
     items = outlook.signal_items({"commodities": [{"id": "GOLD", "name": "Gold", "outlook": o}]})
     assert len(items) == 1 and items[0].extra["hits"][0][:2] == ("gold", 1)
     from app.signals.engine import detect
@@ -74,3 +74,16 @@ def test_outlook_items_do_not_feed_back():
     e["items"] = [{"title": "Commodity outlook: Gold likely DOWN", "source": "outlook"}]
     p, why = outlook.news_pressure([e], outlook.COMMODITIES["GOLD"]["links"])
     assert p == 0 and why == []
+
+
+def test_base_rate_where_it_beat_a_coin_flip_no_edge_elsewhere():
+    """2017-2026 (unseen): gold rose in more weeks than it fell; nothing beat a coin flip for natural gas."""
+    f = {"score": 0.0, "news": 0.0, "momentum": 0.0, "macro": 0.0, "physical": 0.0}
+    calib = {"5": {"inputs": [], "tested": {"rule": False}}, "20": {"inputs": [], "tested": {"rule": False}}}
+    gold = outlook.combine(f, None, calib, "GOLD")
+    gas = outlook.combine(f, None, calib, "NATGAS")
+    assert gold["5"]["edge"] == "base_rate" and gold["5"]["call"] == "UP" and gold["5"]["p_up"] > 0.5
+    assert gold["5"]["base"]["base_test"]["z"] >= 1.65
+    assert gas["5"]["call"] == gas["20"]["call"] == "NO EDGE" and gas["5"]["p_up"] == 0.5
+    # a base-rate call is not a proven news signal: it never feeds the stocks
+    assert outlook.signal_items({"commodities": [{"id": "GOLD", "name": "Gold", "outlook": gold}]}) == []

@@ -36,25 +36,43 @@ function LiveRecord({ k }: { k?: CommodityCheck }) {
 }
 
 function Horizon({ h, o, k }: { h: string; o: CommodityHorizon; k?: CommodityCheck }) {
-  const tested = !!o.proven;
-  const rec = o.record?.model;
+  const unit = h === "5" ? "weeks" : "months";
+  const edge = o.edge || (o.proven ? "proven" : "none");
+  const recent = k?.backtest?.test?.outlook;
   const names: Record<string, string> = { news: "news", momentum: "trend", macro: "dollar/yields", physical: "satellite" };
+  const reading = o.p_reading ?? o.p_rule;
   return (
     <div className="flex-1 rounded border border-[#1f2230] px-2 py-1">
       <div className="text-[8px] text-fg-dim">{h === "5" ? "NEXT WEEK (5 days)" : "NEXT MONTH (20 days)"}</div>
-      <div className="flex items-baseline gap-2">
-        <span className="text-[15px] font-bold font-mono" style={{ color: tested ? callColor(o.call) : "#6b7085" }}
-          title={tested ? "" : "Not proven in the backtest: a lean, not a signal"}>{o.call}{!tested && <span className="text-[9px] font-normal"> (lean)</span>}</span>
-        <span className="text-[10px] font-mono">{Math.round(o.p_up * 100)}% up</span>
+      {edge === "proven" && (
+        <div className="flex items-baseline gap-2">
+          <span className="text-[15px] font-bold font-mono" style={{ color: callColor(o.call) }}>{o.call}</span>
+          <span className="text-[10px] font-mono">{Math.round(o.p_up * 100)}% up</span>
+        </div>
+      )}
+      {edge === "base_rate" && (
+        <>
+          <div className="flex items-baseline gap-2" title="The long-run tendency, not a reading of today's news. It beat a coin flip over 2017-2026, years it never saw, but it can be wrong for months in a row.">
+            <span className="text-[13px] font-bold font-mono" style={{ color: AMBER }}>LEANS {o.call}</span>
+            <span className="text-[10px] font-mono">{Math.round(o.p_up * 100)}% up</span>
+          </div>
+          <div className="text-[9px] font-mono" style={{ color: AMBER }}>
+            long-run: rose in {Math.round((o.base?.test_rate || o.p_up) * 100)}% of {unit} 2017–26 · coin flip 50%
+          </div>
+          {recent?.calls ? <div className="text-[9px] font-mono" style={{ color: (recent.hit || 0) >= 0.5 ? GREEN : RED }}>
+            last 4 months: right {Math.round((recent.hit || 0) * 100)}% of the time</div> : null}
+        </>
+      )}
+      {edge === "none" && (
+        <>
+          <div className="text-[13px] font-bold font-mono text-fg-dim" title="Nothing FIOS has tested (news, trend, dollar, satellite, Jev, the long-run tendency) beats a coin flip here, so it makes no call.">NO EDGE</div>
+          <div className="text-[9px] font-mono text-fg-dim">nothing tested beats a coin flip</div>
+        </>
+      )}
+      <div className="text-[8px] text-fg-dim font-mono" title="Today's news, trend, dollar/yields, satellite and Jev read together. Shown for context: it has not beaten a coin flip in testing.">
+        today&apos;s reading {Math.round(reading * 100)}% up{o.p_jev != null && <> · Jev {Math.round(o.p_jev * 100)}%</>}{edge !== "proven" && " (untested)"}
       </div>
-      <div className="text-[9px] text-fg-dim font-mono">
-        model {Math.round(o.p_rule * 100)}%{o.p_jev != null && <> · Jev {Math.round(o.p_jev * 100)}%</>}
-      </div>
-      <div className="text-[9px] font-mono" style={{ color: tested ? GREEN : AMBER }}
-        title={rec?.n ? `Backtest on unseen months: ${rec.n} days, direction right ${Math.round((rec.hit || 0) * 100)}%` : ""}>
-        {tested ? "held up in backtest" : "not proven in backtest"}{rec?.n ? ` · ${Math.round((rec.hit || 0) * 100)}% right (${rec.n}d)` : ""}
-      </div>
-      {o.inputs && o.inputs.length > 0 && <div className="text-[8px] text-fg-dim">uses: {o.inputs.map((i) => names[i] || i).join(", ")}</div>}
+      {edge === "proven" && o.inputs && o.inputs.length > 0 && <div className="text-[8px] text-fg-dim">uses: {o.inputs.map((i) => names[i] || i).join(", ")}</div>}
       <LiveRecord k={k} />
     </div>
   );
@@ -161,8 +179,9 @@ export function CommoditiesPanel() {
             </div>
           ))}
           <div className="px-3 py-2 text-[9px] text-fg-dim">
-            Satellites measure physical supply (oil actually shipped); prices come from markets. Jev reads all inputs as one picture.
-            Inputs that did not hold up in the backtest get little weight.
+            A call is shown only where it beat a coin flip on years it never saw (2017–2026). Today&apos;s news, trend, satellite and Jev
+            reading has not, so it is context, not a call. &quot;LEANS&quot; is the long-run tendency: right more often than not over years,
+            but it can be wrong for months in a row.
           </div>
         </div>
       )}
