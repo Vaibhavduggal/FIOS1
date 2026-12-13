@@ -549,13 +549,17 @@ def status() -> int:
                  "" if age < 180 else "the refresh loop is stuck: restart FIOS and check logs/")
         src = st.get("sources") or {}
         jv = src.get("jev") or {}
-        if jv.get("on"):
-            j, w = jv.get("judged", 0), jv.get("wanted", 0)
+        m = re.search(r"key headlines now (\d+)/(\d+)", jv.get("detail") or "")
+        if m:
+            j, w = int(m.group(1)), int(m.group(2))
             cov = j / w if w else 1.0
             line("OK" if cov >= 0.8 else "WARN", f"Jev judged {j}/{w} key headlines ({cov:.0%}; trades need 80%)",
                  "" if cov >= 0.8 else "normal for a few minutes after a start; if it stays low, check the key")
-        elif key:
+        elif key and jv.get("ok") is None and "set TYPESAFE_API_KEY" in (jv.get("detail") or ""):
             line("FAIL", "Jev is off although a key is set", "restart FIOS so it reads fios.env")
+        elif key:
+            line("WARN" if jv.get("ok") is False else "INFO",
+                 f"Jev: {jv.get('detail') or 'waiting for the first refresh (about a minute after a start)'}")
         for name, label, need in (("gdelt", "GDELT world news", True), ("news", "news feeds", True),
                                   ("market", "market prices", True), ("satellite", "satellite / physical", False),
                                   ("intel", "intel feeds", False)):
