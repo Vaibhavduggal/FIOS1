@@ -17,7 +17,6 @@ import logging
 import re
 from datetime import datetime, timedelta, timezone
 
-import httpx
 
 from app.signals import ledger, market
 from app.signals.universe import STOCK_BY_TICKER
@@ -58,17 +57,7 @@ def split_days(res: dict) -> dict[str, list[list]]:
 
 
 async def _put_gz(path: str, data: dict) -> None:
-    body = gzip.compress(json.dumps(data, separators=(",", ":")).encode())
-    tok = ledger._token()
-    if not tok:
-        ledger.LOCAL_DIR.mkdir(parents=True, exist_ok=True)
-        (ledger.LOCAL_DIR / path.replace("/", "_")).write_bytes(body)
-        return
-    async with httpx.AsyncClient(timeout=30) as c:
-        r = await c.put(f"{ledger.BLOB_API}/", params={"pathname": path}, content=body, headers={
-            "authorization": f"Bearer {tok}", "x-api-version": "13", "x-vercel-blob-access": "private",
-            "x-add-random-suffix": "0", "x-allow-overwrite": "1", "x-content-type": "application/gzip"})
-        r.raise_for_status()
+    await ledger.put_bytes(path, gzip.compress(json.dumps(data, separators=(",", ":")).encode()), "application/gzip")
 
 
 def finished(day: str, now: datetime | None = None) -> bool:

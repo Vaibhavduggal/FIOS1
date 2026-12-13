@@ -36,7 +36,9 @@ LIST_TTL = 600
 WRITE_GAP = 900
 LOCK_AT = (8, 45)  # IST: the trade list is final from here (orders go in at 09:00-09:08)
 BLOB_API = os.getenv("VERCEL_BLOB_API_URL", "https://vercel.com/api/blob")
-LOCAL_DIR = Path(os.getenv("FIOS_LEDGER_DIR", "/tmp/fios_ledger"))
+# Without a Blob token every record is a plain file under the project folder (backend/data/store/ledger/...,
+# pool/..., minutes/1m/...), the same paths the Blob store uses.
+LOCAL_DIR = Path(os.getenv("FIOS_LEDGER_DIR") or Path(__file__).resolve().parents[2] / "data" / "store")
 _mem: dict[str, dict] = {}
 _list_cache: dict[str, tuple[float, list[str]]] = {}
 _last_write: dict[str, float] = {}
@@ -53,43 +55,58 @@ def storage() -> str:
     return "vercel-blob" if _token() else "local-disk"
 
 
-async def _put(path: str, data: dict) -> None:
-    body = json.dumps(data).encode()
+def _local(path: str) -> Path:
+    return LOCAL_DIR.joinpath(*path.split("/"))
+
+
+async def put_bytes(path: str, body: bytes, content_type: str = "application/json") -> None:
     tok = _token()
     if not tok:
-        LOCAL_DIR.mkdir(parents=True, exist_ok=True)
-        (LOCAL_DIR / path.replace("/", "_")).write_bytes(body)
+        f = _local(path)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        tmp = f.with_name(f.name + ".part")
+        tmp.write_bytes(body)
+        tmp.replace(f)  # a crash mid-write never leaves half a record
         return
-    async with httpx.AsyncClient(timeout=20) as c:
+    async with httpx.AsyncClient(timeout=30) as c:
         r = await c.put(f"{BLOB_API}/", params={"pathname": path}, content=body, headers={
             "authorization": f"Bearer {tok}", "x-api-version": "13", "x-vercel-blob-access": "private",
-            "x-add-random-suffix": "0", "x-allow-overwrite": "1", "x-content-type": "application/json",
+            "x-add-random-suffix": "0", "x-allow-overwrite": "1", "x-content-type": content_type,
             "x-cache-control-max-age": "60"})
         r.raise_for_status()
 
 
-async def _get(path: str) -> dict | None:
-    tok = _token()
+async def get_bytes(path: str, tok: str | None = None) -> bytes | None:
+    tok = tok or _token()
     if not tok:
-        f = LOCAL_DIR / path.replace("/", "_")
-        return json.loads(f.read_text()) if f.exists() else None
+        f = _local(path)
+        return f.read_bytes() if f.exists() else None
     store = tok.split("_")[3] if tok.count("_") >= 3 else ""
-    async with httpx.AsyncClient(timeout=20) as c:
+    async with httpx.AsyncClient(timeout=30) as c:
         r = await c.get(f"https://{store}.private.blob.vercel-storage.com/{path}", params={"cache": "0"},
                         headers={"authorization": f"Bearer {tok}"})
         if r.status_code == 404:
             return None
         r.raise_for_status()
-        return r.json()
+        return r.content
 
 
-async def _list(prefix: str) -> list[str]:
-    tok = _token()
+async def _put(path: str, data: dict) -> None:
+    await put_bytes(path, json.dumps(data).encode())
+
+
+async def _get(path: str) -> dict | None:
+    body = await get_bytes(path)
+    return json.loads(body) if body is not None else None
+
+
+async def _list(prefix: str, tok: str | None = None) -> list[str]:
+    tok = tok or _token()
     if not tok:
         if not LOCAL_DIR.exists():
             return []
-        p = prefix.replace("/", "_")
-        return sorted(f.name.replace("_", "/", 1) for f in LOCAL_DIR.iterdir() if f.name.startswith(p))
+        return sorted(p for p in (f.relative_to(LOCAL_DIR).as_posix() for f in LOCAL_DIR.rglob("*")
+                                  if f.is_file() and not f.name.endswith(".part")) if p.startswith(prefix))
     out, cursor = [], None
     async with httpx.AsyncClient(timeout=20) as c:
         while True:

@@ -167,9 +167,9 @@ def test_past_days_are_read_from_one_bundle(tmp_path, monkeypatch):
     for d in ("2026-12-01", "2026-12-02"):
         run(ledger._put(f"ledger/{d}.json", {"date": d, "recorded_at": "08:50", "when": "final", "trades": []}))
     assert [r["date"] for r in run(ledger._records(60))] == ["2026-12-01", "2026-12-02"]
-    assert (tmp_path / "ledger__bundle.json").exists()
+    assert (tmp_path / "ledger" / "_bundle.json").exists()
     # a fresh instance: the day files are gone, the bundle alone serves them; the bundle is not a "day"
-    (tmp_path / "ledger_2026-12-01.json").unlink()
+    (tmp_path / "ledger" / "2026-12-01.json").unlink()
     ledger._mem.clear(); ledger._bundles.clear(); ledger._list_cache.clear()
     reads = []
     real_get = ledger._get
@@ -243,3 +243,40 @@ def test_lock_on_a_cold_instance_waits_for_the_whole_day_of_news(monkeypatch, ad
     monkeypatch.setattr(ledger, "maybe_record", fake_record)
     asyncio.run(router._record({"src": "live"}))
     assert got == {"src": expect, "rebuilt": expect == "rebuilt"}
+
+
+def test_local_store_keeps_cloud_paths_as_folders(tmp_path):
+    """Without a Blob token every file lives under the one store folder, at the same path as in the cloud."""
+    run = asyncio.run
+    run(ledger._put("pool/2026-12-11.json", {"a": 1}))
+    run(ledger.put_bytes("minutes/1m/2026-12-11.json.gz", b"gz", "application/gzip"))
+    run(ledger._put("jev/answers.json", {"k": 2}))
+    assert (tmp_path / "minutes" / "1m" / "2026-12-11.json.gz").read_bytes() == b"gz"
+    assert run(ledger._list("minutes/1m/")) == ["minutes/1m/2026-12-11.json.gz"]
+    assert run(ledger._list("pool/")) == ["pool/2026-12-11.json"]
+    assert run(ledger._get("jev/answers.json")) == {"k": 2}
+    assert run(ledger._get("ledger/none.json")) is None
+    assert not list(tmp_path.rglob("*.part"))
+
+
+def test_history_import_copies_every_cloud_file_once(tmp_path, monkeypatch):
+    from app.signals import history_import
+    cloud = {"ledger/2026-12-11.json": b'{"date": "2026-12-11"}', "minutes/1m/2026-12-11.json.gz": b"gz",
+             "pool/rule-2026-12.json": b"{}"}
+
+    async def fake_list(prefix, tok=None):
+        assert tok == "tok"
+        return sorted(cloud)
+
+    async def fake_get(path, tok=None):
+        assert tok == "tok"
+        return cloud[path]
+
+    monkeypatch.setattr(ledger, "_list", fake_list)
+    monkeypatch.setattr(ledger, "get_bytes", fake_get)
+    (tmp_path / "pool").mkdir()
+    (tmp_path / "pool" / "rule-2026-12.json").write_bytes(b'{"local": 1}')  # already here: kept, not overwritten
+    assert asyncio.run(history_import.copy_all("tok")) == (2, 1)
+    assert (tmp_path / "minutes" / "1m" / "2026-12-11.json.gz").read_bytes() == b"gz"
+    assert (tmp_path / "pool" / "rule-2026-12.json").read_bytes() == b'{"local": 1}'
+    assert asyncio.run(history_import.copy_all("tok")) == (0, 3)

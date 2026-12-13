@@ -489,7 +489,7 @@ class SignalRunner:
             for ev in events:
                 expand_signals(ev, self.betas, self.macro_quotes)
         except Exception as e:  # noqa: BLE001
-            logger.warning("beta update failed: %s", e)
+            logger.warning("beta update failed: %s", e or type(e).__name__)
         board = stock_board(events)
         by_id = {e.id: e for e in events}
         missing = [STOCK_BY_TICKER[b["ticker"]].yahoo for b in board[:30] if b["ticker"] not in self.stock_quotes]

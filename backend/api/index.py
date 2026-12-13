@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.setdefault("SIGNALS_SERVERLESS", "1")
 os.environ.setdefault("SIGNALS_DB_PATH", "/tmp/signals.db")
+os.environ.setdefault("FIOS_LEDGER_DIR", "/tmp/fios_store")  # only used without a Blob token
 
 from fastapi import FastAPI  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402

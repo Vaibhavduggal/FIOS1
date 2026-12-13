@@ -47,3 +47,8 @@ backend/reports/*.log
 backend/reports/bt_rows_val_*.csv
 backend/reports/bt_rows_20*_*.csv
 backend/reports/bt_rows_2022.csv
+
+# FIOS on your computer (run_fios.py): settings with keys, logs, package cache
+fios.env
+logs/
+.cache/

@@ -5,20 +5,40 @@ satellites, ships, prediction markets, military flights, fund positioning) and s
 and indices an event is likely to push **up or down**, why, and how sure it is. A playbook turns the
 signals into intraday trades, and a forward-test ledger scores them every day.
 
-- Dashboard: https://fios-kohl.vercel.app
-- API: https://fios-api-delta.vercel.app/api/signals/status
+- Runs on your own computer: `python run_fios.py` (below). The Vercel copies (https://fios-kohl.vercel.app,
+  https://fios-api-delta.vercel.app) are paused: the free plan's CPU allowance did not cover FIOS.
 
 ![India Market Monitor](docs/img/india-market-monitor.png)
 
-## Run it locally
+## Run FIOS on your computer
 
-```bash
-cd backend && pip install -r requirements.txt && uvicorn app.main:app --port 8000
-cd frontend && npm ci --legacy-peer-deps && NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
-```
+Everything lives in this one folder: the program, its Python environment (`.venv`), your settings (`fios.env`),
+the data (`backend/data`: signals database, and `backend/data/store`: paper record, learning pool, Jev answers,
+minute bars) and the logs (`logs/`). Back up FIOS by copying the folder.
 
-No database is needed (SQLite in `backend/data/`). Optional keys: `TYPESAFE_API_KEY` (Jev),
-`OPENROUTER_API_KEY` (AI briefs), `X_BEARER_TOKEN`, `BLOB_READ_WRITE_TOKEN` (ledger storage).
+1. Install Python 3.11 or newer (python.org). Nothing else: the dashboard comes pre-built.
+2. In the FIOS folder: `python run_fios.py` (Windows: `py run_fios.py`). The first start sets itself up
+   (about a minute), writes `fios.env` and opens http://localhost:8000.
+3. Put your Jev key in `fios.env` (`TYPESAFE_API_KEY=...`); to bring your Vercel history along, also paste
+   `BLOB_READ_WRITE_TOKEN` once. Start again.
+4. `python run_fios.py --install`: FIOS starts when you log in, and the computer wakes itself at 08:15 IST on
+   weekdays (Windows Task Scheduler / macOS launchd + `pmset`). Use **Sleep, not Shut down**.
+
+While it runs, the autopilot (`backend/app/signals/autopilot.py`) does what the Vercel crons did, on time:
+provisional list every 5 min from 08:00, lock at 08:45, learning-pool notes every 15 min, scoring and the
+minute-bar archive after 16:45. FIOS keeps the computer awake on weekdays 08:00-16:45 IST only.
+
+**When the computer was off:** nothing is lost for the trade list (it uses only the last 24 hours of news, and
+GDELT keeps every 15-minute file, so a start at 08:15 rebuilds the night in about a minute). On every start FIOS
+scores the days it missed and saves the minute bars Yahoo still has (about a week). A day on which the computer
+stays off through 08:45-15:30 has no forward-test record: such days are not rebuilt afterwards, so the record
+stays a real forward test.
+
+Phone on the same Wi-Fi: `FIOS_LAN=1` in `fios.env`, then open the address FIOS prints. `python run_fios.py
+--status` shows whether it runs and the last locked day; `--uninstall` removes the automatic start and wake.
+
+Developers: `backend/scripts/build_dashboard.sh` rebuilds `backend/app/dashboard` from `frontend/` (needs
+Node.js); `cd frontend && npm run dev` runs the dashboard against http://localhost:8000.
 
 ## Sources (free)
 
