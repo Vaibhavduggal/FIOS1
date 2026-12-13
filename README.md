@@ -104,8 +104,9 @@ thin: small changes move the out-of-sample result by half, so changes need a pre
   the 1st puts both books on paper until next month.
 - **NSE holidays** (`app/signals/tradingdays.py`): no plan is recorded, scored or shown as "trade today" on a
   day NSE is shut. Built in: NSE's official 2026 list and the 2027 holidays fixed by date. When NSE publishes
-  its 2027 circular (mid December), add the festival dates in Vercel as
-  `FIOS_HOLIDAYS=2027-03-22:Holi,2027-03-10:Id-ul-Fitr,...` (project fios-api, then redeploy). Backstop: if
+  its 2027 circular (mid December), add the festival dates in the FIOS folder with
+  `.venv/bin/python run_fios.py --set FIOS_HOLIDAYS 2027-03-22:Holi,2027-03-10:Id-ul-Fitr,...` and restart
+  FIOS (dates are examples: use NSE's). Backstop: if
   Nifty has not printed a price by 09:30 on a day FIOS thought was open, the day is treated as closed.
 - **Fail closed on missing data**: no VIX or Nifty trend reading (or one over 5 days old) blocks every trade.
 - **No Jev, no trade**: without Jev's headline weights the trades are a coin flip (`scripts/bt_no_jev.py`). If

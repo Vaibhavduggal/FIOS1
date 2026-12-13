@@ -150,7 +150,8 @@ async def build(snap: dict, limit: int = 30) -> dict:
                 "record": chk.get("record"), "why": res["why"],
                 "hard_blocked_by": hard,
                 "learn": _learn_raw(b, ev_full.get(b["events"][0]["event_id"]) if b.get("events") else None,
-                                    ctx, sigma_d, f.get("pre_sig"), now_utc) if h == 1 and "SELL" in res["action"] else None,
+                                    ctx, sigma_d, await _pre_close(b, ev_full, sigma_d, f.get("pre_sig"), is_open),
+                                    now_utc) if h == 1 and "SELL" in res["action"] else None,
             })
         return out
 
@@ -287,6 +288,40 @@ def fear_paper(rows: list[dict], ctx: dict, jev_ok: bool) -> dict:
                      "velocity": (r.get("features") or {}).get("velocity"), "ref_price": r.get("price"),
                      "drivers": r.get("drivers", [])[:1]} for r in buys[:FEAR_PICKS]]
     return out
+
+
+def pre_from_closes(closes: dict[str, list[float]], first_seen: datetime, session: str, side: int,
+                    sigma_d: float) -> float | None:
+    """The SELL 1D model's 'pre' input exactly as its training data has it (scripts/bt_run.py): the move from
+    the last close at or before the news to the last close before the session, in sigmas, our way positive.
+    None when the bars don't cover it."""
+    if not sigma_d:
+        return None
+    fs = first_seen.astimezone(IST)
+    days = sorted(d for d in closes if d < session)
+    if not days:
+        return None
+    ref = next((d for d in reversed(days)
+                if datetime.strptime(d + " 15:30", "%Y-%m-%d %H:%M").replace(tzinfo=IST) <= fs), None)
+    if ref is None or not closes[ref][3] or not closes[days[-1]][3]:
+        return None
+    return round(side * math.log(closes[days[-1]][3] / closes[ref][3]) / sigma_d, 3)
+
+
+async def _pre_close(b: dict, ev_full: dict, sigma_d: float, live_pre, is_open: bool):
+    """Before the open (when the model's orders are placed) use the training definition; during the session
+    keep the live reaction (the model is not used for new orders then)."""
+    if is_open or not b.get("events"):
+        return live_pre
+    ev = ev_full.get(b["events"][0]["event_id"]) or {}
+    try:
+        fs = datetime.fromisoformat(ev["first_seen"])
+        closes = await market.daily_ohlc(STOCK_BY_TICKER[b["ticker"]].yahoo, "3mo")
+        side = 1 if b["net"] > 0 else -1
+        got = pre_from_closes(closes, fs, market.session_cutoff(), side, sigma_d)
+    except Exception:  # noqa: BLE001
+        return live_pre
+    return got if got is not None else live_pre
 
 
 def _learn_raw(b: dict, ev: dict | None, ctx: dict, sigma_d: float, pre_sig, now: datetime) -> dict:
