@@ -487,7 +487,10 @@ class SignalRunner:
             self.intel = await intel_task
             st = self.intel.get("status", {})
             ok = [k for k, v in st.items() if v.get("ok")]
-            self._mark("intel", bool(ok), f"{len(ok)}/{len(st)} feeds live, {len(self.intel.get('items', []))} alerts")
+            usable = [k for k, v in st.items() if v.get("ok") is not None]  # not counting feeds blocked where you are
+            off = [k for k in st if k not in usable]
+            self._mark("intel", bool(ok), f"{len(ok)}/{len(usable)} feeds live, {len(self.intel.get('items', []))} alerts"
+                                          + (f" ({', '.join(off)}: blocked by your internet provider)" if off else ""))
         except Exception as e:  # noqa: BLE001
             logger.warning("intel feeds failed: %s", e or type(e).__name__)
             self._mark("intel", False, (str(e) or type(e).__name__)[:120])

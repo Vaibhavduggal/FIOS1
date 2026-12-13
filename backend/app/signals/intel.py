@@ -109,11 +109,25 @@ def prediction_signals(markets: list[dict], min_move: float = 0.05, min_vol: flo
     return items, rows[:40]
 
 
+BLOCKED_NOTE = "blocked by your internet provider (Polymarket is not reachable from India); FIOS skips it"
+_blocked = {"until": 0.0}  # unreachable (an ISP block, not an outage): retry every 6 h, not every refresh
+
+
+class Unreachable(Exception):
+    pass
+
+
 async def predictions(client: httpx.AsyncClient) -> tuple[list[Item], list[dict]]:
-    r = await client.get("https://gamma-api.polymarket.com/markets",
-                         params={"active": "true", "closed": "false", "order": "volume24hr",
-                                 "ascending": "false", "limit": 300})
+    try:
+        r = await client.get("https://gamma-api.polymarket.com/markets",
+                             params={"active": "true", "closed": "false", "order": "volume24hr",
+                                     "ascending": "false", "limit": 300},
+                             timeout=httpx.Timeout(20, connect=8))
+    except (httpx.ConnectError, httpx.ConnectTimeout) as e:
+        _blocked["until"] = time.time() + 6 * 3600
+        raise Unreachable(BLOCKED_NOTE) from e
     r.raise_for_status()
+    _blocked["until"] = 0.0
     return prediction_signals(r.json())
 
 
@@ -244,10 +258,16 @@ async def fetch_all() -> dict:
         return hit[1]  # type: ignore[return-value]
     out: dict = {"items": [], "layers": {}, "status": {}}
     async with httpx.AsyncClient(timeout=20, headers=UA, follow_redirects=True) as c:
-        jobs = {"prediction": predictions(c), "quakes": quakes(c), "military": military(c),
-                "positioning": positioning(c)}
+        jobs = {"quakes": quakes(c), "military": military(c), "positioning": positioning(c)}
+        if time.time() >= _blocked["until"]:
+            jobs = {"prediction": predictions(c), **jobs}
+        else:
+            out["status"]["prediction"] = {"ok": None, "detail": BLOCKED_NOTE}
         res = await asyncio.gather(*jobs.values(), return_exceptions=True)
     for name, r in zip(jobs, res):
+        if isinstance(r, Unreachable):
+            out["status"][name] = {"ok": None, "detail": str(r)}
+            continue
         if isinstance(r, Exception):
             out["status"][name] = {"ok": False, "detail": str(r)[:160]}
             continue

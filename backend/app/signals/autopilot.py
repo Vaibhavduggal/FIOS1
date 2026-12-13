@@ -35,10 +35,46 @@ async def _record() -> None:
 async def _evening() -> None:
     n = await pool.settle()
     got = await minutes.collect("1m", "8d")
-    # 5-minute bars go back 60 days, so a PC that was off for weeks still fills its gaps
-    got5 = await minutes.collect("5m", "60d")
+    # 5-minute bars go back 60 days, so a PC that was off for weeks still fills its gaps (the long download
+    # only when days are missing: with the last week saved, 5 days is enough)
+    have5 = minutes._days(await ledger._list("minutes/5m/"))
+    recent = (datetime.now(IST) - timedelta(days=8)).strftime("%Y-%m-%d")
+    got5 = await minutes.collect("5m", "5d" if any(d >= recent for d in have5) and len(have5) >= 40 else "60d")
     logger.info("evening jobs: %s pool days scored, minute bars saved for %s (5m: %s)",
                 n, got.get("saved"), got5.get("saved"))
+
+
+async def _catch_up() -> None:
+    try:
+        await _evening()  # score missed days, save minute bars Yahoo still has
+        logger.info("autopilot: catch-up done")
+    except Exception as e:  # noqa: BLE001
+        logger.warning("catch-up failed: %s", e or type(e).__name__)
+
+
+def _snapshot_ready() -> bool:
+    """The signal loop has finished a refresh since this start: never record from an empty board."""
+    from app.signals.runner import get_runner
+    return bool(get_runner().snapshot.get("generated_at"))
+
+
+async def _ready_for_lock(now: datetime) -> None:
+    """Right before the list locks: let Jev finish the key headlines (trades need 80% judged), then refresh
+    the board, so a burst of news just before 08:45 can't lock an empty list."""
+    from app.signals import jev
+    from app.signals.runner import get_runner
+    if not jev.enabled():
+        return
+    r = get_runner()
+    try:
+        if jev._bg is not None and not jev._bg.done():
+            await asyncio.wait_for(asyncio.shield(jev._bg), timeout=60)
+        await asyncio.wait_for(jev.judge_pending(r.store.recent_items(36), now), timeout=60)
+    except asyncio.TimeoutError:
+        logger.warning("Jev still judging at the lock; locking with what it has")
+    except Exception as e:  # noqa: BLE001
+        logger.warning("Jev top-up before the lock: %s", e or type(e).__name__)
+    await r.cycle()
 
 
 async def step(now: datetime, state: dict) -> list[str]:
@@ -48,19 +84,22 @@ async def step(now: datetime, state: dict) -> list[str]:
     ran: list[str] = []
     if not state.get("started"):
         state["started"] = True
-        try:
-            await _evening()  # catch up: score missed days, save minute bars Yahoo still has
-            ran.append("catch-up")
-        except Exception as e:  # noqa: BLE001
-            logger.warning("catch-up failed: %s", e or type(e).__name__)
+        # in the background: on a start at 08:40 the lock must not wait for 60 days of bar downloads
+        state["catch_up"] = asyncio.create_task(_catch_up())
+        ran.append("catch-up")
     win = ledger.session_window(now)
+    if win and not _snapshot_ready():
+        return ran + ["waiting for the first refresh"]
     if win:
+        locked = await ledger.locked_today(now)
         if win == "preopen":
             every = EVERY["preopen"]
         else:
-            every = EVERY["late"] if await ledger.locked_today(now) else EVERY["unlocked"]
+            every = EVERY["late"] if locked else EVERY["unlocked"]
         if now.timestamp() - state.get("record_at", 0) >= every:
             state["record_at"] = now.timestamp()
+            if win != "preopen" and not locked:
+                await _ready_for_lock(now)
             await _record()
             ran.append("record")
     if tradingdays.is_trading_day(t) and (t.hour, t.minute) >= EVENING and state.get("evening") != day:

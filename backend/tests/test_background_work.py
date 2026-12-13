@@ -49,3 +49,32 @@ def test_serverless_still_cuts_jev_off_at_the_budget(monkeypatch):
         assert not done  # cancelled, as before (a serverless function can't keep working)
 
     asyncio.run(go())
+
+
+def test_polymarket_blocked_by_isp_is_skipped_not_failed(monkeypatch):
+    import httpx
+
+    from app.signals import intel
+
+    calls = []
+
+    async def ok(c):
+        return [], []
+
+    async def blocked_get(self, url, **kw):
+        calls.append(url)
+        raise httpx.ConnectTimeout("timed out")
+
+    monkeypatch.setattr(intel, "quakes", ok)
+    monkeypatch.setattr(intel, "military", ok)
+    monkeypatch.setattr(intel, "positioning", ok)
+    monkeypatch.setattr(httpx.AsyncClient, "get", blocked_get)
+    monkeypatch.setitem(intel._blocked, "until", 0.0)
+    intel._cache.clear()
+    out = asyncio.run(intel.fetch_all())
+    assert out["status"]["prediction"]["ok"] is None and "internet provider" in out["status"]["prediction"]["detail"]
+    assert all(out["status"][k]["ok"] for k in ("quakes", "military", "positioning"))
+    intel._cache.clear()
+    asyncio.run(intel.fetch_all())  # within the back-off: not asked again
+    assert len(calls) == 1
+    intel._cache.clear()
