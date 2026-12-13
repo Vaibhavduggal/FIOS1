@@ -27,6 +27,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import signal
 import subprocess
 import sys
@@ -499,17 +500,111 @@ def uninstall() -> None:
     say("Automatic start and wake removed. Your data in this folder is untouched.")
 
 
-def status() -> None:
+def _local_status(settings: dict[str, str], p: int) -> dict | None:
+    import base64
+    req = urllib.request.Request(f"http://127.0.0.1:{p}/api/signals/status")
+    if settings.get("FIOS_PASSWORD"):
+        tok = base64.b64encode(f"fios:{settings['FIOS_PASSWORD']}".encode()).decode()
+        req.add_header("Authorization", f"Basic {tok}")
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return json.loads(r.read())
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def status() -> int:
+    """Is FIOS running at full capacity? One line per part, each OK / WARN / FAIL with how to fix it.
+    Never prints a key. Returns the number of FAILs (the exit code)."""
     settings = read_env()
     p = port(settings)
-    say(f"running: {health(p)}  (http://localhost:{p})")
+    fails = 0
+
+    def line(level: str, what: str, fix: str = "") -> None:
+        nonlocal fails
+        fails += level == "FAIL"
+        print(f"  [{level:4}] {what}" + (f"\n         -> {fix}" if fix else ""))
+
+    print(f"FIOS check  ({datetime.now(IST):%Y-%m-%d %H:%M} IST, folder {ROOT})")
+    running = health(p)
+    line("OK" if running else "FAIL", f"server on http://localhost:{p}",
+         "" if running else f"start it: {Path(sys.executable).name} run_fios.py")
+    line("OK" if sys.version_info >= (3, 11) else "FAIL", f"Python {platform.python_version()}")
+
+    key = bool(settings.get("TYPESAFE_API_KEY", "").strip())
+    line("OK" if key else "FAIL", "Jev key set in fios.env" if key else "no Jev key: FIOS shows no trades without Jev",
+         "" if key else "run_fios.py --set TYPESAFE_API_KEY <key>, then restart FIOS")
+
+    st = _local_status(settings, p) if running else None
+    if running and st is None:
+        line("FAIL", "server does not answer /api/signals/status", "look at logs/ for the error")
+    if st:
+        age = None
+        if st.get("generated_at"):
+            age = (datetime.now(timezone.utc) - datetime.fromisoformat(st["generated_at"])).total_seconds()
+        if age is None:
+            line("WARN", "no refresh finished yet (the first takes about a minute after a start)")
+        else:
+            line("OK" if age < 180 else "FAIL", f"signals refreshed {age:.0f}s ago",
+                 "" if age < 180 else "the refresh loop is stuck: restart FIOS and check logs/")
+        src = st.get("sources") or {}
+        jv = src.get("jev") or {}
+        if jv.get("on"):
+            j, w = jv.get("judged", 0), jv.get("wanted", 0)
+            cov = j / w if w else 1.0
+            line("OK" if cov >= 0.8 else "WARN", f"Jev judged {j}/{w} key headlines ({cov:.0%}; trades need 80%)",
+                 "" if cov >= 0.8 else "normal for a few minutes after a start; if it stays low, check the key")
+        elif key:
+            line("FAIL", "Jev is off although a key is set", "restart FIOS so it reads fios.env")
+        for name, label, need in (("gdelt", "GDELT world news", True), ("news", "news feeds", True),
+                                  ("market", "market prices", True), ("satellite", "satellite / physical", False),
+                                  ("intel", "intel feeds", False)):
+            v = src.get(name) or {}
+            detail = (v.get("detail") or "").split("; silent")[0][:110]
+            extra = f", {v['coverage']}" if v.get("coverage") else ""
+            ok = v.get("ok")
+            level = "OK" if ok else ("FAIL" if need and ok is False else "WARN")
+            line(level, f"{label}: {detail or ('waiting' if ok is None else 'down')}{extra}")
+            if name == "news" and re.search(r"\(0/\d+ direct feeds", v.get("detail") or ""):
+                line("WARN", "no publisher feeds reach this computer (Google News still works)",
+                     "check your internet / firewall or VPN")
+        for name, label, how in (("ai_briefs", "AI briefs (optional)", "OPENROUTER_API_KEY"),
+                                 ("x", "X posts (optional)", "X_BEARER_TOKEN")):
+            v = src.get(name) or {}
+            line("OK" if v.get("ok") else "INFO", label + ("" if v.get("ok") else f": off (set {how} to add)"))
+
     days = sorted((STORE / "ledger").glob("20*.json")) if (STORE / "ledger").exists() else []
     if days:
         rec = json.loads(days[-1].read_text())
-        say(f"last recorded day: {rec.get('date')} ({rec.get('when')}, locked at {rec.get('locked_at')}), "
-            f"{len(days)} day files in this folder")
+        line("OK", f"forward-test record: {len(days)} days here, last {rec.get('date')} (locked at {rec.get('locked_at')})")
     else:
-        say("no days recorded in this folder yet")
+        line("INFO", "no trading day recorded yet (the first lock is at 08:45 IST on a weekday)")
+    if (STORE / ".imported-from-vercel").exists():
+        line("OK", "Vercel history imported")
+    else:
+        line("INFO", "Vercel history not imported", "optional: run_fios.py --set BLOB_READ_WRITE_TOKEN <token>, restart")
+    for iv in ("1m", "5m"):
+        n = len(list((STORE / "minutes" / iv).glob("*"))) if (STORE / "minutes" / iv).exists() else 0
+        line("OK" if n else "WARN", f"{iv} price bars: {n} days saved", "" if n else "saved after the first start-up catch-up")
+
+    if MAC:
+        loaded = subprocess.run(["launchctl", "list", "com.fios.monitor"], capture_output=True).returncode == 0
+        line("OK" if MAC_AGENT.exists() and loaded else "FAIL", "starts at log-in / restarts after a crash",
+             "" if loaded else f"{Path(sys.executable).name} run_fios.py --install")
+        sched = subprocess.run(["pmset", "-g", "sched"], capture_output=True, text=True).stdout.lower()
+        line("OK" if "wake" in sched else "FAIL", "Mac wakes itself before 08:15 IST on weekdays",
+             "" if "wake" in sched else "run_fios.py --install and type your Mac password when asked")
+        batt = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
+        if "Battery Power" in batt:
+            line("WARN", "on battery: plug in the charger, macOS can still sleep on battery during market hours")
+    elif WINDOWS:
+        ok = subprocess.run(["schtasks", "/Query", "/TN", TASK], capture_output=True).returncode == 0
+        line("OK" if ok else "FAIL", "starts at log-in and wakes at 08:15 IST", "" if ok else "run_fios.py --install")
+    import shutil
+    free = shutil.disk_usage(ROOT).free / 1e9
+    line("OK" if free > 2 else "WARN", f"{free:.0f} GB free disk")
+    print("All good: FIOS is running at full capacity." if not fails else f"{fails} problem(s) to fix (see above).")
+    return fails
 
 
 def main() -> None:
@@ -517,7 +612,7 @@ def main() -> None:
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--install", action="store_true", help="start at log-in and wake at 08:15 IST on weekdays")
     g.add_argument("--uninstall", action="store_true", help="remove the automatic start and wake")
-    g.add_argument("--status", action="store_true", help="show whether FIOS is running")
+    g.add_argument("--status", action="store_true", help="check every part of FIOS is working")
     g.add_argument("--sync", action="store_true", help="copy the online FIOS's records into this folder")
     g.add_argument("--setup", action="store_true", help="only prepare .venv and fios.env, then stop")
     ap.add_argument("--background", action="store_true", help="no browser window (used by the automatic start)")
@@ -534,7 +629,7 @@ def main() -> None:
     elif a.uninstall:
         uninstall()
     elif a.status:
-        status()
+        sys.exit(1 if status() else 0)
     elif a.sync:
         sys.exit(0 if sync(read_env()) else 1)
     elif a.setup:
