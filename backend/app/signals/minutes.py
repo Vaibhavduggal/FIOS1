@@ -88,6 +88,7 @@ async def collect(interval: str = "1m", rng: str | None = None, now: datetime | 
         if d in have or not finished(d, now) or len(by_day[d]) < 0.8 * len(symbols()):
             continue
         await _put_gz(f"{prefix}{d}.json.gz", {"day": d, "interval": interval, "symbols": by_day[d]})
+        _exit_miss.pop(d, None)
         saved.append(d)
     if saved:
         ledger._list_cache.pop(prefix, None)
@@ -102,3 +103,51 @@ async def status() -> dict:
         days = _days(await ledger._list(f"minutes/{iv}/"))
         out[iv] = {"days": len(days), "first": days[0] if days else None, "last": days[-1] if days else None}
     return out
+
+
+# ───────────────────────── reading back: the real 15:15 exit ─────────────────────────
+
+EXIT_AT = "15:15"
+_exit_cache: dict[str, dict] = {}
+_exit_miss: dict[str, float] = {}
+
+
+def exit_prices(day_data: dict, at: str = EXIT_AT) -> dict[str, dict]:
+    """{yahoo symbol: {"exit": price at `at`, "high", "low" from the open to `at`}} from one saved session.
+    The exit is the open of the `at` bar (the order to buy back goes in then), else the last close before it."""
+    out = {}
+    for sym, rows in (day_data.get("symbols") or {}).items():
+        before = [r for r in rows if "09:15" <= r[0] < at]
+        if not before:
+            continue
+        at_bar = next((r for r in rows if r[0] == at), None)
+        out[sym] = {"exit": at_bar[1] if at_bar else before[-1][4],
+                    "high": max(r[2] for r in before), "low": min(r[3] for r in before)}
+    return out
+
+
+async def exits(day: str) -> dict[str, dict]:
+    """exit_prices() of a saved session (1-minute bars, else 5-minute), {} if the day is not saved. A saved
+    day never changes, so it is read once; a missing one is asked again later (the evening job saves it)."""
+    import time
+
+    if day in _exit_cache:
+        return _exit_cache[day]
+    if time.time() - _exit_miss.get(day, 0) < 3600:
+        return {}
+    for iv in ("1m", "5m"):
+        try:
+            raw = await ledger.get_bytes(f"minutes/{iv}/{day}.json.gz")
+        except Exception:  # noqa: BLE001
+            raw = None
+        if raw:
+            try:
+                got = exit_prices(json.loads(gzip.decompress(raw)))
+            except Exception as e:  # noqa: BLE001
+                logger.warning("minute bars %s/%s unreadable: %s", iv, day, e)
+                continue
+            if got:
+                _exit_cache[day] = got
+                return got
+    _exit_miss[day] = time.time()
+    return {}

@@ -1,0 +1,21 @@
+{
+ "basis": "live-split replay 2022-today: every filled order, after charges on a ~Rs 2850 order",
+ "books": {
+  "rule": {
+   "orders": 739,
+   "filled": 739,
+   "fill_rate": 1.0,
+   "avg_pct": 0.11,
+   "sd_pct": 1.902,
+   "win": 0.543
+  },
+  "learner": {
+   "orders": 3763,
+   "filled": 2600,
+   "fill_rate": 0.691,
+   "avg_pct": 0.04,
+   "sd_pct": 2.248,
+   "win": 0.53
+  }
+ }
+}

@@ -41,6 +41,17 @@ scores the days it missed and saves the price bars Yahoo still has (1-minute bar
 stays off through 08:45-15:30 has no forward-test record: such days are not rebuilt afterwards, so the record
 stays a real forward test.
 
+**The paper account (forward test):** every order FIOS locks is scored as if you had placed it, whether you
+did or not, with the backtest's fills: sold at the open, a limit order only if the open reached it, the stop
+filled 0.1% worse, bought back at the real 15:15 price (from the saved minute bars; until they are saved, the
+close moved by the backtest's average close-to-15:15 drift), NSE charges in rupees. An order the account
+cannot afford (qty 0) is scored but marked not placed. Each book is compared with what the backtest expects
+per order (`reports/forward_expect.json`, from `backend/scripts/bt_forward_expect.py`): "too early" under
+20 orders, then "on track", "below, within luck" or "review" (more than 2 standard errors below), plus the
+kill switch. "On track" is not proof of profit: one order swings about 1.9%, so live orders alone take
+years to prove a 0.1% edge; the check is there to catch FIOS breaking. The learning pool is separate and
+also needs no trades from you: every candidate is scored each evening and the model refits monthly.
+
 **Always on, even when the computer is off:** run the same FIOS on a free Oracle Cloud server
 (`deploy/README.md`). Your computer then keeps a synced copy of every record in this folder and opens the
 online dashboard (also from your phone, with a password).

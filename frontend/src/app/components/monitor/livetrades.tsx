@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BookTag } from "./ui";
-import { AMBER, GREEN, RED, getFearLedger, getLedger, getRules, notify, pct, type FearLedger, type Ledger } from "@/lib/signals";
+import { AMBER, GREEN, RED, getFearLedger, getLedger, getRules, notify, pct, type BookCheck, type FearLedger, type Ledger } from "@/lib/signals";
 
 // High-VIX days: FIOS's BUY 5-day calls, paper-recorded only (no orders) until a live record proves them.
 function FearPaper() {
@@ -31,6 +31,33 @@ function FearPaper() {
           {last.net_pct != null && <span style={{ color: last.net_pct >= 0 ? GREEN : RED }}> = {pct(last.net_pct)} ({last.status})</span>}
         </div>
       )}
+    </div>
+  );
+}
+
+const VERDICT: Record<BookCheck["verdict"], string> = { early: "#8b93a7", on_track: GREEN, watch: AMBER, review: RED, stop: RED };
+
+// Live paper results per book against the backtest's own numbers (reports/forward_expect.json).
+function PaperCheck({ c }: { c: NonNullable<Ledger["summary"]["check"]> }) {
+  return (
+    <div className="px-3 pb-1 space-y-0.5">
+      {(["rule", "learner"] as const).filter((b) => c[b]).map((b) => {
+        const k = c[b]!;
+        const e = k.expect || {};
+        return (
+          <div key={b} className="text-[9px] font-mono">
+            <div className="flex gap-2 items-center">
+              <BookTag b={b} />
+              <span className="text-fg-dim">{k.trades} orders</span>
+              {k.avg_pct != null && <span>avg <span style={{ color: k.avg_pct > 0 ? GREEN : RED }}>{pct(k.avg_pct)}</span> (backtest {pct(e.avg_pct || 0)})</span>}
+              {k.win != null && <span>right {Math.round(k.win * 100)}% ({Math.round((e.win || 0) * 100)}%)</span>}
+              {b === "learner" && k.fill_rate != null && <span>filled {Math.round(k.fill_rate * 100)}% ({Math.round((e.fill_rate || 0) * 100)}%)</span>}
+              <span className="ml-auto" style={{ color: k.pnl_rs >= 0 ? GREEN : RED }}>₹{Math.round(k.pnl_rs).toLocaleString("en-IN")}</span>
+            </div>
+            <div style={{ color: VERDICT[k.verdict] }}>{k.say}{k.trades_to_prove ? ` · proving the edge on live orders alone takes ~${k.trades_to_prove.toLocaleString("en-IN")} orders` : ""}</div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -64,12 +91,14 @@ export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
     <div className="border-b border-[#171a25]">
       <div className="px-3 pt-2 pb-1 flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-fg-muted">
         {marketOpen && <span className="w-1.5 h-1.5 rounded-full bg-accent-green animate-pulse" />}
-        Forward test · real results
+        Paper account · every order, placed or not
         <span className="ml-auto normal-case tracking-normal font-mono text-[9px] text-fg-dim">
           {s.trades ? <>{s.days}d · {s.trades} trades · <span style={{ color: (s.hit || 0) >= 0.53 ? GREEN : AMBER }}>{Math.round((s.hit || 0) * 100)}% right</span> · avg <span style={{ color: (s.avg_pct || 0) > 0 ? GREEN : RED }}>{pct(s.avg_pct || 0)}</span> · total {pct(s.sum_pct || 0)}{s.pnl_rs != null && <> · <span style={{ color: s.pnl_rs >= 0 ? GREEN : RED }}>₹{Math.round(s.pnl_rs).toLocaleString("en-IN")}</span></>}</> : "starts with the next session's pre-open plan"}
           {bt && <>{" "}(backtest: {Math.round((bt.hit || 0) * 100)}% · {pct(bt.avg_pct || 0)})</>}
         </span>
       </div>
+      <div className="px-3 pb-1 text-[9px] text-fg-dim">FIOS scores every locked order as if you placed it, whether you did or not: sold at the open, a limit only if the open reached it, the stop filled 0.1% worse, bought back at the real 15:15 price, NSE charges taken off.</div>
+      {s.check && <PaperCheck c={s.check} />}
       {s.kill ? (["rule", "learner"] as const).filter((b) => s.kill?.[b]?.on).map((b) => (
         <div key={b} className="px-3 pb-1 text-[10px]" style={{ color: RED }}>⚠ Kill switch ({b === "rule" ? "old rule" : "self-learning model"}): only {s.kill?.[b]?.wins} of its last 20 trades worked. Its orders are paper only until it recovers.</div>))
         : s.kill_switch && <div className="px-3 pb-1 text-[10px]" style={{ color: RED }}>⚠ Kill switch: fewer than 9 of the last 20 trades worked. Stop trading the rule until it recovers.</div>}
@@ -80,14 +109,14 @@ export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
             <div key={`${t.ticker}-${t.book || ""}`} className="flex items-center gap-2 text-[10px] font-mono py-0.5">
               <BookTag b={t.book || (t.model === "learner" ? "learner" : undefined)} />
               <span className="w-24 truncate text-fg">{t.ticker}</span>
-              {t.paper && <span className="text-[8px]" style={{ color: AMBER }}>PAPER</span>}
+              {(t.paper || t.placed === false) && <span className="text-[8px]" style={{ color: AMBER }} title={t.why}>NOT PLACED</span>}
               <span className="text-fg-dim">{t.action}</span>
               {t.entry != null ? <>
                 <span className="text-fg-dim">{t.entry} → {t.exit}</span>
                 <span className="ml-auto" style={{ color: (t.pnl_pct || 0) >= 0 ? GREEN : RED }}>{pct(t.pnl_pct || 0)}{t.pnl_rs != null && ` · ₹${Math.round(t.pnl_rs)}`}</span>
                 {t.stop_touched && <span style={{ color: RED }}>STOP</span>}
                 {t.target_touched && <span style={{ color: GREEN }}>TARGET</span>}
-                <span className="text-[8px] text-fg-dim">{t.status}</span>
+                <span className="text-[8px] text-fg-dim">{t.status === "closed" && t.exit_how ? ({ "15:15": "out 15:15", "close-est": "out ~15:15", stop: "stopped", now: "live", close: "closed" } as const)[t.exit_how] : t.status}</span>
               </> : <span className="ml-auto text-fg-dim">{t.status === "not_filled" ? (t.why || "limit not reached: no trade") : t.status === "skipped" ? (t.why || "skipped") : t.limit_price ? `waiting for the open (limit ₹${t.limit_price})` : "waiting for the open"}</span>}
             </div>
           ))}

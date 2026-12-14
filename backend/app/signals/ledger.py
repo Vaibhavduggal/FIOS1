@@ -16,6 +16,7 @@ ledger/. Without a token (local runs, tests) it falls back to files on disk.
 from __future__ import annotations
 
 import json
+import math
 import logging
 import os
 import time
@@ -339,8 +340,23 @@ async def plan_status(now: datetime | None = None) -> dict:
 
 # ───────────────────────── scoring ─────────────────────────
 
-def score_trade(t: dict, bar: list[float] | None, nifty: list[float] | None, live: dict | None = None) -> dict:
-    """bar = [open, high, low, close] for the day (or None). live = intraday quote if the day is open."""
+EXIT_1515, STOP_SLIP = 0.00047, 0.001  # as the backtest (scripts/bt_live_replay.py): close-to-15:15 drift, stop fill slip
+
+
+def score_trade(t: dict, bar: list[float] | None, nifty: list[float] | None, live: dict | None = None,
+                mins: dict | None = None) -> dict:
+    """Score one order as if it was really placed. bar = [open, high, low, close] for the day (or None);
+    live = intraday quote while the day is open; mins = the stock's saved minute bars for the day
+    ({"exit": price at 15:15, "high", "low" up to 15:15}, minutes.exits).
+
+    Same fills as the backtest (scripts/bt_live_split.py): entry at the open (the pre-open auction); a SELL
+    limit fills only if the open is at or above it; the SL-M stop, if the price reached it before 15:15, fills
+    0.1% beyond the stop; otherwise the trade is bought back at 15:15 (the real 15:15 price when the minute
+    bars are saved, else the close moved by the backtest's average close-to-15:15 drift); NSE charges in
+    rupees on the order's value (playbook.charges). An order with qty 0 (too dear for the account, or
+    paper) is scored the same way but marked not placed: it adds no rupees."""
+    from app.signals import playbook
+
     side = t["side"]
     o = h = lo = c = None
     if bar:
@@ -358,20 +374,32 @@ def score_trade(t: dict, bar: list[float] | None, nifty: list[float] | None, liv
         # SELL LIMIT in the pre-open auction: the stock opened below the limit, so the order never filled
         return {**t, "entry": None, "open": round(o, 2), "status": "not_filled",
                 "why": f"opened at ₹{o:,.2f}, below the ₹{lim:,.2f} limit: no trade"}
+    exit_how = "now" if live else "close"
+    if not live and mins and mins.get("exit"):
+        c, h, lo, exit_how = mins["exit"], mins.get("high") or h, mins.get("low") or lo, "15:15"
+    elif not live:
+        c, exit_how = c - side * EXIT_1515 * o, "close-est"  # no minute bars: the backtest's estimate
     sp = (t.get("plan") or {}).get("stop_pct")
     stopped = False
     if sp and t.get("entry_at") != "record":
-        # the SL-M order sits sp% beyond the fill (the open): if the day's range reached it, the trade ended there
+        # the SL-M order sits sp% beyond the fill (the open): if the price reached it, the trade ended there
         worst = h if side < 0 else lo
         if worst and side * (worst / o - 1) * 100 <= -sp:
-            stopped, c = True, o * (1 - side * sp / 100)
-    pnl = side * (c / o - 1) * 100 - COST_PCT
-    res = {**t, "entry": round(o, 2), "exit": round(c, 2), "pnl_pct": round(pnl, 3), "win": pnl > 0,
-           "status": "live" if live else "closed", "stopped": stopped}
-    if t.get("qty"):
-        res["pnl_rs"] = round(t["qty"] * o * pnl / 100, 1)
+            stopped, c, exit_how = True, o * (1 - side * sp / 100) * (1 - side * STOP_SLIP), "stop"
+    qty = t.get("qty")
+    q = qty or 1
+    cost_rs = playbook.charges(q * o)
+    pnl = (side * (c - o) * q - cost_rs) / (q * o) * 100
+    res = {**t, "entry": round(o, 2), "exit": round(c, 2), "exit_how": exit_how, "pnl_pct": round(pnl, 3),
+           "win": pnl > 0, "status": "live" if live else "closed", "stopped": stopped,
+           "placed": bool(qty), "cost_pct": round(cost_rs / (q * o) * 100, 3)}
+    if qty:
+        res["pnl_rs"] = round(side * (c - o) * qty - cost_rs, 1)
+        res["charges_rs"] = round(cost_rs, 1)
+    elif qty == 0:
+        res["why"] = "not placed (paper: too dear for the account's order size); scored for the record, no rupees"
     if nifty and nifty[0] and nifty[3]:
-        res["vs_nifty_pct"] = round(side * ((c / o - 1) - (nifty[3] / nifty[0] - 1)) * 100 - COST_PCT, 3)
+        res["vs_nifty_pct"] = round(side * ((c / o - 1) - (nifty[3] / nifty[0] - 1)) * 100 - res["cost_pct"], 3)
     tp = (t.get("plan") or {}).get("target_pct")
     if h and lo and sp and tp:
         adverse = (h / o - 1) * 100 if side < 0 else (1 - lo / o) * 100
@@ -446,8 +474,16 @@ async def history(days: int = 60) -> dict:
     from app.signals import rules
     lim = (((rules.config().get("calls") or {}).get("SELL 1D") or {}).get("rule") or {}).get("ngap")
     nd = sorted(nifty)
+    from app.signals import minutes
+
     for r in recs:
         scored = []
+        mins = {}
+        if r["date"] < today or not market_status().get("open"):
+            try:
+                mins = await minutes.exits(r["date"])
+            except Exception:  # noqa: BLE001
+                mins = {}
         gap = None
         if r["date"] in nifty and nd.index(r["date"]) > 0:
             gap = nifty[r["date"]][0] / nifty[nd[nd.index(r["date"]) - 1]][3] - 1
@@ -463,7 +499,7 @@ async def history(days: int = 60) -> dict:
                 t = {**t, "entry_at": "record"}  # records written before entry_at existed
             live = live_q.get(syms.get(t["ticker"], "")) if r["date"] == today else None
             bar = None if live else bars.get(t["ticker"], {}).get(r["date"])
-            s = score_trade(t, bar, nifty.get(r["date"]), live)
+            s = score_trade(t, bar, nifty.get(r["date"]), live, None if live else mins.get(syms.get(t["ticker"], "")))
             scored.append(s)
             if s.get("status") == "closed":
                 all_trades.append(s)
@@ -490,7 +526,57 @@ async def history(days: int = 60) -> dict:
             w = sum(t["win"] for t in lb)
             kill[b] = {"trades": len(lb), "wins": w, "on": len(lb) >= 20 and w < 9}
         summary["kill"] = kill
+        summary["check"] = forward_check(all_trades, [s for d in out_days for s in d["trades"]], kill)
     return {"days": list(reversed(out_days)), "summary": summary}
+
+
+EXPECT_PATH = Path(__file__).resolve().parents[2] / "reports" / "forward_expect.json"
+CHECK_MIN = 20
+
+
+def forward_check(closed: list[dict], every: list[dict], kill: dict | None = None) -> dict:
+    """Is the paper account doing what the backtest said it would? Per SELL 1D book: the average result
+    per order after charges and the win rate, against the backtest's (reports/forward_expect.json, from
+    scripts/bt_forward_expect.py). z = how many standard errors the live average is from the backtest's.
+    "on track" means not worse than the backtest so far, which is not proof of profit: one order's result
+    swings ~1.9%, so proving a +0.1% edge by itself takes years of orders; the backtest is the main
+    evidence and this check is there to catch FIOS breaking."""
+    try:
+        exp = json.loads(EXPECT_PATH.read_text())["books"]
+    except Exception:  # noqa: BLE001
+        exp = {}
+    out = {}
+    for b in ("rule", "learner"):
+        mine = [t for t in closed if t.get("horizon_days", 1) == 1 and t["side"] < 0 and book_of(t) == b]
+        tries = [t for t in every if t.get("horizon_days", 1) == 1 and t["side"] < 0 and book_of(t) == b
+                 and t.get("status") in ("closed", "not_filled")]
+        e = exp.get(b) or {}
+        n = len(mine)
+        r = {"trades": n, "placed": sum(1 for t in mine if t.get("placed")),
+             "pnl_rs": round(sum(t.get("pnl_rs") or 0 for t in mine), 1), "expect": e}
+        if n:
+            avg = sum(t["pnl_pct"] for t in mine) / n
+            r.update(avg_pct=round(avg, 3), win=round(sum(t["win"] for t in mine) / n, 3))
+            if tries:
+                r["fill_rate"] = round(n / len(tries), 3)
+            if e.get("sd_pct"):
+                r["z"] = round((avg - e["avg_pct"]) / (e["sd_pct"] / math.sqrt(n)), 2)
+                if e["avg_pct"] > 0:
+                    r["trades_to_prove"] = math.ceil((2 * e["sd_pct"] / e["avg_pct"]) ** 2)
+        z = r.get("z")
+        if (kill or {}).get(b, {}).get("on"):
+            v, say = "stop", "kill switch on (fewer than 9 wins in the last 20): stop placing this book's orders"
+        elif n < CHECK_MIN or z is None:
+            v, say = "early", f"too early: {n} of {CHECK_MIN} scored orders needed before comparing with the backtest"
+        elif z <= -2:
+            v, say = "review", "well below the backtest (more than bad luck explains): something changed, review before trading on"
+        elif z <= -1:
+            v, say = "watch", "below the backtest, but still inside normal luck: keep going, watch it"
+        else:
+            v, say = "on_track", "on track: in line with the backtest so far (not proof of profit yet)"
+        r.update(verdict=v, say=say)
+        out[b] = r
+    return out
 
 
 # ───────────────────────── fear-day paper test ─────────────────────────

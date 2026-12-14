@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from app.signals import ledger
+from app.signals import ledger, minutes, playbook
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -90,11 +90,17 @@ def test_late_record_when_no_preopen_then_locked():
     assert run(ledger.maybe_record(_pb(["B"]), datetime(2026, 12, 14, 9, 50, tzinfo=IST))) is None
 
 
+def _cost(value):
+    return playbook.charges(value) / value * 100
+
+
 def test_score_short_open_to_close():
     t = ledger._entry_from(_pb(["A"]))[0]
     s = ledger.score_trade(t, [100, 101, 96, 97], [20000, 20100, 19900, 20000])
-    assert s["pnl_pct"] == pytest.approx(3.0 - ledger.COST_PCT)
-    assert s["vs_nifty_pct"] == pytest.approx(3.0 - ledger.COST_PCT)
+    # no minute bars: bought back at the close plus the backtest's close-to-15:15 drift, NSE charges in rupees
+    assert s["exit"] == pytest.approx(97.05, abs=0.01) and s["exit_how"] == "close-est"
+    assert s["pnl_pct"] == pytest.approx(3.0 - 0.047 - _cost(100), abs=1e-3)
+    assert s["vs_nifty_pct"] == pytest.approx(3.0 - 0.047 - _cost(100), abs=1e-3)
     assert s["win"] and s["target_touched"] and not s["stop_touched"]
     assert ledger.score_trade(t, None, None)["status"] == "pending"
 
@@ -103,8 +109,9 @@ def test_stopped_short_is_scored_at_the_stop_not_the_close():
     t = {**ledger._entry_from(_pb(["A"]))[0], "qty": 10}
     # opened 100, ran to 103 (stop 2% = 102 is hit), closed back at 97: the real trade lost 2%, not won 3%
     s = ledger.score_trade(t, [100, 103, 96, 97], None)
-    assert s["stopped"] and s["exit"] == 102.0 and s["pnl_pct"] == pytest.approx(-2.0 - ledger.COST_PCT)
-    assert not s["win"] and s["pnl_rs"] == round(10 * 100 * (-2.0 - ledger.COST_PCT) / 100, 1)
+    # the SL-M fills 0.1% beyond the stop, as in the backtest
+    assert s["stopped"] and s["exit"] == 102.1 and s["pnl_pct"] == pytest.approx(-2.102 - _cost(1000), abs=1e-3)
+    assert not s["win"] and s["pnl_rs"] == pytest.approx(10 * (100 - 102.102) - playbook.charges(1000), abs=0.06)
     assert not ledger.score_trade(t, [100, 101.9, 96, 97], None)["stopped"]
 
 
@@ -139,7 +146,8 @@ def test_equity_grows_with_closed_trades(monkeypatch):
 def test_rupee_pnl_uses_recorded_quantity():
     t = {**ledger._entry_from(_pb(["A"]))[0], "qty": 30}
     s = ledger.score_trade(t, [100, 101, 96, 97], None)
-    assert s["pnl_rs"] == round(30 * 100 * (3.0 - ledger.COST_PCT) / 100, 1)
+    assert s["pnl_rs"] == pytest.approx(30 * (100 - 97.047) - playbook.charges(3000), abs=0.06)
+    assert s["placed"] and s["charges_rs"] == pytest.approx(playbook.charges(3000), abs=0.06)
 
 
 def test_late_plan_is_scored_from_the_recording_price():
@@ -147,7 +155,7 @@ def test_late_plan_is_scored_from_the_recording_price():
     t = r["trades"][0]
     assert t["entry_at"] == "record" and t["ref_price"] == 100.0
     s = ledger.score_trade(t, [104, 105, 95, 98], None)  # opened 104, recorded at 100, closed 98
-    assert s["entry"] == 100.0 and s["pnl_pct"] == pytest.approx(2.0 - ledger.COST_PCT)
+    assert s["entry"] == 100.0 and s["pnl_pct"] == pytest.approx(2.0 - 0.047 - _cost(100), abs=1e-3)
 
 
 def test_rebuilt_plan_is_scored_from_the_open():
@@ -280,3 +288,47 @@ def test_history_import_copies_every_cloud_file_once(tmp_path, monkeypatch):
     assert (tmp_path / "minutes" / "1m" / "2026-12-11.json.gz").read_bytes() == b"gz"
     assert (tmp_path / "pool" / "rule-2026-12.json").read_bytes() == b'{"local": 1}'
     assert asyncio.run(history_import.copy_all("tok")) == (0, 3)
+
+
+def test_real_1515_exit_from_minute_bars():
+    t = {**ledger._entry_from(_pb(["A"]))[0], "qty": 10}
+    mins = {"exit": 96.5, "high": 101.0, "low": 95.0}
+    s = ledger.score_trade(t, [100, 103, 95, 97], None, mins=mins)
+    # the day's high (103) came after 15:15: up to 15:15 the stop (102) was never reached
+    assert not s["stopped"] and s["exit"] == 96.5 and s["exit_how"] == "15:15"
+    assert s["pnl_rs"] == pytest.approx(10 * 3.5 - playbook.charges(1000), abs=0.06)
+    s = ledger.score_trade(t, [100, 103, 95, 97], None, mins={**mins, "high": 102.5})
+    assert s["stopped"] and s["exit_how"] == "stop"
+
+
+def test_exit_prices_from_saved_minutes():
+    day = {"symbols": {"A.NS": [["09:15", 100, 101, 99, 100.5, 1], ["15:14", 98, 98.5, 97.5, 98.2, 1],
+                                ["15:15", 98.1, 99, 98, 98.6, 1], ["15:20", 98.6, 104, 98.6, 103, 1]],
+                       "B.NS": [["09:15", 50, 51, 49, 50.5, 1], ["15:13", 50, 50, 50, 49.9, 1]]}}
+    e = minutes.exit_prices(day)
+    assert e["A.NS"] == {"exit": 98.1, "high": 101, "low": 97.5}  # the 15:20 spike is after the exit
+    assert e["B.NS"]["exit"] == 49.9  # no 15:15 bar: the last close before it
+
+
+def test_unplaced_order_is_scored_but_adds_no_rupees():
+    t = {**ledger._entry_from(_pb(["A"]))[0], "qty": 0}
+    s = ledger.score_trade(t, [100, 101, 96, 97], None)
+    assert s["status"] == "closed" and not s["placed"] and "pnl_rs" not in s and "not placed" in s["why"]
+
+
+def test_forward_check_verdicts():
+    def tr(pct, book="rule"):
+        return {"status": "closed", "side": -1, "horizon_days": 1, "book": book, "pnl_pct": pct, "win": pct > 0,
+                "placed": True, "pnl_rs": pct * 10}
+    few = [tr(0.5)] * 5
+    assert ledger.forward_check(few, few)["rule"]["verdict"] == "early"
+    good = [tr(1.5), tr(-1.2)] * 15
+    c = ledger.forward_check(good, good)["rule"]
+    assert c["verdict"] == "on_track" and c["trades"] == 30 and c["fill_rate"] == 1.0
+    bad = [tr(-1.5), tr(-0.5), tr(0.3)] * 20
+    assert ledger.forward_check(bad, bad)["rule"]["verdict"] == "review"
+    assert ledger.forward_check(good, good, {"rule": {"on": True}})["rule"]["verdict"] == "stop"
+    # the learner's fill rate counts limit orders that never filled
+    lr = [tr(0.4, "learner")] * 7
+    miss = [{**tr(0, "learner"), "status": "not_filled"}] * 3
+    assert ledger.forward_check(lr, lr + miss)["learner"]["fill_rate"] == 0.7

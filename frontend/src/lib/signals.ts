@@ -458,11 +458,16 @@ export const getLive = (tickers: string[] = []) => fetchApi<Live>(`/api/signals/
 export type LedgerTrade = { ticker: string; name: string; action: string; side: number; net: number; rank?: number;
   plan?: { stop_pct?: number; target_pct?: number }; status: "pending" | "live" | "closed" | "not_filled" | "skipped"; entry?: number | null; exit?: number; open?: number; why?: string; limit_price?: number;
   pnl_pct?: number; vs_nifty_pct?: number; win?: boolean; stop_touched?: boolean; target_touched?: boolean; drivers?: string[];
-  qty?: number | null; pnl_rs?: number; book?: "rule" | "learner"; paper?: boolean; model?: string };
+  qty?: number | null; pnl_rs?: number; book?: "rule" | "learner"; paper?: boolean; model?: string;
+  placed?: boolean; exit_how?: "15:15" | "close-est" | "stop" | "now" | "close"; charges_rs?: number; cost_pct?: number; stopped?: boolean };
+export type BookCheck = { trades: number; placed: number; pnl_rs: number; avg_pct?: number; win?: number; fill_rate?: number; z?: number;
+  trades_to_prove?: number; verdict: "early" | "on_track" | "watch" | "review" | "stop"; say: string;
+  expect: { avg_pct?: number; sd_pct?: number; win?: number; fill_rate?: number } };
 export type LedgerDay = { date: string; recorded_at: string; when: "preopen" | "late"; trades: LedgerTrade[]; day_pnl_pct?: number | null };
 export type Ledger = { days: LedgerDay[]; summary: { days: number; trades: number; storage: string; hit?: number; avg_pct?: number;
   sum_pct?: number; preopen_only_hit?: number | null; last20_wins?: number; kill_switch?: boolean; pnl_rs?: number;
-  kill?: Partial<Record<"rule" | "learner", { trades: number; wins: number; on: boolean }>> } };
+  kill?: Partial<Record<"rule" | "learner", { trades: number; wins: number; on: boolean }>>;
+  check?: Partial<Record<"rule" | "learner", BookCheck>> } };
 export const getLedger = () => fetchApi<Ledger>("/api/signals/ledger");
 
 export type FearPick = { ticker: string; name: string; action: string; entry?: number; exit?: number; net_pct?: number; to?: string; status?: string };
