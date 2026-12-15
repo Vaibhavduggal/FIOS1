@@ -245,6 +245,15 @@ async def outlook_route():
         return out
 
 
+@router.get("/reaction")
+async def reaction_route():
+    """How every FIOS stock, theme and sector moved today next to what FIOS read in the news, and the gap-up fade
+    paper idea (shown, never traded)."""
+    from app.signals import reaction
+
+    return await reaction.view()
+
+
 @router.get("/outlook/check")
 async def outlook_check_route():
     """Was FIOS right about gold, crude, silver, gas and copper? Every evening's forecast, scored after 5 and

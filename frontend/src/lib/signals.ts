@@ -441,6 +441,16 @@ export type CommodityCheckReport = { as_of: string; pending: number; recorded_da
     hit: boolean | null; text: string; wrong: string[] }[] };
 export const getOutlookCheck = () => fetchApi<CommodityCheckReport>("/api/signals/outlook/check");
 
+export type ReactionStock = { ticker: string; name: string; sector: string; gap_pct: number; now_pct: number; since_open_pct: number;
+  high_pct: number; fios_read: string | null; fios_net: number | null; fios_agrees: boolean | null; news: string | null;
+  short_from_open_pct?: number };
+export type ReactionGroup = { name: string; stocks: number; gap_pct: number; now_pct: number; faded_pct: number; top: string };
+export type Reaction = { building?: boolean; note?: string; session?: string; stocks?: number; age_s?: number | null;
+  breadth?: { up: number; down: number; avg_gap_pct: number; avg_now_pct: number };
+  themes?: ReactionGroup[]; sectors?: ReactionGroup[]; up?: ReactionStock[]; down?: ReactionStock[];
+  gap_fade?: { rule: string; status: string; backtest: string; stocks: ReactionStock[]; avg_pct: number | null } };
+export const getReaction = () => fetchApi<Reaction>("/api/signals/reaction");
+
 export type CompanyNewsRow = { title: string; url: string; publisher: string; published: string; kind: string; label: string;
   tone: number; stocks: string[]; sources: number };
 export type CompanyNews = { as_of: string; items: CompanyNewsRow[]; by_stock: Record<string, number[]>;
