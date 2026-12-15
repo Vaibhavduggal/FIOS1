@@ -492,14 +492,18 @@ async def history(days: int = 60) -> dict:
         for t in r.get("trades", []):
             if t.get("horizon_days", 1) != 1:
                 continue
-            if lim is not None and gap is not None and t["side"] < 0 and gap > lim and t.get("model") != "learner":
-                scored.append({**t, "status": "skipped", "why": f"Nifty opened {gap * 100:+.2f}% (rule: skip shorts above +{lim * 100:.1f}%)"})
-                continue
             if r.get("when") == "late":
                 t = {**t, "entry_at": "record"}  # records written before entry_at existed
             live = live_q.get(syms.get(t["ticker"], "")) if r["date"] == today else None
             bar = None if live else bars.get(t["ticker"], {}).get(r["date"])
-            s = score_trade(t, bar, nifty.get(r["date"]), live, None if live else mins.get(syms.get(t["ticker"], "")))
+            args = (bar, nifty.get(r["date"]), live, None if live else mins.get(syms.get(t["ticker"], "")))
+            if lim is not None and gap is not None and t["side"] < 0 and gap > lim and t.get("model") != "learner":
+                scored.append({**t, "status": "skipped", "if_placed": if_placed(t, *args),
+                               "why": f"Nifty opened {gap * 100:+.2f}% (rule: skip shorts above +{lim * 100:.1f}%)"})
+                continue
+            s = score_trade(t, *args)
+            if s.get("status") == "not_filled":
+                s["if_placed"] = if_placed(t, *args)
             scored.append(s)
             if s.get("status") == "closed":
                 all_trades.append(s)
@@ -527,7 +531,49 @@ async def history(days: int = 60) -> dict:
             kill[b] = {"trades": len(lb), "wins": w, "on": len(lb) >= 20 and w < 9}
         summary["kill"] = kill
         summary["check"] = forward_check(all_trades, [s for d in out_days for s in d["trades"]], kill)
+    sig = signal_check(out_days)
+    if sig:
+        summary["signal"] = sig
     return {"days": list(reversed(out_days)), "summary": summary}
+
+
+def if_placed(t: dict, *args) -> dict | None:
+    """What an order FIOS kept out of the market (the rule book's Nifty-gap skip, or a learner limit the open
+    never reached) would have made as a plain sell at the open, scored exactly like a placed order. Kept
+    beside the order, never in the strategy's P&L: the backtest skipped those orders too, so the paper
+    account must as well, but this shows whether FIOS's pick itself was right and whether the filter helped."""
+    s = score_trade({**t, "limit_price": None}, *args)
+    if "pnl_pct" not in s:
+        return None
+    return {k: s[k] for k in ("entry", "exit", "exit_how", "pnl_pct", "win", "stopped", "status", "pnl_rs") if k in s}
+
+
+def signal_check(days: list[dict]) -> dict | None:
+    """Were FIOS's picks right, whatever happened to the orders? Every SELL 1D pick (one per stock a day,
+    a stock both books chose counts once) scored as a sell at the open bought back at 15:15, after charges:
+    placed orders as scored, skipped or unfilled ones by what they would have made (if_placed). kept_out =
+    the orders the skip or the limit kept out: a positive average there means the filter cost money."""
+    picks, out = {}, []
+    for d in days:
+        for t in d["trades"]:
+            if t.get("horizon_days", 1) != 1 or t["side"] >= 0:
+                continue
+            kept = t.get("status") in ("skipped", "not_filled")
+            s = t.get("if_placed") if kept else t
+            if not s or s.get("status") != "closed":
+                continue
+            if kept:
+                out.append(s)
+            picks.setdefault((d["date"], t["ticker"]), s)  # a filled limit also filled at the open: same score
+    if not picks:
+        return None
+
+    def stats(xs: list[dict]) -> dict:
+        n = len(xs)
+        return {"orders": n, "right": round(sum(x["win"] for x in xs) / n, 3) if n else None,
+                "avg_pct": round(sum(x["pnl_pct"] for x in xs) / n, 3) if n else None}
+    p = list(picks.values())
+    return {**stats(p), "kept_out": {**stats(out), "pnl_rs": round(sum(x.get("pnl_rs") or 0 for x in out), 1)}}
 
 
 EXPECT_PATH = Path(__file__).resolve().parents[2] / "reports" / "forward_expect.json"

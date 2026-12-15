@@ -99,6 +99,13 @@ export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
       </div>
       <div className="px-3 pb-1 text-[9px] text-fg-dim">FIOS scores every locked order as if you placed it, whether you did or not: sold at the open, a limit only if the open reached it, the stop filled 0.1% worse, bought back at the real 15:15 price, NSE charges taken off.</div>
       {s.check && <PaperCheck c={s.check} />}
+      {s.signal && (
+        <div className="px-3 pb-1 text-[9px] font-mono">
+          <span className="text-fg-dim">FIOS picks, every one sold at the open whatever happened to the order: </span>
+          {s.signal.orders} picks · right {Math.round((s.signal.right || 0) * 100)}% · avg <span style={{ color: (s.signal.avg_pct || 0) > 0 ? GREEN : RED }}>{pct(s.signal.avg_pct || 0)}</span>
+          {s.signal.kept_out.orders > 0 && <span className="text-fg-dim"> · the Nifty skip and the limits kept {s.signal.kept_out.orders} out: they would have made <span style={{ color: (s.signal.kept_out.avg_pct || 0) > 0 ? GREEN : RED }}>{pct(s.signal.kept_out.avg_pct || 0)}</span> avg, ₹{Math.round(s.signal.kept_out.pnl_rs)} ({(s.signal.kept_out.avg_pct || 0) > 0 ? "the filters cost money so far" : "the filters saved money so far"})</span>}
+        </div>
+      )}
       {s.kill ? (["rule", "learner"] as const).filter((b) => s.kill?.[b]?.on).map((b) => (
         <div key={b} className="px-3 pb-1 text-[10px]" style={{ color: RED }}>⚠ Kill switch ({b === "rule" ? "old rule" : "self-learning model"}): only {s.kill?.[b]?.wins} of its last 20 trades worked. Its orders are paper only until it recovers.</div>))
         : s.kill_switch && <div className="px-3 pb-1 text-[10px]" style={{ color: RED }}>⚠ Kill switch: fewer than 9 of the last 20 trades worked. Stop trading the rule until it recovers.</div>}
@@ -117,6 +124,11 @@ export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
                 {t.stop_touched && <span style={{ color: RED }}>STOP</span>}
                 {t.target_touched && <span style={{ color: GREEN }}>TARGET</span>}
                 <span className="text-[8px] text-fg-dim">{t.status === "closed" && t.exit_how ? ({ "15:15": "out 15:15", "close-est": "out ~15:15", stop: "stopped", now: "live", close: "closed" } as const)[t.exit_how] : t.status}</span>
+              </> : t.if_placed ? <>
+                <span className="text-fg-dim">{t.if_placed.entry} → {t.if_placed.exit}</span>
+                <span className="ml-auto text-fg-dim" title={t.why}>{t.status === "skipped" ? "skipped" : "not filled"} · if placed{" "}
+                  <span style={{ color: t.if_placed.pnl_pct >= 0 ? GREEN : RED }}>{pct(t.if_placed.pnl_pct)}{t.if_placed.pnl_rs != null && ` · ₹${Math.round(t.if_placed.pnl_rs)}`}</span>
+                  {t.if_placed.status === "live" ? " (live)" : ""}</span>
               </> : <span className="ml-auto text-fg-dim">{t.status === "not_filled" ? (t.why || "limit not reached: no trade") : t.status === "skipped" ? (t.why || "skipped") : t.limit_price ? `waiting for the open (limit ₹${t.limit_price})` : "waiting for the open"}</span>}
             </div>
           ))}
@@ -128,7 +140,7 @@ export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
           {showDays && lg.days.slice(isToday ? 1 : 0, 30).map((d) => (
             <div key={d.date} className="flex gap-2 text-[9px] font-mono">
               <span className="text-fg-dim w-20">{d.date}</span>
-              <span className="truncate flex-1">{d.trades.map((t) => `${t.ticker} ${t.pnl_pct != null ? pct(t.pnl_pct) : "–"}`).join(" · ") || "no trade"}</span>
+              <span className="truncate flex-1">{d.trades.map((t) => `${t.ticker} ${t.pnl_pct != null ? pct(t.pnl_pct) : t.if_placed ? `(${t.status === "skipped" ? "skipped" : "unfilled"}: ${pct(t.if_placed.pnl_pct)})` : "–"}`).join(" · ") || "no trade"}</span>
               {d.day_pnl_pct != null && <span style={{ color: d.day_pnl_pct >= 0 ? GREEN : RED }}>{pct(d.day_pnl_pct)}</span>}
             </div>
           ))}

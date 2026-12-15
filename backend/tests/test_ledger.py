@@ -332,3 +332,21 @@ def test_forward_check_verdicts():
     lr = [tr(0.4, "learner")] * 7
     miss = [{**tr(0, "learner"), "status": "not_filled"}] * 3
     assert ledger.forward_check(lr, lr + miss)["learner"]["fill_rate"] == 0.7
+
+
+def test_kept_out_orders_are_scored_beside_not_inside_the_strategy():
+    from app.signals.ledger import if_placed, score_trade, signal_check
+    t = {"ticker": "INDHOTEL", "side": -1, "qty": 10, "limit_price": 933.55, "horizon_days": 1,
+         "plan": {"stop_pct": 2.5}}
+    bar = [918.05, 920.05, 904.45, 907.65]
+    assert score_trade(t, bar, None)["status"] == "not_filled"
+    ip = if_placed(t, bar, None, None, {"exit": 907.65})
+    assert ip["entry"] == 918.05 and ip["exit"] == 907.65 and ip["win"] and ip["pnl_pct"] > 1.0
+    placed = score_trade({**t, "ticker": "X", "limit_price": None}, [100, 101, 98, 101], None, None, {"exit": 101})
+    days = [{"date": "2026-12-15", "trades": [
+        {**t, "status": "not_filled", "if_placed": ip},
+        {**t, "book": "rule", "limit_price": None, "status": "skipped", "if_placed": ip},  # same stock: counted once
+        {**placed, "ticker": "X"}]}]
+    sig = signal_check(days)
+    assert sig["orders"] == 2 and sig["right"] == 0.5
+    assert sig["kept_out"]["orders"] == 2 and sig["kept_out"]["avg_pct"] > 1.0
