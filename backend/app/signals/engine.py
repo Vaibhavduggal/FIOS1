@@ -83,7 +83,7 @@ def detect_drivers(item: Item) -> list[Hit]:
         implied_sum = sum(i for _, i in matches)
         if implied_sum:
             direction = 1 if implied_sum > 0 else -1
-            clarity = 1.0 if all(i in (0, direction) for _, i in matches) else 0.6
+            clarity = 1.0 if all(i * direction >= 0 for _, i in matches) else 0.6  # i may be weighted (e.g. -5)
         elif any(i for _, i in matches):  # conflicting implied directions cancel out
             continue
         elif d.event_like:

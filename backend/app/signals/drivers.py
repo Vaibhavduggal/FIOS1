@@ -74,6 +74,24 @@ DOWN_WORDS = re.compile(
 )
 
 
+# A US-India trade deal that is DONE. The two sides must be named together ("India-US", "US and India", "US ...
+# with India"); talk, hope and negation words veto it ("likely", "not finalised yet", "put on hold", "must not
+# sign"), so deals between India and the UK/EU that merely mention Trump's tariffs do not count.
+_US = r"(?:us|u\.s\.?|united states|america|washington|trump)"
+_IN = r"(?:india|indian|new delhi|modi)"
+_DONE = r"(?:signs?|signed|seals?|sealed|inks?|inked|clinch(?:es|ed)?|conclu(?:des?|ded|sion)|finali[sz]ed|struck)"
+_DEAL = r"(?:interim |bilateral |free |historic |landmark |mini |first[- ]tranche (?:of )?)?(?:trade )?(?:deals?|agreements?|pacts?)"
+_DONE_DEAL = (
+    r"^(?!.*\b(?:not|no|yet|hold|halt\w*|before|close|closer|likely|could|may|might|would|will|should|must|set to|"
+    r"to (?:sign|seal|ink|conclude|finali[sz]e)|aims?|hopes?|eyes?|eyeing|push\w*|near\w*|ahead|talks?|negotiat\w*|"
+    r"expected|expects?|plans?|seeks?|wants?|urges?|soon|if|after|refus\w*|stop\w*|threat\w*|collaps\w*|fail\w*|"
+    r"stall\w*|derail\w*|scrapp\w*|britain|uk|u\.k\.|eu|european|canada|vietnam|japan|china)\b)"
+    rf".*?(?:\b{_US}\b[\s,&-]+(?:and\s+)?\b{_IN}\b|\b{_IN}\b[\s,&-]+(?:and\s+)?\b{_US}\b)"
+    rf".{{0,40}}?(?:\b{_DONE}\b.{{0,30}}?\b{_DEAL}\b|\b(?:trade )?{_DEAL}\b.{{0,30}}?\b{_DONE}\b)"
+    rf"|^(?!.*\b(?:not|no|yet|hold|before|likely|could|may|would|will|talks?|if|after)\b).*?\b{_US}\b\s+{_DONE}\b.{{0,40}}?\btrade\s+{_DEAL}\b\s+with\s+{_IN}\b"
+)
+
+
 DRIVERS: list[Driver] = [
     # ═══════════════════════ COMMODITIES ═══════════════════════
     Driver(
@@ -328,6 +346,12 @@ DRIVERS: list[Driver] = [
             (r"\b(india|indian)\b.{0,40}\b(us|u\.s\.|american)\b.{0,40}\btrade (deal|agreement|pact)\b", -1),
             (r"\btrade (deal|agreement|pact)\b.{0,60}\b(india|indian)\b.{0,40}\b(us|u\.s\.|washington)\b", -1),
             (r"\btariff\w*\b.{0,40}\b(cut|lowered|reduced|rolled back|exempt\w*|paused)\b.{0,40}\bindia\b", -1),
+            # A US-India deal that is DONE (signed, sealed, concluded) is relief and outweighs everything else in
+            # the headline. Deal TALKS keep the tariff reading: in 2025, while tariffs were rising, shorting the
+            # exporters on talk headlines paid (+0.26% a trade, 427 trades); reading all deal headlines as relief
+            # cut the backtest from Rs 26,848 to Rs 18,023. This narrow rule changes one past day (3 Feb 2026, "US,
+            # India ink trade agreement") and lifts it to Rs 27,192 (scripts/bt_trade_reading.py).
+            (_DONE_DEAL, -5),
         ],
         impacts=[
             I("tag:textile_export", -1, 0.8, "US is the largest market for Indian textiles"),
