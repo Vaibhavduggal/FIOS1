@@ -27,3 +27,14 @@ def test_reaction_groups_moves_and_marks_gap_fades():
 def test_reaction_before_the_session():
     out = reaction.summarise({"INFY": q(100, 99, 98, day="2026-12-14")}, {}, "2026-12-15")
     assert out["stocks"] == 0 and "no prices" in out["note"]
+
+
+def test_panel_fetches_nothing_while_the_list_is_locked(monkeypatch):
+    import asyncio
+    from datetime import datetime
+
+    from app.signals import reaction
+    called = []
+    monkeypatch.setattr(reaction, "_build", lambda: called.append(1))
+    out = asyncio.run(reaction.view(now=datetime(2026, 12, 16, 8, 50, tzinfo=reaction.IST)))
+    assert not called and "paused" in out["note"]

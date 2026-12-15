@@ -273,7 +273,7 @@ async def maybe_record(pb: dict, now: datetime | None = None, rebuilt: bool = Fa
         try:
             existing = await _get(path)
         except Exception as e:  # noqa: BLE001
-            logger.warning("ledger read failed: %s", e)
+            logger.warning("ledger read failed: %s", str(e) or type(e).__name__)
             return None
     if existing and existing.get("locked"):
         _mem[day] = existing

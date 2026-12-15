@@ -191,7 +191,7 @@ async def load() -> dict:
     try:
         return await ledger._get(PATH) or {"forecasts": []}
     except Exception as e:  # noqa: BLE001
-        logger.warning("commodity track unavailable: %s", e or type(e).__name__)
+        logger.warning("commodity track unavailable: %s", str(e) or type(e).__name__)
         return {"forecasts": []}
 
 

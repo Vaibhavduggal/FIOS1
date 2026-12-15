@@ -131,7 +131,7 @@ async def _load(day: str) -> dict | None:
     try:
         rec = await ledger.get_day("pool/", day, final=lambda r: bool(r.get("settled")))
     except Exception as e:  # noqa: BLE001
-        logger.warning("pool read failed: %s", e)
+        logger.warning("pool read failed: %s", str(e) or type(e).__name__)
         raise
     if rec:
         _mem[day] = rec
@@ -302,7 +302,7 @@ async def learned(now: datetime | None = None) -> dict | None:
             await settle(now)
             live = await live_days()
         except Exception as e:  # noqa: BLE001
-            logger.warning("pool settle/load failed: %s", e)
+            logger.warning("pool settle/load failed: %s", str(e) or type(e).__name__)
             return None
         days = {**seed().get("days", {}), **live}
         got = {**pick(days, month), "guard": guard(days, month), "month": month, "live_days": sum(1 for d in live if d < month),
@@ -443,7 +443,7 @@ async def learning_state(now: datetime | None = None) -> dict | None:
     try:
         live = await live_days()
     except Exception as e:  # noqa: BLE001
-        logger.warning("pool load failed: %s", e)
+        logger.warning("pool load failed: %s", str(e) or type(e).__name__)
         return None
     days = {d: v for d, v in {**seed().get("days", {}), **live}.items() if d < today}
     g = lr.get("guard")
@@ -508,14 +508,17 @@ async def summary(days: int = 120) -> dict:
     try:
         await settle()  # cheap when there is nothing to score (one listing)
     except Exception as e:  # noqa: BLE001
-        logger.warning("pool settle failed: %s", e or type(e).__name__)
+        logger.warning("pool settle failed: %s", str(e) or type(e).__name__)
     live = await live_days()
     groups: dict[str, list[float]] = {}
     for d in sorted(live)[-days:]:
         for c in live[d]["cands"]:
             if c.get("r_oc") is None:
                 continue
-            groups.setdefault(_group(c), []).append(-c["r_oc"] - COST)
+            g = _group(c)
+            if live[d].get("rebuilt") and g == "traded":  # FIOS started late: not the list that was locked
+                g = "top picks rebuilt as at 08:45 (FIOS started late)"
+            groups.setdefault(g, []).append(-c["r_oc"] - COST)
         for c in live[d].get("post", []):
             if c.get("r_rc") is not None:
                 groups.setdefault("post-lock news", []).append(-c["r_rc"] - COST)
@@ -543,7 +546,7 @@ async def summary(days: int = 120) -> dict:
     try:
         bg = public_state(await learning_state())
     except Exception as e:  # noqa: BLE001
-        logger.warning("learning state failed: %s", e or type(e).__name__)
+        logger.warning("learning state failed: %s", str(e) or type(e).__name__)
         bg = None
     out = {"live_days": len(live), "today": today, "latest": latest, "background": bg, "seed_days": len(seed().get("days", {})), "groups": stats, "rule": lr,
            "how": "Every SELL call FIOS makes is scored at the close, traded or not. On the first visit "

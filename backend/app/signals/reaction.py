@@ -133,13 +133,21 @@ async def _refresh() -> None:
         _state["data"] = await _build()
         _state["at"] = time.time()
     except Exception as e:  # noqa: BLE001
-        logger.warning("market reaction build failed: %s", e or type(e).__name__)
+        logger.warning("market reaction build failed: %s", str(e) or type(e).__name__)
     finally:
         _state["task"] = None
 
 
-async def view(wait: float = 45.0) -> dict:
-    """The last build; starts a refresh when it is older than REFRESH. The very first call waits for it."""
+QUIET = ((8, 0), (9, 16))  # IST: the plan is recorded and locked then; 166 quotes could trip Yahoo's limit
+
+
+async def view(wait: float = 45.0, now: datetime | None = None) -> dict:
+    """The last build; starts a refresh when it is older than REFRESH. The very first call waits for it.
+    Fetches nothing between 08:00 and 09:16 IST, so this panel can never rate-limit the lock's prices."""
+    t = (now or datetime.now(IST)).astimezone(IST)
+    if QUIET[0] <= (t.hour, t.minute) < QUIET[1]:
+        return {**(_state["data"] or {}), "note": "paused 08:00-09:16 while FIOS records and locks the day's list",
+                "age_s": round(time.time() - _state["at"]) if _state["at"] else None}
     if time.time() - _state["at"] > REFRESH and _state["task"] is None:
         _state["task"] = asyncio.create_task(_refresh())
     if _state["data"] is None and _state["task"] is not None:

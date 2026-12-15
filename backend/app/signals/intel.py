@@ -213,7 +213,7 @@ async def military(client: httpx.AsyncClient) -> tuple[list[Item], list[dict]]:
         try:
             await ledger._put("intel/mil_history.json", hist)
         except Exception as e:  # noqa: BLE001
-            logger.warning("military history save failed: %s", e)
+            logger.warning("military history save failed: %s", str(e) or type(e).__name__)
     return items, rows
 
 

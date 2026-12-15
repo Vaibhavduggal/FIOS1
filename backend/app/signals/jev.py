@@ -115,7 +115,7 @@ async def judge(text: str, driver_hint: str | None = None, client: httpx.AsyncCl
         _cache[key] = (time.time(), ans)
         return ans
     except Exception as e:  # noqa: BLE001
-        logger.warning("Jev call failed: %s", e)
+        logger.warning("Jev call failed: %s", str(e) or type(e).__name__)
         return None
     finally:
         if own:
@@ -275,7 +275,7 @@ async def _load_answers() -> None:
             _answers.setdefault(k, v)
         _store["saved_n"] = len(_answers)
     except Exception as e:  # noqa: BLE001
-        logger.warning("Jev answer store unavailable: %s", e)
+        logger.warning("Jev answer store unavailable: %s", str(e) or type(e).__name__)
 
 
 async def _save_answers() -> None:
@@ -288,7 +288,7 @@ async def _save_answers() -> None:
         await ledger._put(STORE_PATH, keep)
         _store["saved_at"], _store["saved_n"] = _t.time(), len(_answers)
     except Exception as e:  # noqa: BLE001
-        logger.warning("Jev answer save failed: %s", e)
+        logger.warning("Jev answer save failed: %s", str(e) or type(e).__name__)
 
 
 def _mode(mode: str | None) -> str:

@@ -297,7 +297,7 @@ async def fetch_gdelt(client: httpx.AsyncClient | None = None, slots_back: int =
             _, ev_rows = await _download_zip_rows(client, urls["export"])
             events = parse_event_rows(ev_rows)
         except Exception as e:  # noqa: BLE001
-            logger.warning("GDELT events export failed: %s", e)
+            logger.warning("GDELT events export failed: %s", str(e) or type(e).__name__)
         logger.info("GDELT slot %s: %d articles, %d conflict events", slot, len(items), len(events))
         return slot, items, events
     finally:

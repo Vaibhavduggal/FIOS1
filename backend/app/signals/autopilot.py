@@ -48,7 +48,7 @@ async def _evening() -> None:
         cm = await asyncio.wait_for(commodlearn.daily(get_runner().outlook), timeout=120)
         logger.info("commodity check: %s scored, %s recorded", cm["settled"], cm["recorded"])
     except Exception as e:  # noqa: BLE001
-        logger.warning("commodity check failed: %s", e or type(e).__name__)
+        logger.warning("commodity check failed: %s", str(e) or type(e).__name__)
 
 
 async def _catch_up() -> None:
@@ -56,7 +56,7 @@ async def _catch_up() -> None:
         await _evening()  # score missed days, save minute bars Yahoo still has
         logger.info("autopilot: catch-up done")
     except Exception as e:  # noqa: BLE001
-        logger.warning("catch-up failed: %s", e or type(e).__name__)
+        logger.warning("catch-up failed: %s", str(e) or type(e).__name__)
 
 
 def _snapshot_ready() -> bool:
@@ -80,7 +80,7 @@ async def _ready_for_lock(now: datetime) -> None:
     except asyncio.TimeoutError:
         logger.warning("Jev still judging at the lock; locking with what it has")
     except Exception as e:  # noqa: BLE001
-        logger.warning("Jev top-up before the lock: %s", e or type(e).__name__)
+        logger.warning("Jev top-up before the lock: %s", str(e) or type(e).__name__)
     await r.cycle()
 
 
@@ -127,5 +127,5 @@ async def run_forever() -> None:
         except asyncio.CancelledError:
             raise
         except Exception as e:  # noqa: BLE001
-            logger.error("autopilot step failed: %s", e or type(e).__name__, exc_info=True)
+            logger.error("autopilot step failed: %s", str(e) or type(e).__name__, exc_info=True)
         await asyncio.sleep(60)

@@ -51,5 +51,5 @@ async def brief(label: str, headlines: list[str], chain: list[str]) -> str | Non
             r.raise_for_status()
             return r.json()["choices"][0]["message"]["content"].strip()
     except Exception as e:  # noqa: BLE001
-        logger.warning("LLM brief failed: %s", e)
+        logger.warning("LLM brief failed: %s", str(e) or type(e).__name__)
         return None

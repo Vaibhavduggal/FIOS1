@@ -87,18 +87,18 @@ async def _record(pb: dict) -> dict | None:
         if ledger.session_window() in ("final", "late") and not await ledger.locked_today():
             partial = await get_runner().complete_gdelt() > 0
     except Exception as e:  # noqa: BLE001
-        logger.warning("GDELT top-up before the lock: %s", e or type(e).__name__)
+        logger.warning("GDELT top-up before the lock: %s", str(e) or type(e).__name__)
     try:
         if partial or await ledger.needs_rebuild():
             rec = await ledger.maybe_record(await rebuild(), rebuilt=True)
         else:
             rec = await ledger.maybe_record(pb)
     except Exception as e:  # noqa: BLE001
-        logger.warning("ledger record failed: %s", e or type(e).__name__)
+        logger.warning("ledger record failed: %s", str(e) or type(e).__name__)
     try:  # the candidate pool: every SELL call of the day, traded or not, for the monthly re-pick
         await pool.observe(pb, rebuild)
     except Exception as e:  # noqa: BLE001
-        logger.warning("pool observe failed: %s", e or type(e).__name__)
+        logger.warning("pool observe failed: %s", str(e) or type(e).__name__)
     return rec
 
 
@@ -113,7 +113,7 @@ async def playbook_route(limit: int = 30):
         st = await ledger.plan_status()
         pb = {**pb, "plan_status": st, "decision": playbook.today_decision(pb, st)}
     except Exception as e:  # noqa: BLE001
-        logger.warning("plan status failed: %s", e)
+        logger.warning("plan status failed: %s", str(e) or type(e).__name__)
     return pb
 
 
@@ -144,7 +144,7 @@ async def ledger_record_route():
     try:
         settled = await pool.settle()
     except Exception as e:  # noqa: BLE001
-        logger.warning("pool settle failed: %s", e or type(e).__name__)
+        logger.warning("pool settle failed: %s", str(e) or type(e).__name__)
     return {"window": ledger.session_window(), "recorded": rec, "storage": ledger.storage(), "pool_settled": settled}
 
 
@@ -241,8 +241,15 @@ async def outlook_route():
         from app.signals import commodlearn
         return await asyncio.wait_for(commodlearn.view(out), timeout=15)
     except Exception as e:  # noqa: BLE001
-        logger.warning("commodity check unavailable: %s", e or type(e).__name__)
+        logger.warning("commodity check unavailable: %s", str(e) or type(e).__name__)
         return out
+
+
+@router.get("/health")
+async def health_route():
+    """Problems that cost trades (no weekday wake on the Mac, on battery, today's list locked late)."""
+    from app.signals import health
+    return await health.check()
 
 
 @router.get("/reaction")

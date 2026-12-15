@@ -450,6 +450,8 @@ export type Reaction = { building?: boolean; note?: string; session?: string; st
   themes?: ReactionGroup[]; sectors?: ReactionGroup[]; up?: ReactionStock[]; down?: ReactionStock[];
   gap_fade?: { rule: string; status: string; backtest: string; stocks: ReactionStock[]; avg_pct: number | null } };
 export const getReaction = () => fetchApi<Reaction>("/api/signals/reaction");
+export type Health = { problems: { level: "fail" | "warn"; text: string }[] };
+export const getHealth = () => fetchApi<Health>("/api/signals/health");
 
 export type CompanyNewsRow = { title: string; url: string; publisher: string; published: string; kind: string; label: string;
   tone: number; stocks: string[]; sources: number };

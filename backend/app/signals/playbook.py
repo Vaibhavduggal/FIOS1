@@ -71,13 +71,13 @@ async def build(snap: dict, limit: int = 30) -> dict:
         if lr and lr.get("rule"):
             rules.set_learned(pool.as_rule(lr))
     except Exception as e:  # noqa: BLE001
-        logger.warning("learned rule unavailable, using the shipped rule: %s", e or type(e).__name__)
+        logger.warning("learned rule unavailable, using the shipped rule: %s", str(e) or type(e).__name__)
     learn = None
     try:  # background learning: sector track records + monthly guard (app.signals.pool.learning_state)
         from app.signals import pool
         learn = await asyncio.wait_for(pool.learning_state(), timeout=20)
     except Exception as e:  # noqa: BLE001
-        logger.warning("learning state unavailable, using the plain ranking: %s", e or type(e).__name__)
+        logger.warning("learning state unavailable, using the plain ranking: %s", str(e) or type(e).__name__)
     board = [b for b in snap.get("board", []) if b.get("ticker") in STOCK_BY_TICKER and abs(b.get("net") or 0) >= 0.15]
     # display is capped at `limit`, but any stock above the rule's signal floor is still evaluated for a
     # trade (the backtest ranked every stock in the universe, not just the top of the board)
@@ -163,7 +163,7 @@ async def build(snap: dict, limit: int = 30) -> dict:
         from app.signals import pool
         sell_model = await asyncio.wait_for(pool.limit_model(), timeout=20)
     except Exception as e:  # noqa: BLE001
-        logger.warning("SELL 1D model unavailable, using the shipped model only: %s", e or type(e).__name__)
+        logger.warning("SELL 1D model unavailable, using the shipped model only: %s", str(e) or type(e).__name__)
     if sell_model is None:
         sell_model = limitlearn.model_from([])
     for r in rows:  # the old rule's SELL 1D decision (this month's re-picked rule), kept for the rule book
@@ -183,7 +183,7 @@ async def build(snap: dict, limit: int = 30) -> dict:
     try:
         await asyncio.wait_for(mark_downtrends(trades), timeout=15)
     except Exception as e:  # noqa: BLE001
-        logger.warning("downtrend check unavailable, full size: %s", e or type(e).__name__)
+        logger.warning("downtrend check unavailable, full size: %s", str(e) or type(e).__name__)
     plan = capital_plan(trades, (acct or {}).get("equity"), paused_books(acct))
     if acct:
         plan["account"] = acct

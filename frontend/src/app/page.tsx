@@ -11,6 +11,7 @@ import { PlaybookPanel } from "@/app/components/monitor/playbook";
 import { SatellitePanel } from "@/app/components/monitor/satellite";
 import { CommoditiesPanel } from "@/app/components/monitor/commodities";
 import { ReactionPanel } from "./components/monitor/reaction";
+import { HealthBanner } from "./components/monitor/health";
 import { CompaniesPanel } from "@/app/components/monitor/companies";
 import { StatusDot } from "@/app/components/monitor/ui";
 
@@ -181,6 +182,7 @@ export default function MonitorPage() {
       )}
 
       {/* ── Panel grid ── */}
+      <HealthBanner />
       <main className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden p-1.5 grid gap-1.5 grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,58fr)_minmax(0,42fr)]">
         {/* Map */}
         <section className="relative lg:col-span-5 min-h-[360px] bg-[#05060a] border border-[#1f2230] rounded-md overflow-hidden">

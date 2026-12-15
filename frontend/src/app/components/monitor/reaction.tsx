@@ -65,6 +65,7 @@ export function ReactionPanel() {
       right={b && <span className="text-[9px] font-mono text-fg-dim">{b.up} up · {b.down} down · avg open {p2(b.avg_gap_pct)} → now {p2(b.avg_now_pct)}</span>}>
       <div className="p-3 space-y-3">
         {!r || r.building || !r.stocks ? <div className="text-[10px] text-fg-dim">{r?.note || "loading prices for every FIOS stock…"}</div> : <>
+          {r.note && <div className="text-[9px]" style={{ color: AMBER }}>{r.note}</div>}
           <div className="text-[9px] text-fg-dim">How every FIOS stock actually moved today, next to what FIOS read in the news. Shows moves FIOS does not trade, so a big good-news day is visible here even when the Playbook has no order for it.</div>
           <Groups title="Themes (stocks a news driver acts on)" rows={r.themes || []} />
           <div className="flex gap-3">

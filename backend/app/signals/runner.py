@@ -311,7 +311,7 @@ class SignalRunner:
                 if await self._backfill_gdelt():
                     self._dirty = True
             except Exception as e:  # noqa: BLE001
-                logger.warning("GDELT backfill failed: %s", e or type(e).__name__)
+                logger.warning("GDELT backfill failed: %s", str(e) or type(e).__name__)
         if os.getenv("SIGNALS_SERVERLESS") == "1":
             await run()
         elif self._backfill_task is None or self._backfill_task.done():
@@ -472,7 +472,7 @@ class SignalRunner:
                 self._mark("jev", want == 0 or got / want >= 0.8,
                            f"{len(jev._answers)} headlines judged; key headlines now {got}/{want}")
         except Exception as e:  # noqa: BLE001
-            logger.warning("Jev layer failed: %s", e or type(e).__name__)
+            logger.warning("Jev layer failed: %s", str(e) or type(e).__name__)
         now = datetime.now(timezone.utc)
         # physical evidence (satellites, ship counts, disasters, weather): extra items with explicit hits
         try:
@@ -481,7 +481,7 @@ class SignalRunner:
             ok = [k for k, v in st.items() if v.get("ok")]
             self._mark("satellite", bool(ok), f"{len(ok)}/{len(st)} feeds live, {len(self.physical.get('items', []))} alerts")
         except Exception as e:  # noqa: BLE001
-            logger.warning("physical feeds failed: %s", e or type(e).__name__)
+            logger.warning("physical feeds failed: %s", str(e) or type(e).__name__)
             self._mark("satellite", False, (str(e) or type(e).__name__)[:120])
         try:
             self.intel = await intel_task
@@ -492,7 +492,7 @@ class SignalRunner:
             self._mark("intel", bool(ok), f"{len(ok)}/{len(usable)} feeds live, {len(self.intel.get('items', []))} alerts"
                                           + (f" ({', '.join(off)}: blocked by your internet provider)" if off else ""))
         except Exception as e:  # noqa: BLE001
-            logger.warning("intel feeds failed: %s", e or type(e).__name__)
+            logger.warning("intel feeds failed: %s", str(e) or type(e).__name__)
             self._mark("intel", False, (str(e) or type(e).__name__)[:120])
         items = list(items) + list(self.physical.get("items", [])) + list(self.intel.get("items", []))
         # proven commodity outlooks (gold, crude, ...) feed the stocks they move
@@ -501,7 +501,7 @@ class SignalRunner:
                 self.outlook = await outlook_task
                 items += outlook.signal_items(self.outlook)
         except Exception as e:  # noqa: BLE001
-            logger.warning("commodity outlook failed: %s", e or type(e).__name__)
+            logger.warning("commodity outlook failed: %s", str(e) or type(e).__name__)
         events = build_events(items, now=now, weigh=weigh)
         # what was already live a day ago: stories still running today are likely priced in
         yesterday = {e.id: e.intensity for e in build_events(items, now=now - timedelta(hours=24), weigh=weigh)}
@@ -512,7 +512,7 @@ class SignalRunner:
             for ev in events:
                 expand_signals(ev, self.betas, self.macro_quotes)
         except Exception as e:  # noqa: BLE001
-            logger.warning("beta update failed: %s", e or type(e).__name__)
+            logger.warning("beta update failed: %s", str(e) or type(e).__name__)
         board = stock_board(events)
         by_id = {e.id: e for e in events}
         missing = [STOCK_BY_TICKER[b["ticker"]].yahoo for b in board[:int(limit(30, 110))]
@@ -600,7 +600,7 @@ async def plan_snapshot(r: "SignalRunner", as_of: datetime) -> dict:
         try:
             await asyncio.wait_for(jev.judge_pending(items, as_of), timeout=limit(9, 60))
         except Exception as e:  # noqa: BLE001
-            logger.warning("Jev top-up before the lock rebuild: %s", e or type(e).__name__)
+            logger.warning("Jev top-up before the lock rebuild: %s", str(e) or type(e).__name__)
     weigh = jev.cached_weigh()
     events = build_events(items, now=as_of, weigh=weigh)
     yesterday = {e.id: e.intensity for e in build_events(items, now=as_of - timedelta(hours=24), weigh=weigh)}
@@ -614,7 +614,7 @@ async def plan_snapshot(r: "SignalRunner", as_of: datetime) -> dict:
             q = await asyncio.wait_for(market.quotes(need), timeout=limit(8, 25))
             r.stock_quotes.update({k.removesuffix(".NS"): v for k, v in q.items()})
         except Exception as e:  # noqa: BLE001
-            logger.warning("plan snapshot quotes failed: %s", e or type(e).__name__)
+            logger.warning("plan snapshot quotes failed: %s", str(e) or type(e).__name__)
     session_day = market.session_cutoff(as_of)
     for row in board:
         tot = sum(abs(e["score"]) for e in row["events"]) or 1
