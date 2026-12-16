@@ -472,7 +472,7 @@ export type LedgerTrade = { ticker: string; name: string; action: string; side: 
   pnl_pct?: number; vs_nifty_pct?: number; win?: boolean; stop_touched?: boolean; target_touched?: boolean; drivers?: string[];
   qty?: number | null; pnl_rs?: number; book?: "rule" | "learner"; paper?: boolean; model?: string;
   placed?: boolean; exit_how?: "15:15" | "close-est" | "stop" | "now" | "close"; charges_rs?: number; cost_pct?: number; stopped?: boolean;
-  if_placed?: { entry: number; exit: number; pnl_pct: number; win: boolean; status: string; pnl_rs?: number; exit_how?: string } | null };
+  if_placed?: { entry: number; exit: number; pnl_pct: number; win: boolean; status: string; pnl_rs?: number; exit_how?: string; stopped?: boolean } | null };
 export type BookCheck = { trades: number; placed: number; pnl_rs: number; avg_pct?: number; win?: number; fill_rate?: number; z?: number;
   trades_to_prove?: number; verdict: "early" | "on_track" | "watch" | "review" | "stop"; say: string;
   expect: { avg_pct?: number; sd_pct?: number; win?: number; fill_rate?: number } };
