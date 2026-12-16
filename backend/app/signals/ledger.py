@@ -485,7 +485,15 @@ async def history(days: int = 60) -> dict:
             except Exception:  # noqa: BLE001
                 mins = {}
         gap = None
-        if r["date"] in nifty and nd.index(r["date"]) > 0:
+        if r["date"] < today:
+            # the Nifty gap the evening scoring froze (pool.settle): Yahoo's daily bars can lose or revise a day
+            # later, and a skip shown live must stay a skip in the record
+            try:
+                from app.signals import pool
+                gap = ((await pool._load(r["date"])) or {}).get("ngap")
+            except Exception:  # noqa: BLE001
+                gap = None
+        if gap is None and r["date"] in nifty and nd.index(r["date"]) > 0:
             gap = nifty[r["date"]][0] / nifty[nd[nd.index(r["date"]) - 1]][3] - 1
         if gap is None and r["date"] == today:
             gap = (live_nifty or {}).get("gap")
@@ -497,6 +505,10 @@ async def history(days: int = 60) -> dict:
             live = live_q.get(syms.get(t["ticker"], "")) if r["date"] == today else None
             bar = None if live else bars.get(t["ticker"], {}).get(r["date"])
             args = (bar, nifty.get(r["date"]), live, None if live else mins.get(syms.get(t["ticker"], "")))
+            if lim is not None and gap is None and t["side"] < 0 and t.get("model") != "learner" and r["date"] < today:
+                scored.append({**t, "status": "unscored", "why": "Nifty's opening jump that day is unknown, so whether "
+                               "the skip rule applied can't be checked: left out of the totals"})
+                continue
             if lim is not None and gap is not None and t["side"] < 0 and gap > lim and t.get("model") != "learner":
                 scored.append({**t, "status": "skipped", "if_placed": if_placed(t, *args),
                                "why": f"Nifty opened {gap * 100:+.2f}% (rule: skip shorts above +{lim * 100:.1f}%)"})

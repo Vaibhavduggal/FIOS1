@@ -362,3 +362,27 @@ def test_plan_snapshot_prices_are_the_close_before_the_session(monkeypatch):
     sq = {"price": 300.75, "prev_close": 294.8, "bar_day": "2026-12-11"}
     pre_open_mon = datetime(2026, 12, 14, 8, 45, tzinfo=IST)
     assert market.close_before(sq, market.session_cutoff(pre_open_mon)) == 300.75
+
+
+async def test_missing_nifty_bar_does_not_turn_a_trading_day_into_a_holiday(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    from app.signals import ledger, market, pool
+    monkeypatch.setattr(ledger, "LOCAL_DIR", tmp_path)
+    monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
+    pool._mem.clear(); pool._rule.clear(); pool._rule_miss.clear(); pool._last_post.clear()  # noqa: E702
+    ledger._bundles.clear(); ledger._bundle_new.clear()  # noqa: E702
+    ist = timezone(timedelta(hours=5, minutes=30))
+    call = {"ticker": "SBIN", "horizon_days": 1, "action": "SELL", "signal": {"net": -0.5}, "price": 1000,
+            "features": {"velocity": 9}, "tradable": True, "blocked_by": []}
+    pb = {"context": {"vix_pct": 0.4, "nifty_tr5": 0.0}, "market": {"open": False}, "all_calls": [call]}
+    await pool.observe(pb, now=datetime(2026, 12, 15, 8, 50, tzinfo=ist))
+
+    async def ohlc(sym, rng="3mo"):  # Yahoo lost the Nifty's 15 Dec bar (it happened)
+        if sym == "^NSEI":
+            return {"2026-12-14": [1, 1, 1, 100.0], "2026-12-16": [100.2, 1, 1, 100.0]}
+        return {"2026-12-15": [1000, 0, 0, 990]}
+    monkeypatch.setattr(market, "daily_ohlc", ohlc)
+    assert await pool.settle(datetime(2026, 12, 16, 17, 0, tzinfo=ist)) == 1
+    rec = pool._mem["2026-12-15"]
+    assert not rec.get("holiday") and rec["ngap"] is None and rec["cands"][0]["r_oc"] == -0.01

@@ -1,0 +1,211 @@
+{
+ "basis": "Same trades, fills, stops, 15:15 exit and charges as the live-split replay (bt_forward_expect.py). For every filled short, a buy of the same rupee value in the Nifty (NIFTYBEES in practice: Nifty futures are far too big for a Rs15k account) from the open to 15:15, after its own intraday charges plus 0.03% for the ETF's spread.",
+ "books": {
+  "rule": {
+   "all": {
+    "unhedged": {
+     "n": 739,
+     "avg_pct": 0.11,
+     "sd_pct": 1.902,
+     "t": 1.57,
+     "win": 0.543
+    },
+    "hedged": {
+     "n": 739,
+     "avg_pct": 0.002,
+     "sd_pct": 1.754,
+     "t": 0.04,
+     "win": 0.54
+    },
+    "market_part": {
+     "n": 739,
+     "avg_pct": -0.029,
+     "sd_pct": 0.616,
+     "t": -1.26,
+     "win": 0.507
+    }
+   },
+   "2022-24": {
+    "unhedged": {
+     "n": 223,
+     "avg_pct": 0.089,
+     "sd_pct": 2.114,
+     "t": 0.63,
+     "win": 0.57
+    },
+    "hedged": {
+     "n": 223,
+     "avg_pct": -0.057,
+     "sd_pct": 1.95,
+     "t": -0.44,
+     "win": 0.538
+    },
+    "market_part": {
+     "n": 223,
+     "avg_pct": 0.01,
+     "sd_pct": 0.659,
+     "t": 0.23,
+     "win": 0.57
+    }
+   },
+   "2025-26": {
+    "unhedged": {
+     "n": 516,
+     "avg_pct": 0.119,
+     "sd_pct": 1.804,
+     "t": 1.5,
+     "win": 0.531
+    },
+    "hedged": {
+     "n": 516,
+     "avg_pct": 0.028,
+     "sd_pct": 1.664,
+     "t": 0.38,
+     "win": 0.541
+    },
+    "market_part": {
+     "n": 516,
+     "avg_pct": -0.045,
+     "sd_pct": 0.596,
+     "t": -1.72,
+     "win": 0.481
+    }
+   },
+   "by_year": {
+    "2022": {
+     "unhedged": -0.251,
+     "hedged": -0.214,
+     "market_part": -0.173,
+     "n": 94
+    },
+    "2023": {
+     "unhedged": 0.487,
+     "hedged": 0.166,
+     "market_part": 0.185,
+     "n": 76
+    },
+    "2024": {
+     "unhedged": 0.122,
+     "hedged": -0.098,
+     "market_part": 0.085,
+     "n": 53
+    },
+    "2025": {
+     "unhedged": 0.124,
+     "hedged": 0.075,
+     "market_part": -0.087,
+     "n": 256
+    },
+    "2026": {
+     "unhedged": 0.113,
+     "hedged": -0.018,
+     "market_part": -0.004,
+     "n": 260
+    }
+   }
+  },
+  "learner": {
+   "all": {
+    "unhedged": {
+     "n": 2600,
+     "avg_pct": 0.04,
+     "sd_pct": 2.248,
+     "t": 0.91,
+     "win": 0.53
+    },
+    "hedged": {
+     "n": 2600,
+     "avg_pct": -0.07,
+     "sd_pct": 2.095,
+     "t": -1.72,
+     "win": 0.507
+    },
+    "market_part": {
+     "n": 2600,
+     "avg_pct": -0.025,
+     "sd_pct": 0.663,
+     "t": -1.95,
+     "win": 0.479
+    }
+   },
+   "2022-24": {
+    "unhedged": {
+     "n": 1584,
+     "avg_pct": 0.047,
+     "sd_pct": 2.319,
+     "t": 0.81,
+     "win": 0.538
+    },
+    "hedged": {
+     "n": 1584,
+     "avg_pct": -0.106,
+     "sd_pct": 2.144,
+     "t": -1.96,
+     "win": 0.506
+    },
+    "market_part": {
+     "n": 1584,
+     "avg_pct": 0.017,
+     "sd_pct": 0.688,
+     "t": 0.96,
+     "win": 0.5
+    }
+   },
+   "2025-26": {
+    "unhedged": {
+     "n": 1016,
+     "avg_pct": 0.029,
+     "sd_pct": 2.134,
+     "t": 0.44,
+     "win": 0.517
+    },
+    "hedged": {
+     "n": 1016,
+     "avg_pct": -0.016,
+     "sd_pct": 2.015,
+     "t": -0.25,
+     "win": 0.509
+    },
+    "market_part": {
+     "n": 1016,
+     "avg_pct": -0.091,
+     "sd_pct": 0.617,
+     "t": -4.7,
+     "win": 0.447
+    }
+   },
+   "by_year": {
+    "2022": {
+     "unhedged": -0.287,
+     "hedged": -0.299,
+     "market_part": -0.124,
+     "n": 299
+    },
+    "2023": {
+     "unhedged": 0.074,
+     "hedged": -0.099,
+     "market_part": 0.037,
+     "n": 625
+    },
+    "2024": {
+     "unhedged": 0.173,
+     "hedged": -0.024,
+     "market_part": 0.061,
+     "n": 660
+    },
+    "2025": {
+     "unhedged": 0.029,
+     "hedged": -0.019,
+     "market_part": -0.088,
+     "n": 513
+    },
+    "2026": {
+     "unhedged": 0.029,
+     "hedged": -0.012,
+     "market_part": -0.095,
+     "n": 503
+    }
+   }
+  }
+ }
+}

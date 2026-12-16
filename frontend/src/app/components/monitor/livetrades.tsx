@@ -129,7 +129,7 @@ export function LiveTrades({ marketOpen }: { marketOpen: boolean }) {
                 <span className="ml-auto text-fg-dim" title={t.why}>{t.status === "skipped" ? "skipped" : "not filled"} · if placed{" "}
                   <span style={{ color: t.if_placed.pnl_pct >= 0 ? GREEN : RED }}>{pct(t.if_placed.pnl_pct)}{t.if_placed.pnl_rs != null && ` · ₹${Math.round(t.if_placed.pnl_rs)}`}</span>
                   {t.if_placed.status === "live" ? " (live)" : ""}</span>
-              </> : <span className="ml-auto text-fg-dim">{t.status === "not_filled" ? (t.why || "limit not reached: no trade") : t.status === "skipped" ? (t.why || "skipped") : t.limit_price ? `waiting for the open (limit ₹${t.limit_price})` : "waiting for the open"}</span>}
+              </> : <span className="ml-auto text-fg-dim">{t.status === "not_filled" ? (t.why || "limit not reached: no trade") : t.status === "skipped" ? (t.why || "skipped") : t.status === "unscored" ? (t.why || "not scored") : t.limit_price ? `waiting for the open (limit ₹${t.limit_price})` : "waiting for the open"}</span>}
             </div>
           ))}
         </div>

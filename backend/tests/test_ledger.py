@@ -350,3 +350,31 @@ def test_kept_out_orders_are_scored_beside_not_inside_the_strategy():
     sig = signal_check(days)
     assert sig["orders"] == 2 and sig["right"] == 0.5
     assert sig["kept_out"]["orders"] == 2 and sig["kept_out"]["avg_pct"] > 1.0
+
+
+def test_a_skip_stays_a_skip_when_yahoo_loses_the_day(monkeypatch):
+    from app.signals import market, pool, runner
+    run = asyncio.run
+    ledger._mem.clear(); ledger._list_cache.clear(); pool._mem.clear()  # noqa: E702
+    d = "2026-12-01"
+    t = {"ticker": "INDHOTEL", "side": -1, "action": "SELL", "horizon_days": 1, "qty": 15, "book": "rule",
+         "plan": {"stop_pct": 4.0}}
+    run(ledger._put(f"ledger/{d}.json", {"date": d, "recorded_at": "08:50", "when": "final", "trades": [t]}))
+
+    async def ohlc(sym, rng="3mo"):
+        if sym == "^NSEI":
+            return {"2026-11-30": [1, 1, 1, 100.0]}  # Yahoo lost the Nifty's bar for the day itself
+        return {d: [919.0, 920.0, 904.0, 909.7]}
+
+    async def no_minutes(day):
+        return {}
+    monkeypatch.setattr(market, "daily_ohlc", ohlc)
+    monkeypatch.setattr(minutes, "exits", no_minutes)
+    monkeypatch.setattr(runner, "market_status", lambda: {"open": False})
+
+    def status():
+        ledger._mem.clear(); ledger._list_cache.clear()  # noqa: E702
+        return run(ledger.history(60))["days"][0]["trades"][0]["status"]
+    assert status() == "unscored"  # nothing says whether the skip applied: not counted either way
+    pool._mem[d] = {"date": d, "settled": True, "ngap": 0.0033}  # the gap the evening scoring froze
+    assert status() == "skipped"

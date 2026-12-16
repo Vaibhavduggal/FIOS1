@@ -33,7 +33,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.signals import ledger, market
+from app.signals import ledger, market, tradingdays
 from app.signals.universe import NOT_INTRADAY, STOCK_BY_TICKER
 
 logger = logging.getLogger("fios.pool")
@@ -203,12 +203,18 @@ async def settle(now: datetime | None = None, max_days: int = 400) -> int:
     for rec in todo:
         day = rec["date"]
         if day not in nifty:
-            if day < today and (nd and day < nd[-1]):  # not a trading day after all (holiday)
+            if not (day < today and nd and day < nd[-1]):
+                continue  # Yahoo may still add the day's bar: try again later
+            if not tradingdays.is_trading_day(day):  # a holiday after all
                 rec.update(settled=True, holiday=True)
                 await ledger._put(f"pool/{day}.json", rec)
-            continue
-        i = nd.index(day)
-        rec["ngap"] = round(nifty[day][0] / nifty[nd[i - 1]][3] - 1, 5) if i > 0 else None
+                continue
+            # a trading day Yahoo has no Nifty bar for (it drops days now and then): score the stocks anyway,
+            # without the gap, rather than losing the day as a "holiday"
+            rec["ngap"] = None
+        else:
+            i = nd.index(day)
+            rec["ngap"] = round(nifty[day][0] / nifty[nd[i - 1]][3] - 1, 5) if i > 0 else None
         for c in rec["cands"] + rec.get("post", []):
             st = STOCK_BY_TICKER.get(c["t"])
             if not st:

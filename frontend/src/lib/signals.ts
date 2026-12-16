@@ -468,7 +468,7 @@ export type Live = { ts: string; market: { open: boolean; label: string }; price
 export const getLive = (tickers: string[] = []) => fetchApi<Live>(`/api/signals/live?tickers=${encodeURIComponent(tickers.join(","))}`);
 
 export type LedgerTrade = { ticker: string; name: string; action: string; side: number; net: number; rank?: number;
-  plan?: { stop_pct?: number; target_pct?: number }; status: "pending" | "live" | "closed" | "not_filled" | "skipped"; entry?: number | null; exit?: number; open?: number; why?: string; limit_price?: number;
+  plan?: { stop_pct?: number; target_pct?: number }; status: "pending" | "live" | "closed" | "not_filled" | "skipped" | "unscored"; entry?: number | null; exit?: number; open?: number; why?: string; limit_price?: number;
   pnl_pct?: number; vs_nifty_pct?: number; win?: boolean; stop_touched?: boolean; target_touched?: boolean; drivers?: string[];
   qty?: number | null; pnl_rs?: number; book?: "rule" | "learner"; paper?: boolean; model?: string;
   placed?: boolean; exit_how?: "15:15" | "close-est" | "stop" | "now" | "close"; charges_rs?: number; cost_pct?: number; stopped?: boolean;
