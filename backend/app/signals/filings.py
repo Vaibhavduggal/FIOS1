@@ -168,7 +168,7 @@ async def _fetch(client: httpx.AsyncClient) -> tuple[list[Item], dict]:
                 r.raise_for_status()
                 out.extend(i for i in sources.parse_rss(r.text, q) if i.published >= cutoff)
             except Exception as e:  # noqa: BLE001
-                logger.warning("company news query failed (%s): %s", q[:30], e)
+                logger.warning("company news query failed (%s): %s", q[:30], str(e) or type(e).__name__)
         status.setdefault("Google News (company)", len(out))
         return out
 

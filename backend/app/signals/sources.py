@@ -290,7 +290,7 @@ async def fetch_gdelt(client: httpx.AsyncClient | None = None, slots_back: int =
                     _, older = await _download_zip_rows(client, urls["gkg"].replace(slot_of(urls["gkg"]), st), 0)
                     gkg_rows.extend(older)
                 except Exception as e:  # noqa: BLE001
-                    logger.warning("GDELT backfill slot %s failed: %s", st, e)
+                    logger.warning("GDELT backfill slot %s failed: %s", st, str(e) or type(e).__name__)
         items = parse_gkg_rows(gkg_rows)
         events: list[dict] = []
         try:
@@ -403,7 +403,7 @@ async def fetch_google_news(queries: list[str] | None = None, window: str = "1h"
                 r.raise_for_status()
                 out.extend(parse_rss(r.text, q))
             except Exception as e:  # noqa: BLE001
-                logger.warning("Google News query failed (%s): %s", q, e)
+                logger.warning("Google News query failed (%s): %s", q, str(e) or type(e).__name__)
 
     try:
         await asyncio.gather(*[one(q) for q in (queries or NEWS_QUERIES)])

@@ -134,7 +134,7 @@ async def chokepoints(client: httpx.AsyncClient) -> tuple[list[Item], list[dict]
         try:
             a = chokepoint_anomaly(await chokepoint_series(client, pid, 400))
         except Exception as e:  # noqa: BLE001
-            logger.warning("PortWatch %s failed: %s", name, e)
+            logger.warning("PortWatch %s failed: %s", name, str(e) or type(e).__name__)
             continue
         if not a:
             continue
@@ -158,7 +158,7 @@ async def firms_points(client: httpx.AsyncClient) -> list[dict]:
             r = await client.get(FIRMS.format(sat=sat, prefix=prefix, region=region))
             r.raise_for_status()
         except Exception as e:  # noqa: BLE001
-            logger.warning("FIRMS %s %s failed: %s", sat, region, e)
+            logger.warning("FIRMS %s %s failed: %s", sat, region, str(e) or type(e).__name__)
             return []
         rows = []
         for row in csv.DictReader(io.StringIO(r.text)):

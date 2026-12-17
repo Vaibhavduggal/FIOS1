@@ -148,7 +148,7 @@ async def exits(day: str) -> dict[str, dict]:
             try:
                 got = exit_prices(json.loads(gzip.decompress(raw)))
             except Exception as e:  # noqa: BLE001
-                logger.warning("minute bars %s/%s unreadable: %s", iv, day, e)
+                logger.warning("minute bars %s/%s unreadable: %s", iv, day, str(e) or type(e).__name__)
                 continue
             if got:
                 _exit_cache[day] = got

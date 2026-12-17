@@ -142,7 +142,7 @@ async def get_day(prefix: str, day: str, final=lambda rec: True) -> dict | None:
         try:
             b = await _get(f"{prefix}_bundle.json") or {}
         except Exception as e:  # noqa: BLE001
-            logger.warning("bundle read %s failed: %s", prefix, e)
+            logger.warning("bundle read %s failed: %s", prefix, str(e) or type(e).__name__)
             b = {}
         _bundles[prefix] = b
     if day in b:
@@ -161,7 +161,7 @@ async def flush_bundle(prefix: str) -> None:
         await _put(f"{prefix}_bundle.json", _bundles[prefix])
         _bundle_new[prefix] = 0
     except Exception as e:  # noqa: BLE001
-        logger.warning("bundle write %s failed: %s", prefix, e)
+        logger.warning("bundle write %s failed: %s", prefix, str(e) or type(e).__name__)
 
 
 # ───────────────────────── recording ─────────────────────────
@@ -429,7 +429,7 @@ async def _records(days: int) -> list[dict]:
             try:
                 r = await _get(p) if day >= today else await get_day("ledger/", day)
             except Exception as e:  # noqa: BLE001
-                logger.warning("ledger read %s failed: %s", p, e)
+                logger.warning("ledger read %s failed: %s", p, str(e) or type(e).__name__)
                 r = None
             if r:
                 _mem[day] = r
@@ -751,7 +751,7 @@ async def equity(start: float | None = None) -> dict:
                 month_pnl += p
         kill = (h.get("summary") or {}).get("kill")
     except Exception as e:  # noqa: BLE001
-        logger.warning("equity: ledger unavailable (%s); using starting capital", e)
+        logger.warning("equity: ledger unavailable (%s); using starting capital", str(e) or type(e).__name__)
     m_start = start + pnl - month_pnl
     out = {"start": start, "realised_pnl": round(pnl, 1), "equity": round(max(start + pnl, 0.0), 1),
            "month": month, "month_pnl": round(month_pnl, 1),

@@ -528,7 +528,7 @@ class SignalRunner:
                 asyncio.wait_for(self._update_reactions(board, by_id), timeout=limit(8, 25)),
                 asyncio.wait_for(self._update_briefs(events), timeout=limit(8, 25)), return_exceptions=True)):
             if isinstance(res, BaseException):
-                logger.warning("%s update failed: %s", name, res or type(res).__name__)
+                logger.warning("%s update failed: %s", name, str(res) or type(res).__name__)
         sat_only = {e.id for e in events if e.items and all(i.get("source") in ("satellite", "outlook", "intel") for i in e.items)}
         session_day = market.session_cutoff()
         for row in board:
