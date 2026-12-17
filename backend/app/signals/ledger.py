@@ -503,8 +503,11 @@ async def history(days: int = 60) -> dict:
             if r.get("when") == "late":
                 t = {**t, "entry_at": "record"}  # records written before entry_at existed
             live = live_q.get(syms.get(t["ticker"], "")) if r["date"] == today else None
+            m = None if live else mins.get(syms.get(t["ticker"], ""))
             bar = None if live else bars.get(t["ticker"], {}).get(r["date"])
-            args = (bar, nifty.get(r["date"]), live, None if live else mins.get(syms.get(t["ticker"], "")))
+            if bar is None and m and m.get("open"):  # Yahoo dropped the day's bar: FIOS's own minute bars have it
+                bar = [m["open"], m["high"], m["low"], m.get("close") or m["exit"]]
+            args = (bar, nifty.get(r["date"]), live, m)
             if lim is not None and gap is None and t["side"] < 0 and t.get("model") != "learner" and r["date"] < today:
                 scored.append({**t, "status": "unscored", "why": "Nifty's opening jump that day is unknown, so whether "
                                "the skip rule applied can't be checked: left out of the totals"})

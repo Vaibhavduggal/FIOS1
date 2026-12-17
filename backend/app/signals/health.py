@@ -14,7 +14,8 @@ from datetime import datetime, timezone
 from app.signals import ledger, tradingdays
 
 IST = ledger.IST
-LATE = (8, 50)  # a list locked after this was not ready for the 09:00-09:07 pre-open order window
+LATE = (8, 50)  # the lock is due at 08:45: later than this means the Mac was asleep or FIOS was off
+PREOPEN_END = (9, 8)  # NSE's pre-open order entry closes at 09:08
 _cache: dict = {"at": 0.0, "mac": None}
 
 
@@ -51,9 +52,17 @@ def problems(mac: dict | None, today_rec: dict | None, now: datetime) -> list[di
                     "sleeps and FIOS misses the 08:45 lock."})
     if today_rec and tradingdays.is_trading_day(t):
         at = today_rec.get("recorded_at") or ""
-        if today_rec.get("locked") and at and tuple(int(x) for x in at.split(":")[:2]) > LATE:
+        hm = tuple(int(x) for x in at.split(":")[:2]) if at else None
+        if today_rec.get("locked") and hm and hm > LATE:
+            if hm > PREOPEN_END:
+                say = ("NSE's pre-open order window (09:00-09:08) was missed: orders placed now fill after the open, "
+                       "not at it, which is not what was tested")
+            elif hm >= (9, 0):
+                say = "it came out during NSE's pre-open order window, which closes at 09:08: only minutes to place orders"
+            else:
+                say = "still before NSE's pre-open order window opens at 09:00, so the orders could be placed on time"
             out.append({"level": "warn", "text": f"Today's list was locked late, at {at} (the Mac was asleep or FIOS "
-                        "was off). The pre-open window was missed; orders placed now are not the tested ones."})
+                        f"was off): {say}."})
     return out
 
 

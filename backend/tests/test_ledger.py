@@ -306,7 +306,8 @@ def test_exit_prices_from_saved_minutes():
                                 ["15:15", 98.1, 99, 98, 98.6, 1], ["15:20", 98.6, 104, 98.6, 103, 1]],
                        "B.NS": [["09:15", 50, 51, 49, 50.5, 1], ["15:13", 50, 50, 50, 49.9, 1]]}}
     e = minutes.exit_prices(day)
-    assert e["A.NS"] == {"exit": 98.1, "high": 101, "low": 97.5}  # the 15:20 spike is after the exit
+    # the 15:20 spike is after the exit; open/close stand in for a daily bar Yahoo drops
+    assert e["A.NS"] == {"exit": 98.1, "high": 101, "low": 97.5, "open": 100, "close": 103}
     assert e["B.NS"]["exit"] == 49.9  # no 15:15 bar: the last close before it
 
 
@@ -378,3 +379,10 @@ def test_a_skip_stays_a_skip_when_yahoo_loses_the_day(monkeypatch):
     assert status() == "unscored"  # nothing says whether the skip applied: not counted either way
     pool._mem[d] = {"date": d, "settled": True, "ngap": 0.0033}  # the gap the evening scoring froze
     assert status() == "skipped"
+
+
+def test_minute_bars_stand_in_for_a_dropped_daily_bar():
+    day = {"symbols": {"AXISBANK.NS": [["09:15", 1456.0, 1459.0, 1450.0, 1452.0], ["11:00", 1452.0, 1459.6, 1442.9, 1450.0],
+                                        ["15:15", 1452.0, 1453.0, 1451.0, 1452.5], ["15:29", 1452.5, 1453.0, 1450.0, 1451.0]]}}
+    m = minutes.exit_prices(day)["AXISBANK.NS"]
+    assert m["open"] == 1456.0 and m["exit"] == 1452.0 and m["close"] == 1451.0 and m["high"] == 1459.6

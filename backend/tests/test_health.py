@@ -24,3 +24,11 @@ def test_problems():
     assert [x["level"] for x in p] == ["fail", "warn", "warn"] and "pmset" in p[0]["text"]
     assert health.problems({"wake_set": True, "battery": False}, {"locked": True, "recorded_at": "08:45"}, now) == []
     assert health.problems(None, None, now) == []
+
+
+def test_late_lock_wording_matches_the_pre_open_window():
+    now = datetime(2026, 12, 17, 10, 0, tzinfo=health.IST)
+    say = lambda at: health.problems(None, {"locked": True, "recorded_at": at}, now)[0]["text"]  # noqa: E731
+    assert "before NSE's pre-open order window opens" in say("08:58")
+    assert "closes at 09:08" in say("09:05")
+    assert "was missed" in say("09:13")

@@ -113,16 +113,20 @@ _exit_miss: dict[str, float] = {}
 
 
 def exit_prices(day_data: dict, at: str = EXIT_AT) -> dict[str, dict]:
-    """{yahoo symbol: {"exit": price at `at`, "high", "low" from the open to `at`}} from one saved session.
-    The exit is the open of the `at` bar (the order to buy back goes in then), else the last close before it."""
+    """{yahoo symbol: {"exit": price at `at`, "high", "low" from the open to `at`, "open", "close"}} from one
+    saved session. The exit is the open of the `at` bar (the order to buy back goes in then), else the last
+    close before it. "open"/"close" (the first bar's open, the last bar's close) stand in for Yahoo's daily bar,
+    which it sometimes drops days after the session."""
     out = {}
     for sym, rows in (day_data.get("symbols") or {}).items():
         before = [r for r in rows if "09:15" <= r[0] < at]
         if not before:
             continue
         at_bar = next((r for r in rows if r[0] == at), None)
+        session = [r for r in rows if "09:15" <= r[0] <= "15:30"]
         out[sym] = {"exit": at_bar[1] if at_bar else before[-1][4],
-                    "high": max(r[2] for r in before), "low": min(r[3] for r in before)}
+                    "high": max(r[2] for r in before), "low": min(r[3] for r in before),
+                    "open": before[0][1], "close": session[-1][4]}
     return out
 
 

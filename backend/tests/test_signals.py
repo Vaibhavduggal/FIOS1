@@ -332,7 +332,8 @@ def test_plan_snapshot_uses_only_news_before_the_lock(monkeypatch):
     from app.signals import runner as runner_mod
     from app.signals.runner import SignalRunner
 
-    lock = datetime(2026, 12, 14, 3, 15, tzinfo=timezone.utc)  # 08:45 IST
+    # 08:45 IST yesterday: relative to now, because plan_snapshot reads the last 60 hours of stored news
+    lock = (datetime.now(timezone.utc) - timedelta(days=1)).replace(hour=3, minute=15, second=0, microsecond=0)
     r = SignalRunner(Store(":memory:"))
     before = [_item(f"Crude oil prices surge as OPEC cuts output, report {i}", published=lock - timedelta(hours=2))
               for i in range(3)]
